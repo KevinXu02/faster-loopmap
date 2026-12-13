@@ -61,7 +61,29 @@ def test_full_width_comparisons():
         .split(" = ", 1)[1]
         .strip()[:-1]
     )["components"]
-    assert html.count("data-comparison") == len(TABLES) + 1
+    # The 64-view controls remain available in the benchmark data.
+    assert html.count("data-comparison") == len(set(TABLES) - {"loop"}) + 1
+    chapter = html.split('id="loop"', 1)[1].split("</section>", 1)[0]
+    assert "data-comparison" not in chapter
+    assert "AUC@5" in chapter
+    gallery = load("gallery")
+    routes = ("kitti", "lamar")
+    for name, key in zip(("KITTI 00", "LaMAR LIN"), routes, strict=True):
+        count = gallery[key]["views"]
+        assert f"{name} <span>{count:,} photos</span>" in chapter
+    body = chapter.split("<tbody>")[1].split("</tbody>")[0]
+    body = body.replace("<strong>", "").replace("</strong>", "")
+    assert body.count("<tr>") == 4
+    for step in (4, 8, 16, 32):
+        row = f'<tr><th scope="row">{step}</th>'
+        for key in routes:
+            trace = gallery[key]["methods"]["loopmap"]["iterations"]
+            value = trace[step - 1]
+            assert value["iteration"] == step
+            row += (
+                f"<td>{value['auc5']:.2f}</td><td>{value['seconds']:,.1f}</td>"
+            )
+        assert row + "</tr>" in body
     for section, methods in TABLES.items():
         assert f'id="{section}"' in html
         assert payload["tables"][section] == list(methods)

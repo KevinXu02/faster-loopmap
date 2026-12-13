@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How to accelerate LoopMap’s recurrent attention and decide when to stop.">
   <title>Making LoopMap faster</title>
-  <link rel="stylesheet" href="blog.css?v=refine">
+  <link rel="stylesheet" href="blog.css?v=longroutes">
   <link rel="stylesheet" href="figures.css?v=iteration">
   <link rel="stylesheet" href="orbit.css">
   <link rel="stylesheet" href="gallery.css?v=reading">
@@ -155,11 +155,27 @@
       <figure class="wide" data-figure="loop"></figure>
       <div class="prose">
         <p>From the second iteration onward, LoopMap adds the mean change in camera features to the mean change in patch features. It stops when the sum falls below 0.2 or it reaches 32 iterations. Separate prediction heads then read out cameras and depth from the final iteration.</p>
-        <h3>How much do later iterations help?</h3>
-        <p>A fixed budget saves time but can leave difficult matches unresolved. We compared four iterations, eight iterations and LoopMap’s default stopping rule on the same 35 scenes with 64 photos each.</p>
-        <p>Each method table reports first-call time and speedup relative to its first row. <strong>Higher AUC@3 is better.</strong> It rewards camera pairs with smaller angular errors up to 3°. <strong>Lower depth error is better.</strong> Select <strong>Show changes</strong> to see differences in percentage points.</p>
+        <h3 id="later-iterations">How much do later iterations help?</h3>
+        <p>What would we lose by stopping after eight iterations? We tracked the original LoopMap on two routes from the demo above. The camera score, <strong>AUC@5</strong>, rewards accurate relative poses between pairs of photos. A perfect pair earns 100 points. The score falls linearly to zero at 5° of angular error. Times are cumulative on one H200.</p>
       </div>
-      <figure class="wide comparison" data-comparison></figure>
+      <figure class="wide comparison" id="long-iterations">
+        <table aria-label="LoopMap camera scores and elapsed seconds by iteration">
+          <colgroup></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>
+          <thead>
+            <tr><th scope="col" rowspan="2">Iteration</th><th scope="colgroup" colspan="2">KITTI 00 <span>1,024 photos</span></th><th scope="colgroup" colspan="2">LaMAR LIN <span>512 photos</span></th></tr>
+            <tr><th scope="col">AUC@5 ↑</th><th scope="col">Time (s)</th><th scope="col">AUC@5 ↑</th><th scope="col">Time (s)</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">4</th><td>62.73</td><td>100.9</td><td>54.90</td><td>132.7</td></tr>
+            <tr><th scope="row">8</th><td><strong>66.05</strong></td><td>199.8</td><td>57.70</td><td>263.2</td></tr>
+            <tr><th scope="row">16</th><td>63.05</td><td>397.8</td><td>62.05</td><td>524.6</td></tr>
+            <tr><th scope="row">32</th><td>62.03</td><td>794.4</td><td><strong>64.23</strong></td><td>1,047.8</td></tr>
+          </tbody>
+        </table>
+      </figure>
+      <div class="prose">
+        <p>Both routes improved from iteration 4 to 8. After that, they diverged. On LaMAR LIN, another 13 minutes raised the score by <strong>6.53 points</strong>. On KITTI 00, nearly 10 more minutes left the score <strong>4 points lower</strong>. The best time to stop depends on the scene.</p>
+      </div>
     </section>
 
     <section class="chapter" id="sampling">
@@ -227,6 +243,7 @@
         <p>Sampling also changes the balance between patches and the 17 camera and register tokens in each photo. Those tokens carry information across views, so we keep all their connections. With fewer patches competing for attention, the 17 tokens can get too much weight.</p>
         <p>Each sampled patch represents eight candidates, so we <strong>multiply its weight by eight</strong> before normalizing all weights to sum to one. This restores the original balance exactly when the scores are equal. It cannot bring back a missing corner, which is why we keep the full search for focused heads.</p>
         <p>Both choices mattered. Sampling every head cost 18.31 AUC@3 points compared with full attention. Keeping all candidates for the 55 focused heads without correcting the weights cost 9.67 points. With both changes, the loss fell to <strong>0.39 points</strong>.</p>
+        <p>The tables below use a stricter 3° threshold for camera accuracy (<strong>AUC@3 ↑</strong>). Lower depth error is better. Speedups compare first-call times against the first row.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>

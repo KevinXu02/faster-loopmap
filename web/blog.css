@@ -158,6 +158,13 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
   .comparison th:nth-child(2):nth-last-child(5){width:10%}
   #total .comparison th:first-child{width:13%}
 }
+#long-iterations table{table-layout:fixed}
+#long-iterations :is(th,td){text-align:center}
+#long-iterations th[rowspan]{width:17%}
+#long-iterations th[colspan]{font-weight:650;padding-bottom:5px}
+#long-iterations th[colspan] span{display:block;font-size:.88em;font-weight:400;color:var(--muted)}
+#long-iterations :is(th[colspan],thead tr+tr th:nth-child(odd),td:nth-child(even)){border-left:1px solid var(--line)}
+#long-iterations strong{color:#116d5f}
 .experiment{margin:0 auto 30px}
 .experiment summary{cursor:pointer;color:var(--blue);font:600 1.04rem/1.45 var(--ui)}
 .experiment[open] summary{margin-bottom:20px}
