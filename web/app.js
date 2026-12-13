@@ -4,10 +4,11 @@ const uniq = items => [...new Set(items)];
 const map = (arr, fn) => arr.map(fn).join("");
 const esc = v => String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const studies = {
-  gate:"提前退出", sparse:"稀疏加速", camera:"相机平均", room:"房间与长链",
+  oneshot:"首次调用优化",combined:"稳定平均消融",chains:"组合版长序列", gate:"提前退出", sparse:"稀疏加速", camera:"相机平均", room:"房间与长链",
   long:"长序列", trace:"迭代轨迹", runtime:"固定轮数测速", paper:"论文 TDX · 23"
 };
 const names = {
+  oneshot:"Faster LoopMap · OneShot",stack:"Faster LoopMap · Stack", "adaptive-gate-last":"提前退出 + 仅末轮",
   adaptive:"LoopMap", "adaptive-stable":"自适应 + 稳定平均", stable:"固定 8 轮 + 稳定平均",
   "adaptive-gate":"提前退出 + 稳定平均", dense:"LoopMap", head:"Head", hybrid:"Hybrid",
   "adaptive-32":"LoopMap", "adaptive-stable-32":"自适应 + 稳定平均",
@@ -16,17 +17,18 @@ const names = {
   "fused-8":"平均 3–8 + Fused"
 };
 const titles = {
-  gate:"自适应停机与提前退出", sparse:"相同 4 轮上限", camera:"平均窗口对照", room:"单次深度解码",
+  oneshot:"OneShot · 质量与预热后速度",chains:"Stack · 同卡长序列", combined:"Stack 与稳定平均消融", gate:"自适应停机与提前退出", sparse:"相同 4 轮上限", camera:"平均窗口对照", room:"单次深度解码",
   long:"真实长序列", trace:"SMERF 难度分组", runtime:"固定 4 轮 · H200", paper:"论文报告值 · TDX"
 };
 const opts = {
   gate:[[16,"16 视图"],[64,"64 视图 · 难例"]],
-  sparse:[2,4,8,16,24,32,50,100].map(n=>[n,n+" 视图"]),
+  sparse:[16,24,32,50,100].map(n=>[n,n+" 视图"]),
   room:[["ber","Berlin · 96"],["nyc","NYC · 64"],["hyp","Hypersim · 64"],["chain","长链 · 128"]],
   long:[[4,"上限 4 轮"],[8,"上限 8 轮"],[32,"上限 32 轮"]],
   trace:[["hard","困难 · r ≥ 7"],["easy","简单 · r ≤ 2"],["long","长序列 · N ≥ 64"],["all","全部"]]
 };
-opts.camera = opts.gate;
+opts.chains=[[32,"上限 32 轮"],[4,"上限 4 轮"]];
+opts.oneshot = opts.combined = opts.camera = opts.gate;
 const labels={
   a1:["@1",2,1],a3:["@3",3,1],a5:["@5",3,1],a30:["@30",2,1],far5:["远对 @5",2,1],far3:["远对 @3",2,1],
   t:["时间 (s)",3,-1],x:["加速",2,1],k:["轮数",2,0],gate:["早退",0,0],used:["平均轮数",2,0],
@@ -42,12 +44,17 @@ const method=m=>{
   return ({last:"末次 ",fixed:"末次 ",all:"平均 3–",camera:"平均 3–",last3:"平均 "+(n-2)+"–",stable:"稳定平均 · "}[type]||"")+n;
 };
 const order={
+  oneshot:["adaptive","oneshot"],
+  combined:["adaptive","adaptive-gate-last","adaptive-gate","stack"],
   gate:["adaptive","adaptive-stable","stable","adaptive-gate"],
   sparse:["dense","head","hybrid"],
   camera:["adaptive-32","last-5","all-5","last-8","all-8","last3-8","stable-8","last-32","all-32","last3-32","stable-32","adaptive-stable-32","adaptive-fused-32"],
   room:["default-32","fixed-5","camera-5","fixed-6","camera-6","fixed-7","camera-7","fixed-8","camera-8","fused-8"]
 };
 const text = {
+  oneshot:['16 视图，48 个场景各 2 组。此表为连续推理，<a href="blog.html#startup">首调实测见计时器</a>。','64 视图，3 个困难场景各 4 组。此表为连续推理，<a href="blog.html#startup">首调实测见计时器</a>。'],
+  chains:["两种方法在同一张 H200 上交替测试，先预热，再取 3 次中位数。"],
+  combined:["48 个场景各取 2 组，所有方法均允许 32 轮。两种稠密早退方案的停机轮数完全一致。","3 个困难场景各 4 组。点开逐场景差异，检查相机和深度退化。"],
   gate:["48 个场景各取 2 组新输入，每个方法最多 32 轮。","3 个困难场景各取 4 组新输入，检验提前退出是否保留后期收益。"],
   sparse:["48 个场景，每场景 10 组。Head 和 Hybrid 都可以提前停止。"],
   camera:["48 个场景各取 2 组输入，对比相机末次预测、平均和算子融合。","3 个场景各取 4 组输入，比较相同轮数下不同平均窗口的影响。"],
@@ -55,19 +62,22 @@ const text = {
   long:["所有方法使用相同的迭代上限，表中列出实际执行轮数。"],
   trace:["相同 32 轮轨迹离线回放。先去重，再按城市分别统计。此组只评相机。"],
   runtime:["624 × 416 合成 RGB，关闭提前停机。每个形状单次计时，含首次编译开销。"],
-  paper:["独立列出论文 23 个数据集的相机 AUC@5。点击数据集名查看原始附录。"]
+  paper:["论文原表混合了不同视图数，仅作参考，无法筛出 16+ 子集。"]
 };
 const notes={
+  oneshot:"本版使用稠密首尾轮次、中间分头采样、融合算子、稳定平均、动态停机和一次深度解码。禁用 cuDNN 注意力以减少进程首次调用的准备耗时。此处仍沿用相同的 MapAnything 预热计时协议。",
+  chains:"此表对照 Stack 与同卡原版，计时包含 CPU 到 GPU 的图像传输，深度参考来自稀疏 COLMAP 轨迹。不同于首次调用优化版。",
+  combined:"组合版首尾使用稠密注意力，中间按头采样。早退列记录相机规则触发次数，组合版触发后再做一次稠密修正。消融只改变早退时的相机输出与后续探测开销，均仅解码一次深度。",
   gate:"第 5–8 轮若连续两次相机变化足够小，且当前残差 ≤ 0.8 且不超过上轮的 1.1 倍，即提前停止。其余沿用原版规则。早退列只统计额外触发的次数。每组仅在最终解码一次深度。",
-  sparse:"Head 按注意力头采样，Hybrid 在最后一轮恢复稠密注意力。两者都使用融合算子。八种视图数合计 3,840 组配对输入。",
+  sparse:"Head 按注意力头采样，Hybrid 在最后一轮恢复稠密注意力。两者都使用融合算子。展示的五种视图数合计 2,400 组配对输入。",
   camera:"平均前先对齐相机坐标系与尺度。稳定平均只使用连续变化较小的末段。所有平均方案仅使用最后一轮深度。此处与提前退出实验使用不同采样种子。",
   room:"SMERF 为稀疏参考深度，Hypersim 为稠密参考深度。原版自适应上限为 32 轮。时间包含 CPU 到 GPU 传输，长链远对按图距离最高一成划分，含并列。",
   long:"Berlin Living room 用于选择受保护的注意力头。每组耗时取预热后三次中位数。上限 32 轮时，提前停止可能占据大部分加速收益。",
-  trace:"r 表示共视图半径。远对为图距离最高一成的相机对，含并列。ATE 为相似变换对齐后的归一化中心误差 × 100。两个城市共 173 组去重输入，用于规则校准。",
+  trace:"r 表示共视图半径。远对为图距离最高一成的相机对，含并列。ATE 为相似变换对齐后的归一化中心误差 × 100。两个城市校准集去重后展示 134 组至少 16 视图的输入。",
   runtime:"时间包含四次推理和最终解码。显存峰值包含模型权重。合成输入只测速度与显存，不提供精度。",
   paper:"来源为 LoopMap 论文附录表 15 和表 26–49 中的 TDX 列。此处只比较原版 LoopMap 的四种迭代配置，单独标出 4 轮到 32 轮的分数变化。"
 };
-const isWai=()=>["gate","sparse","camera"].includes(study);
+const isWai=()=>["oneshot","combined","gate","sparse","camera"].includes(study);
 let compact=matchMedia("(max-width:620px)").matches;
 let study,view,ds,delta,focusMethod,focusMetric,sortOrder,exportRows,exportHeaders;
 const select=(key,title,values,current)=>`<label>${title}<select id="${key}">${map(values,([v,s])=>`<option value="${esc(v)}" ${String(v)===String(current)?"selected":""}>${esc(s)}</option>`)}</select></label>`;
@@ -75,7 +85,7 @@ const tabs=(key,list,val)=>`<div class="segment">${map(list,([v,s])=>`<button da
 const humanScene=s=>roomNames[s]||s;
 function reset(){
   let name=location.hash.slice(1);
-  study=Object.hasOwn(studies,name)?name:"gate";
+  study=Object.hasOwn(studies,name)?name:"oneshot";
   view=study==="sparse"?100:opts[study]?.[0][0];
   delta=false;ds="*";focusMetric="a5";sortOrder="worst";focusMethod=null;
   $("sections").innerHTML=map(Object.keys(studies),s=>`<a href="#${s}" ${s===study?'aria-current="page"':""}>${studies[s]}</a>`);
@@ -87,7 +97,7 @@ function subset(){
   return BENCH.rows.filter(r=>{
     if(r.study!==study)return false;
     if(study==="room")return ({ber:r.v===96,nyc:r.v===64&&r.ds==="SMERF NYC",hyp:r.ds==="Hypersim",chain:r.v===128})[view];
-    if(study==="long")return r.cap===view;
+    if(["long","chains"].includes(study))return r.cap===view;
     return view==null||r.v===view;
   });
 }
@@ -99,8 +109,8 @@ function cols(full=false){
   }
   if(study==="trace")return [["Pose AUC ↑",["a1","a3","a5","a30","far5"]],["Geometry",["ate"]],["Iterations",["k","used"]]];
   if(study==="runtime")return [["Runtime",["t","x"]],["Memory",["mem","reserved"]]];
-  if(!isWai())return [["Pose AUC ↑",["a3","a5",...(view==="chain"||study==="long"&&view!==4?["far3"]:[])]],["Geometry",["ate","depth"]],["Inference",["k","t","x","mem"]]];
-  return [["Pose",["a5","ate","ray"]],["Depth",["depth","di"]],["Point map",["point","pi"]],["Inference",["k",...(study==="gate"?["gate"]:[]),"t","x"]]];
+  if(!isWai())return [["Pose AUC ↑",["a3","a5",...(view==="chain"||["long","chains"].includes(study)&&view!==4?["far3"]:[])]],["Geometry",["ate","depth"]],["Inference",["k","t","x","mem"]]];
+  return [["Pose",["a5","ate","ray"]],["Depth",["depth","di"]],["Point map",["point","pi"]],["Inference",["k",...(["gate","combined","oneshot"].includes(study)?["gate"]:[]),"t","x"]]];
 }
 function groupTitle(r){
   if(isWai())return r.ds;
@@ -133,7 +143,7 @@ function cell(r,b,k,rows,sep){
   }else{
     cls+=rank(rows.map(q=>q[k]),dir,p)(v);
     s=v.toFixed(p)+(k==="x"?"×":"");
-    if(k==="gate"&&r.m!=="adaptive-gate")s="—";
+    if(k==="gate"&&!["oneshot","stack","adaptive-gate","adaptive-gate-last"].includes(r.m))s="—";
   }
   return `<td class="${cls}" title="${esc(method(r.m))} · ${title}　${v.toFixed(5)}">${s}</td>`;
 }
@@ -170,7 +180,7 @@ function render(){
     for(const r of g)if(r.t)r.x=b.t/r.t;
     let label=`<tr class="dataset"><th scope="rowgroup" colspan="${keys.length+1}"><span><b>${esc(name)}</b><small>${groupLegend(b)}</small></span></th></tr>`;
     return label+map(g,r=>{
-      exportRows.push([name,r.m,r.n,r.timed,...csvKeys.map(k=>k==="gate"&&r.m!=="adaptive-gate"?null:r[k])]);
+      exportRows.push([name,r.m,r.n,r.timed,...csvKeys.map(k=>k==="gate"&&!["oneshot","stack","adaptive-gate","adaptive-gate-last"].includes(r.m)?null:r[k])]);
       return `<tr><th class="name" scope="row">${method(r.m)}</th>${map(schema,([_,fields])=>map(fields,(k,i)=>cell(r,b,k,g,!i)))}</tr>`;
     });
   });
@@ -181,7 +191,7 @@ function render(){
 function renderDetails(rows){
   let methods=uniq(rows.map(r=>r.m)).sort((a,b)=>order[study].indexOf(a)-order[study].indexOf(b));
   const base=methods.shift();
-  if(!methods.includes(focusMethod))focusMethod=study==="gate"?"adaptive-gate":study==="camera"?"stable-8":"head";
+  if(!methods.includes(focusMethod))focusMethod=study==="oneshot"?"oneshot":study==="combined"?"stack":study==="gate"?"adaptive-gate":study==="camera"?"stable-8":"head";
   const fields=[["a5","AUC@5"],["depth","Depth Rel %"],["point","Point Rel %"],["di","Depth Inl %"],["pi","Point Inl %"],["t","耗时 (s)"]];
   const k=focusMetric,dir=labels[k][2];
   const byScene=new Map(rows.filter(r=>r.scene&&r.m===base).map(r=>[r.ds+r.scene,r]));
@@ -218,7 +228,7 @@ function renderDetails(rows){
        <th>原版</th><th>${title}</th><th>差值</th><th style="text-align:center">−　 0　 +</th><th>加速</th></tr></thead><tbody>${body}</tbody></table></div>
        <p class="fine">每行比较同一场景、相同图像顺序下的均值。加速仅使用配对计时，首次运行未计时的样本仍参与精度统计。</p>`;
   for(const {r:row,b} of data)for(const r of [b,row]){
-    exportRows.push([r.ds+" / "+r.scene,r.m,r.n,r.timed,...cols(true).flatMap(s=>s[1]).map(field=>field==="x"?(b.t&&r.t?b.t/r.t:null):field==="gate"&&r.m!=="adaptive-gate"?null:r[field])]);
+    exportRows.push([r.ds+" / "+r.scene,r.m,r.n,r.timed,...cols(true).flatMap(s=>s[1]).map(field=>field==="x"?(b.t&&r.t?b.t/r.t:null):field==="gate"&&!["oneshot","stack","adaptive-gate","adaptive-gate-last"].includes(r.m)?null:r[field])]);
   }
 }
 function renderPaper(){

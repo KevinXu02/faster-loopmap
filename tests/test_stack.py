@@ -104,3 +104,43 @@ def test_stack_requires_three_passes(tiny_model):
     mapper = LoopMapper(tiny_model, device="cpu")
     with pytest.raises(ValueError, match="three passes"):
         stack.reconstruct_stack(mapper, torch.rand(3, 3, 32, 48), max_steps=2)
+
+
+@pytest.mark.parametrize("fail", [True, False])
+def test_oneshot_restores_attention_backend(monkeypatch, fail):
+    original = torch.backends.cuda.cudnn_sdp_enabled()
+
+    def run(mapper, images, *, max_steps, fused):
+        assert not torch.backends.cuda.cudnn_sdp_enabled()
+        assert torch.backends.cuda.flash_sdp_enabled()
+        assert not fused and max_steps == 9
+        if fail:
+            raise RuntimeError("upstream failure")
+        return "ok"
+
+    monkeypatch.setattr(stack, "reconstruct_stack", run)
+    if fail:
+        with pytest.raises(RuntimeError, match="upstream failure"):
+            stack.reconstruct_oneshot(None, None, fused=False, max_steps=9)
+    else:
+        assert (
+            stack.reconstruct_oneshot(None, None, fused=False, max_steps=9)
+            == "ok"
+        )
+    assert torch.backends.cuda.cudnn_sdp_enabled() == original
+
+
+def test_native_qkv_matches_standard_attention():
+    from loopmap.models.layers.attention import SelfAttention
+
+    from faster_loopmap.stack.native import compute
+
+    a = SelfAttention(128, num_heads=16, use_qk_norm=True).eval()
+    qkv = torch.randn(1, 40, 384)
+    rope = torch.randn(32, 8)
+    kwargs = dict(rope=(rope.sin(), rope.cos()))
+    expected = a.compute_attention(qkv, **kwargs)
+    result = compute(
+        a, torch.nn.functional.scaled_dot_product_attention, {}, qkv, **kwargs
+    )
+    torch.testing.assert_close(result, expected, rtol=0, atol=0)

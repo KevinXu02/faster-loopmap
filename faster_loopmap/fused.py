@@ -14,7 +14,8 @@ import triton.language as tl
 from .attention import override
 
 
-@triton.jit
+# Cache one kernel per RoPE mode across view counts and image sizes.
+@triton.jit(do_not_specialize=["N", "PATCHES"])
 def _norm_rope(
     QKV,
     OUT,
@@ -24,8 +25,8 @@ def _norm_rope(
     KB,
     SIN,
     COS,
-    N: tl.constexpr,
-    PATCHES: tl.constexpr,
+    N,
+    PATCHES,
     EPS: tl.constexpr,
 ):
     row = tl.program_id(0).to(tl.int64)
@@ -49,7 +50,7 @@ def _norm_rope(
         b0, b1 = tl.load(QB + d), tl.load(QB + d + 32)
     x = (a * inv[:, None]) * w0[None, :] + b0[None, :]
     y = (b * inv[:, None]) * w1[None, :] + b1[None, :]
-    if PATCHES:
+    if SIN is not None:
         # LoopMap tiles the same phase over the two half-heads.
         pos = row % N - (N - PATCHES)
         idx = pos * 64 + d

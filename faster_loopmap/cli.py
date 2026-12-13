@@ -12,7 +12,7 @@ from loopmap.cli.infer import video_frames
 
 from . import HEAD, HYBRID, reconstruct
 from .ensemble import OUTPUTS, reconstruct_ensemble
-from .stack import reconstruct_stack
+from .stack import reconstruct_oneshot, reconstruct_stack
 
 ALIASES = {"head": HEAD, "hybrid": HYBRID}
 
@@ -24,7 +24,7 @@ def main(argv=None):
     p.add_argument("--output", type=Path, required=True)
     p.add_argument(
         "--method",
-        choices=("dense", "camera", "stack", *ALIASES, HEAD, HYBRID),
+        choices=("dense", "camera", "stack", "oneshot", *ALIASES, HEAD, HYBRID),
         default="hybrid",
     )
     p.add_argument("--long-side", type=patch_multiple, default=512)
@@ -42,7 +42,7 @@ def main(argv=None):
     p.add_argument(
         "--window",
         choices=OUTPUTS,
-        help="Use final camera only (last) or average from 3, last 3 or stable suffix",
+        help="Use last camera or average all, last 3 or stable cameras",
     )
     p.add_argument(
         "--fused", action="store_true", help="Fuse dense camera mode"
@@ -52,6 +52,11 @@ def main(argv=None):
         action="store_true",
         help="Allow camera-based exits on passes 5–8 in adaptive camera mode",
     )
+    p.add_argument(
+        "--no-fuse",
+        action="store_true",
+        help="Use the same stack without custom Triton kernels",
+    )
     args = p.parse_args(argv)
     if not args.checkpoint.is_file():
         p.error(f"Missing checkpoint {args.checkpoint}")
@@ -59,7 +64,9 @@ def main(argv=None):
         p.error("Use a new .npz destination")
     method = ALIASES.get(args.method, args.method)
     camera = method == "camera"
-    stack = method == "stack"
+    stack = method in ("stack", "oneshot")
+    if args.no_fuse and not stack:
+        p.error("--no-fuse applies to stack or oneshot only")
     if stack and args.max_steps and args.max_steps < 3:
         p.error("Stack requires at least three passes")
     if camera and (
@@ -87,8 +94,14 @@ def main(argv=None):
     torch.backends.cudnn.allow_tf32 = True
     mapper = LoopMapper.from_checkpoint(args.checkpoint)
     if stack:
-        result = reconstruct_stack(
-            mapper, images, max_steps=args.max_steps or 32
+        infer = (
+            reconstruct_oneshot if method == "oneshot" else reconstruct_stack
+        )
+        result = infer(
+            mapper,
+            images,
+            max_steps=args.max_steps or 32,
+            fused=not args.no_fuse,
         )
     elif camera:
         result = reconstruct_ensemble(
@@ -113,7 +126,10 @@ def main(argv=None):
             frames=np.array([p.name for p in paths]),
             method=method,
             adaptive=not camera or args.max_steps is not None,
-            fused=camera and args.fused or method in (HEAD, HYBRID, "stack"),
+            fused=camera
+            and args.fused
+            or method in (HEAD, HYBRID)
+            or (stack and not args.no_fuse),
             window=window if camera else ("stable" if stack else ""),
             early_exit=args.early_exit or stack,
             exit_reason=getattr(result, "exit_reason", ""),

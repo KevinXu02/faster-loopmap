@@ -16,8 +16,10 @@ LAST = "adaptive-gate-last"
 POLICIES = ("adaptive", STABLE, LAST, "stack")
 
 
-def folder(root, method, shard=None):
-    base = root / ("stack" if method == "stack" else "avgtest")
+def folder(root, method, shard=None, *, oneshot=False):
+    base = root / (
+        "oneeval" if oneshot else "stack" if method == "stack" else "avgtest"
+    )
     return (
         base / "transfer" if shard is None else base / "hard" / str(shard)
     ) / method
@@ -69,7 +71,16 @@ def delta_summary(pairs):
     )
 
 
-def compare(root, hard=False, previous=None):
+def compare(root, hard=False, previous=None, *, oneshot=False):
+    policies = ("adaptive", "oneshot") if oneshot else POLICIES
+    contrasts = (
+        (("oneshot_minus_adaptive", "oneshot", "adaptive"),)
+        if oneshot
+        else (
+            ("stable_minus_last", STABLE, LAST),
+            ("stack_minus_adaptive", "stack", "adaptive"),
+        )
+    )
     views, repeats, offset = (64, 4, 4) if hard else (16, 2, 2)
     groups = (
         {i: [key] for i, key in enumerate(HARD)} if hard else {None: scenes()}
@@ -81,13 +92,17 @@ def compare(root, hard=False, previous=None):
     hashes = {}
     for shard, keys in groups.items():
         rows, scores = {}, {}
-        for method in POLICIES:
-            path = folder(root, method, shard)
+        for method in policies:
+            path = folder(root, method, shard, oneshot=oneshot)
             details, records, raw = read_run(
                 path, views, keys, repeats, method, 32
             )
             meta = load(path / "run.json")
-            tag = "stack_sha256" if method == "stack" else "ensemble_sha256"
+            tag = (
+                "stack_sha256"
+                if method in ("stack", "oneshot")
+                else "ensemble_sha256"
+            )
             if hashes.setdefault(tag, meta[tag]) != meta[tag]:
                 raise ValueError(f"Inconsistent source at {path}")
             if reference is None:
@@ -97,7 +112,9 @@ def compare(root, hard=False, previous=None):
             rows[method] = records
             if identifiers(records) != identifiers(rows["adaptive"]):
                 raise ValueError(f"Unmatched ordered inputs at {path}")
-            if previous is not None and method == STABLE:
+            if previous is not None and method == (
+                "adaptive" if oneshot else STABLE
+            ):
                 prior_path = (
                     previous / "hard" / str(shard)
                     if hard
@@ -108,7 +125,7 @@ def compare(root, hard=False, previous=None):
                 )
                 if identifiers(records) != identifiers(old) or any(
                     decisions(a) != decisions(b)
-                    or a["averaged_cameras"] != b["averaged_cameras"]
+                    or a.get("averaged_cameras") != b.get("averaged_cameras")
                     for a, b in zip(records, old, strict=True)
                 ):
                     raise ValueError(f"Changed original gate at {path}")
@@ -122,11 +139,18 @@ def compare(root, hard=False, previous=None):
                 )
                 seen.add(shape)
         for i, ref in enumerate(rows["adaptive"]):
-            check_pair(*(rows[m][i] for m in POLICIES))
-            for label, method, baseline in (
-                ("stable_minus_last", STABLE, LAST),
-                ("stack_minus_adaptive", "stack", "adaptive"),
-            ):
+            if oneshot:
+                row = rows["oneshot"][i]
+                if (
+                    row["exit_reason"] == "camera"
+                    and not 6 <= row["passes"] <= 9
+                    or not 1 <= row["averaged_cameras"] <= row["passes"] - 2
+                    or len(row["signals"]) != row["passes"] - 1
+                ):
+                    raise ValueError("Invalid one-shot trace")
+            else:
+                check_pair(*(rows[m][i] for m in POLICIES))
+            for label, method, baseline in contrasts:
                 a, b = scores[method][i], scores[baseline][i]
                 diffs[label][NAMES[ref["dataset"]]].append(
                     dict(
@@ -166,7 +190,8 @@ def compare(root, hard=False, previous=None):
         views=views,
         sets_per_scene=repeats,
         seed_offset=offset,
-        checked_previous_gate=previous is not None,
+        checked_previous_gate=previous is not None and not oneshot,
+        checked_previous_baseline=previous is not None and oneshot,
         policies=stats,
         paired={
             label: {ds: delta_summary(pairs) for ds, pairs in items.items()}
@@ -175,15 +200,15 @@ def compare(root, hard=False, previous=None):
     )
 
 
-def build(root, previous=None):
+def build(root, previous=None, *, oneshot=False):
     out = {
-        label: compare(root, hard, previous)
+        label: compare(root, hard, previous, oneshot=oneshot)
         for label, hard in (("transfer", False), ("hard", True))
     }
     if out["transfer"]["metadata"] != out["hard"]["metadata"]:
         raise ValueError("Mismatched configurations between view counts")
     groups = [part["policies"] for part in out.values()]
-    seconds = {m: sum(g[m]["seconds"] for g in groups) for m in POLICIES}
+    seconds = {m: sum(g[m]["seconds"] for g in groups) for m in groups[0]}
     out["total"] = dict(
         sets=sum(g["adaptive"]["sets"] for g in groups),
         timed=sum(g["adaptive"]["timed_sets"] for g in groups),
@@ -198,7 +223,8 @@ if __name__ == "__main__":
     p.add_argument("root", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--previous", type=Path)
+    p.add_argument("--oneshot", action="store_true")
     args = p.parse_args()
-    data = build(args.root, args.previous)
+    data = build(args.root, args.previous, oneshot=args.oneshot)
     args.output.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
     print(data["total"])

@@ -6,12 +6,18 @@ For noncommercial research under the [FAIR license](LICENSE).
 
 [Open the private interactive benchmark](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site) or open [web/index.html](web/index.html) from a local checkout. Switch datasets, compare changes against the baseline, inspect the worst scenes and export CSV.
 
+[Read the illustrated guide](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html) · [First-call measurements](results/oneshot-startup.json) · [OneShot quality and throughput](results/oneshot.json)
+
 ## Choosing a configuration
+
+- For **one scene per process**, try `--method oneshot`. Keep Triton's cache on persistent storage. This path avoids cuDNN attention plan setup for many different head layouts. Other cuDNN operations remain available. Try `--no-fuse` for short runs or machines without a reusable Triton cache. The number of views alone does not predict where the fastest method changes.
+- For **repeated calls**, `--method stack` uses normal PyTorch attention dispatch. Its dense first and last passes surround sparse passes. The original 108-input study, including the camera ablation, used commit [c535fe1](https://github.com/KevinXu02/faster-loopmap/tree/c535fe1). The final OneShot test uses the same 108 ordered inputs. The two paths can return different predictions and stop on different passes.
+
 
 - To keep the adaptive budget available while cutting compute, try `--method camera --max-steps 32 --early-exit`. This selects stable averaging by default. On new 16-view samples the speedups were 1.41× on ScanNet++ v2, 1.17× on ETH3D and 1.03× on TartanAir v2 WB.
 - For a tight latency budget on long room sequences, use eight passes and a camera ensemble. The fused version ran 4.80× faster than upstream adaptive on the three 96-view Berlin rooms. Sparse depth AbsRel increased from 1.016% to 1.106%.
 - For uncertain geometry, start with `--method camera --max-steps 32 --window stable`. This preserves the original stopping criterion. Leave fusion off when depth is critical. We observed a large depth regression on one OldScandinavia sample even at 32 fused passes.
-- For a four-pass budget, `head` delivered 2.47× and `hybrid` 1.89× over the dense baseline across 3,840 paired MapAnything inputs. The respective AUC@5 costs were 0.52 and 0.39 points. See [results and caveats](RESULTS.md).
+- For a four-pass budget in the original full sweep, `head` delivered 2.47× and `hybrid` 1.89× over the dense baseline across 3,840 paired MapAnything inputs. The respective AUC@5 costs were 0.52 and 0.39 points. See [results and caveats](RESULTS.md).
 
 ## Install
 
@@ -22,11 +28,16 @@ python -m pip install -e '.[test,smerf]'
 python -m pytest -q
 ```
 
-The package pins upstream LoopMap at [c9000a8](https://github.com/facebookresearch/loopmap/tree/c9000a8307def5920f118fdb3dc70438f164d3f6). Obtain the gated [model.safetensors](https://huggingface.co/facebook/loopmap) separately. No weights or imagery are included.
+The package pins upstream LoopMap at [c9000a8](https://github.com/facebookresearch/loopmap/tree/c9000a8307def5920f118fdb3dc70438f164d3f6). Obtain the gated [model.safetensors](https://huggingface.co/facebook/loopmap) separately. No weights or raw datasets are included. The article includes a rendered comparison film and a downsampled 3D cutaway.
 
 ## Reconstruct
 
 ```bash
+export TRITON_CACHE_DIR="${HOME}/.triton/cache"
+faster-loopmap --checkpoint model.safetensors --images photos --output quick.npz \
+  --method oneshot --max-steps 32
+faster-loopmap --checkpoint model.safetensors --images photos --output native.npz \
+  --method oneshot --no-fuse
 faster-loopmap --checkpoint model.safetensors --images photos --output room.npz \
   --method camera --steps 8 --window all --fused
 faster-loopmap --checkpoint model.safetensors --images photos --output chain.npz \
@@ -57,15 +68,18 @@ The CLI defaults to `hybrid`. Choose the method explicitly for comparisons. Use 
 
 | CLI | Inference |
 |---|---|
+| `oneshot` | Combined stack with scoped FlashAttention, memory-efficient and math backends. Avoids cuDNN attention plan creation on the first call. |
+| `stack` | Full first pass, head-aware sparse middle passes and one full final correction. Uses stable camera averaging and decodes depth once. Both combined paths take `--max-steps` (default 32, minimum 3). Both enable fusion unless `--no-fuse` is set. |
 | `dense` | Upstream adaptive inference. Default upper limit of 32 passes. |
 | `head` | `resparse.head+fused@pose`. Preserve concentrated heads and special queries. Sample roughly one eighth of patch keys on other heads and correct the mass of sampled keys. |
 | `hybrid` | `hybrid+fused/dense+fused@pose.fast`. Use local and pooled context early, protect matching layers, then thin patch keys. Reserve one full-attention pass for the finish. |
 | `camera` | Use a fixed horizon with `--steps` (default 8) or preserve the latent stopping rule with `--max-steps`. From pass 3, collect camera predictions. Only the final pass decodes depth. Use `--fused` for dense Triton kernels. |
 
-Both sparse paths use the upstream latent cutoff and can also stop on camera stability. The head mask was calibrated on the Berlin living room. Treat that room as in-sample. The hybrid stop thresholds are twice as loose and the dense finish counts towards the cap. Kernel fusion changes floating-point reduction order.
+The original Head and Hybrid paths use the upstream latent cutoff and can also stop on camera stability. The head mask was calibrated on the Berlin living room. Treat that room as in-sample. The hybrid stop thresholds are twice as loose and the dense finish counts towards the cap. Kernel fusion changes floating-point reduction order.
 
 Camera predictions use view 0 axes, mean-centered trajectories and RMS scale normalization. The rotation mean is projected onto SO(3), intrinsics are averaged and translations are expressed in final-pass units. Depth is untouched. Points are recomputed using the selected cameras. There is no latent averaging.
 
+- `--window last` returns the upstream final camera and point decoder directly. With early exit, intermediate camera probes stop after pass 8.
 - `--window all` uses all camera predictions from pass 3.
 - `--window last3` uses up to three trailing predictions.
 - `--window stable` uses the longest trailing run with consecutive changes below 0.15° RMS rotation, 0.005 RMS normalized center displacement and 0.005 RMS log focal change. It falls back to the final prediction on an unstable last transition. This changes the averaging window only.
@@ -73,5 +87,9 @@ Camera predictions use view 0 axes, mean-centered trajectories and RMS scale nor
 If the latent cutoff fires before pass 3, only the final camera is used. Without `--early-exit`, adaptive camera inference uses the stock stopping criterion. Fused floating-point changes can move the stopping time.
 
 With `--early-exit`, the stock latent rule always has priority. At passes 5 through 8 only, a second rule can terminate if the last two camera transitions meet all three stability thresholds, the latent residual is at most 0.8 and it has risen by at most 10% since the last pass. If these conditions fail, the original rule and cap remain in force. The output records `exit_reason` (latent, camera or cap) and `averaged_cameras`. Python callers set `steps=32, adaptive=True, window="stable", early_exit=True`. The extra decision uses only the observed predictions, without reference cameras or intermediate depth decoding.
+
+In the combined paths, a camera or latent exit requests one final dense correction inside the cap. The output includes this pass. An exit reason describes the decision on the previous pass. On a sparse-to-dense jump the stable suffix can shrink to one camera. The combined paths use no latent extrapolation, caching of scene features or retraining.
+
+The combined paths operate on one exclusive mapper. Run OneShot in an exclusive process, since its temporary attention backend context may affect other threads. The Python entry points are `faster_loopmap.stack.reconstruct_oneshot` and `reconstruct_stack`, both accepting `(mapper, images, max_steps=32, fused=True)`.
 
 See the [measurements](RESULTS.md) and [reproduction guide](benchmarks/README.md). The experiments use [LoopMap](https://arxiv.org/abs/2612.10865), its original model and the [MapAnything evaluation code](https://github.com/facebookresearch/map-anything). SMERF references are from the [Zip-NeRF and SMERF authors](https://smerf-3d.github.io/#data). This is an independent implementation.

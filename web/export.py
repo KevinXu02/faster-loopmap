@@ -6,6 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import fmean
 
+from benchmarks import ablation
 from benchmarks.exit_report import POLICIES, paired_records
 from benchmarks.report import NAMES
 from benchmarks.sweep import jobs, run_name
@@ -59,11 +60,23 @@ def wai(root):
                 buckets[study, meta["views"], ds, scene, method].append(sample)
 
     for n, method, i, _ in jobs():
+        if n < 16:
+            continue
         add(root / "full" / run_name(n, method, i), "sparse", method)
     for method in POLICIES:
         add(root / "gate" / "transfer" / method, "gate", method)
         for i in range(3):
             add(root / "gate" / "hard" / str(i) / method, "gate", method)
+    for method in ablation.POLICIES:
+        for shard in (None, 0, 1, 2):
+            add(ablation.folder(root, method, shard), "combined", method)
+    for method in ("adaptive", "oneshot"):
+        for shard in (None, 0, 1, 2):
+            add(
+                ablation.folder(root, method, shard, oneshot=True),
+                "oneshot",
+                method,
+            )
     for folder in ("transfer", "camwai"):
         for path in sorted((root / folder).glob("*/run.json")):
             add(path.parent, "camera", path.parent.name)
@@ -140,7 +153,29 @@ def local(results):
                 ate=d["ate_rmse"] * 100,
                 mem=d["peak_gib"],
             )
+    for scene, info in read(results / "stack-long.json")["cases"].items():
+        for method, raw in info["methods"].items():
+            m = raw["metrics"]
+            yield dict(
+                study="chains",
+                ds="SMERF NYC" if scene.startswith("nyc") else "SMERF Berlin",
+                v=info["views"],
+                cap=info["cap"],
+                scene=scene,
+                m=method,
+                n=1,
+                t=raw["median_s"],
+                k=raw["runs"][-1]["passes"],
+                a3=m["auc3_pct"],
+                a5=m["auc5_pct"],
+                far3=m.get("far_auc3_pct"),
+                depth=m["depth_abs_rel"] * 100,
+                ate=m["relative_ate_rmse"] * 100,
+                mem=max(r["peak_gib"] for r in raw["runs"]),
+            )
     for n, items in read(results / "fixed4-h200.json").items():
+        if int(n) < 16:
+            continue
         for m, r in items.items():
             yield dict(
                 study="runtime",
@@ -162,6 +197,7 @@ def traces(rows):
                 r
                 for r in rows
                 if r["city"] == city
+                and r["views"] >= 16
                 and (
                     band == "all"
                     or (band == "easy" and r["radius"] <= 2)

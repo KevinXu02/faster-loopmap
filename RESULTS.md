@@ -4,6 +4,51 @@ These are independent measurements using one NVIDIA H200 per process. [Reproduct
 
 The complete sweep below covers the released MapAnything dense N-view benchmark under the VGGT-Ω settings. The camera comparisons use subsets. The [LoopMap paper](https://arxiv.org/html/2612.10865v1#A12) uses a separate frozen suite of 194,127 sets across 23 datasets. We could not locate the authors' frozen selections. The local SMERF diagnostic is an approximation only.
 
+## OneShot on the first call
+
+[Interactive timing comparison](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html#startup) · [First-call trials](results/oneshot-startup.json) · [Earlier Stack trials](results/startup.json)
+
+The primary comparison restarts Python for every inference, with persistent Triton binaries and no model warmup. Each row uses the median of three fresh processes per method on the same H200. The first three seconds columns start from a CPU RGB tensor with the model already loaded. The final two include interpreter startup, imports and checkpoint loading. Neither includes reading or decoding the images, saving the output, scoring or rendering.
+
+| Scene | Views | LoopMap s | OneShot no fusion s | OneShot fused s | Fused speedup | LoopMap incl. load s | OneShot incl. load s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Berlin study | 16 | 4.26 | 3.33 | 2.83 | 1.51× | 14.37 | 12.91 |
+| Berlin study | 32 | 7.84 | 1.74 | 1.93 | 4.05× | 17.83 | 11.92 |
+| Berlin study | 64 | 18.06 | 13.91 | 10.20 | 1.77× | 28.20 | 21.18 |
+| Berlin study | 96 | 32.82 | 23.44 | 17.78 | 1.85× | 43.52 | 28.38 |
+| NYC living room | 64 | 18.04 | 3.46 | 3.17 | 5.70× | 27.71 | 12.89 |
+| Hypersim ai_031_008 | 64 | 4.72 | 4.28 | 4.19 | 1.13× | 14.82 | 15.67 |
+
+Summing medians gives 85.73 → 40.10 s (2.14×) or 146.46 → 102.95 s (1.42×) with startup. The no-fusion sum is 50.17 s, giving fusion an incremental 1.25× on this workload. The three full scenes in the film give 55.58 → 25.14 s (2.21×), or 86.05 → 56.94 s (1.51×) with startup. Four rows use evenly spaced subsets of the same 96-view scene, including the complete selection. These six tests target different sizes and cannot establish a universal view-count threshold.
+
+[Scores for all three paths](results/oneshot-quality.json) were matched by prediction hashes. At 32 views in Berlin, the OneShot runs used six passes versus 32 upstream. Fused AUC@3 rose 0.052 points while sparse depth AbsRel rose 0.104 percentage points. At 64 views in Berlin, all three ran 32 passes.
+
+Each of six independent empty caches required two kernel compilations. All 18 fresh-process repeats and six follow-up runs with changed view counts and resolutions recorded two Triton hits each. Single empty-cache fused times in table order were 5.25, 4.18, 11.74, 18.72, 3.96 and 5.37 seconds. Cache compatibility depends on GPU architecture, code and software versions. The default PyTorch attention dispatcher can incur extra setup costs per head layout even after Triton compilation. OneShot disables cuDNN attention inside the reconstruction and retains the other PyTorch backends.
+
+## OneShot quality and warm throughput
+
+[Per-dataset scores, pass counts and extremes](results/oneshot.json) · [Scene explorer](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#oneshot)
+
+The same 96 + 12 input groups as the camera gate were rerun under OneShot and upstream adaptive inference, each capped at 32 passes. There were 103 timed calls after excluding the first resolution per worker. GPU RGB to cameras, points and depth took 431.35 → 201.41 s (2.14×). This ratio is independent of the first-call experiments above.
+
+| Dataset | Views | Groups | Speedup | AUC@5 change | Depth AbsRel change (pp) |
+|---|---:|---:|---:|---:|---:|
+| ETH3D | 16 | 26 | 1.60× | +0.006 | +0.016 |
+| ScanNet++ v2 | 16 | 60 | 2.09× | 0.000 | +0.009 |
+| TartanAir v2 WB | 16 | 10 | 1.60× | +0.517 | −0.127 |
+| ScanNet++ v2 | 64 | 4 | 2.44× | +0.161 | +0.005 |
+| TartanAir v2 WB | 64 | 8 | 2.21× | +0.118 | −1.854 |
+
+On the fourth OldScandinavia group, camera AUC@5 dropped 6.319 points while depth error rose 2.924 percentage points. Both runs used 32 passes. The dense non-fused camera gate preserved the baseline on that input. Improvements elsewhere, especially on Supermarket, can obscure the loss.
+
+## Stable camera ablation and the original combined path
+
+[Paired ablation](results/ablation.json) · [Long sequences](results/stack-long.json) · [Evaluated source](https://github.com/KevinXu02/faster-loopmap/tree/c535fe1)
+
+The two dense gate variants matched on all 108 ordered inputs, all stopping decisions, and every measured latent residual. Switching from the last camera to a stable average changed AUC@5 by +0.051, +0.078 and −0.033 on 16-view ETH3D, ScanNet++ and TartanAir respectively. The 64-view changes were +0.283 on ScanNet++ and −0.021 on TartanAir. The summed times were 350.25 s for the last camera versus 352.69 s for stable averaging. A single timing per input cannot resolve such a small difference reliably.
+
+The first combined policy (Stack) retained automatic attention dispatch. Its warmed 103 calls took 183.17 s versus 427.81 s for upstream (2.34×). The long sequences used one warmup and three alternating calls per method. The two 128-view chains together ran 2.03× faster with Stack. Three rooms at 214–369 views and a four-pass cap ran 1.50× faster. The first version and OneShot can have different predictions and stopping times.
+
 ## Early exit on new sampler offsets
 
 [Explore the tables by dataset and scene](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site) · [Raw aggregates and worst cases](results/early-exit.json)

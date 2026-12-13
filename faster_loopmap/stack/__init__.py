@@ -13,6 +13,7 @@ from loopmap.utils.camera import pixel_rays
 from ..attention import accelerate
 from ..ensemble import EnsembleResult, average_cameras, may_exit
 from ..ensemble.window import suffix_length
+from .native import native
 
 
 def _residual(previous, current, start):
@@ -44,8 +45,8 @@ def _decode(cameras, depth, step):
 
 
 @torch.inference_mode()
-def reconstruct_stack(mapper, images, *, max_steps=32):
-    """Use fused attention throughout, sampling patch keys on interior passes.
+def reconstruct_stack(mapper, images, *, max_steps=32, fused=True):
+    """Optionally fuse kernels and sample patch keys on interior passes.
 
     Establish correspondences at full resolution on pass one. The original
     latent threshold or the camera gate on passes 5–8 can end the sparse
@@ -55,6 +56,7 @@ def reconstruct_stack(mapper, images, *, max_steps=32):
     The exit reason describes the decision on the penultimate pass. The last
     residual is diagnostic only. Requires exclusive use of one eval mapper.
     """
+    context = accelerate if fused else native
     model = mapper.model
     if not isinstance(max_steps, int) or max_steps < 3:
         raise ValueError("The combined path requires at least three passes")
@@ -75,13 +77,13 @@ def reconstruct_stack(mapper, images, *, max_steps=32):
     signals = []
 
     with torch.autocast(device_type=batch.device.type, enabled=False):
-        with accelerate(mapper, images, "dense"):
+        with context(mapper, images, "dense"):
             replay = model.initialize_latent_state(batch)
             outputs, _, state = model.refine_latent_once(batch, replay, None)
             del outputs
 
         # One sparse context keeps per-head sample indices cached throughout.
-        with accelerate(mapper, images, "head"):
+        with context(mapper, images, "head"):
             for step in range(2, max_steps):
                 outputs, start, updated = model.refine_latent_once(
                     batch, replay, state
@@ -102,7 +104,7 @@ def reconstruct_stack(mapper, images, *, max_steps=32):
                     break
 
         step += 1
-        with accelerate(mapper, images, "dense"):
+        with context(mapper, images, "dense"):
             outputs, start, updated = model.refine_latent_once(
                 batch, replay, state
             )
@@ -121,3 +123,24 @@ def reconstruct_stack(mapper, images, *, max_steps=32):
         exit_reason=reason,
         averaged_cameras=length,
     )
+
+
+def reconstruct_oneshot(mapper, images, *, max_steps=32, fused=True):
+    """Run the stack without preparing cuDNN attention plans per head layout.
+
+    On H200 the BF16 attention operations use FlashAttention. Keep efficient
+    and math fallbacks for other operations such as the FP32 camera head.
+    Use an exclusive inference process, as the scoped backend flags can be
+    shared by other threads. Different kernels can change the stopping time.
+    """
+    from torch.nn.attention import SDPBackend, sdpa_kernel
+
+    backends = [
+        SDPBackend.FLASH_ATTENTION,
+        SDPBackend.EFFICIENT_ATTENTION,
+        SDPBackend.MATH,
+    ]
+    with sdpa_kernel(backends):
+        return reconstruct_stack(
+            mapper, images, max_steps=max_steps, fused=fused
+        )

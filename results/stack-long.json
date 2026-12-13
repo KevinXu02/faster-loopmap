@@ -1,0 +1,482 @@
+{
+  "metadata": {
+    "torch": "2.11.0+cu128",
+    "device": "NVIDIA H200",
+    "checkpoint_sha256": "7ac34169981e2846142595f1a4080a22134b68b6a9e8f41e391d103ed3621e57",
+    "tf32": true,
+    "warmups": 1,
+    "repeats": 3
+  },
+  "cases": {
+    "berlin_chain": {
+      "views": 128,
+      "cap": 32,
+      "images_sha256": "a9bdcd8b1bf294d85e60b0a7b7267dbf427b6d884e93dc4f89cd688eab3ef490",
+      "methods": {
+        "dense": {
+          "median_s": 46.75149114895612,
+          "runs": [
+            {
+              "seconds": 46.72836727462709,
+              "peak_gib": 10.430007934570312,
+              "passes": 32,
+              "exit_reason": "cap",
+              "averaged_cameras": 1
+            },
+            {
+              "seconds": 46.75149114895612,
+              "peak_gib": 10.430007934570312,
+              "passes": 32,
+              "exit_reason": "cap",
+              "averaged_cameras": 1
+            },
+            {
+              "seconds": 46.75150821823627,
+              "peak_gib": 10.430007934570312,
+              "passes": 32,
+              "exit_reason": "cap",
+              "averaged_cameras": 1
+            }
+          ],
+          "metrics": {
+            "pose_pairs": 16256,
+            "rotation_median_deg": 0.3309889527398956,
+            "translation_median_deg": 0.27973816443634997,
+            "auc3_pct": 84.03108356458121,
+            "auc5_pct": 90.37557382261743,
+            "auc15_pct": 96.78013731395266,
+            "auc30_pct": 98.38391708217318,
+            "relative_ate_rmse": 0.0027728134511347115,
+            "scale": 1.8874214816837496,
+            "focal_abs_rel": 0.007050576087307304,
+            "far_pairs": 2314,
+            "far_min_hops": 9,
+            "far_auc3_pct": 84.13135382312859,
+            "far_median_deg": 0.4641978151816549,
+            "joint_p95_deg": 0.9550725925871986,
+            "reference_pixels": 107597,
+            "depth_abs_rel": 0.016289453966338668,
+            "depth_delta1_pct": 99.15889848229969
+          }
+        },
+        "stack": {
+          "median_s": 22.221349862404168,
+          "runs": [
+            {
+              "seconds": 22.182691015303135,
+              "peak_gib": 9.831324577331543,
+              "passes": 32,
+              "exit_reason": "cap",
+              "averaged_cameras": 11
+            },
+            {
+              "seconds": 22.231281655840576,
+              "peak_gib": 9.831324577331543,
+              "passes": 32,
+              "exit_reason": "cap",
+              "averaged_cameras": 11
+            },
+            {
+              "seconds": 22.221349862404168,
+              "peak_gib": 9.831324577331543,
+              "passes": 32,
+              "exit_reason": "cap",
+              "averaged_cameras": 11
+            }
+          ],
+          "metrics": {
+            "pose_pairs": 16256,
+            "rotation_median_deg": 0.3123240938570985,
+            "translation_median_deg": 0.24419893860342512,
+            "auc3_pct": 85.0430137990747,
+            "auc5_pct": 91.00587170018166,
+            "auc15_pct": 96.99369521972136,
+            "auc30_pct": 98.494980583006,
+            "relative_ate_rmse": 0.003304705358474348,
+            "scale": 1.898567485988395,
+            "focal_abs_rel": 0.007438824927096005,
+            "far_pairs": 2314,
+            "far_min_hops": 9,
+            "far_auc3_pct": 86.1277563620161,
+            "far_median_deg": 0.3765592209512606,
+            "joint_p95_deg": 0.9203562533037748,
+            "reference_pixels": 107597,
+            "depth_abs_rel": 0.016310222189791754,
+            "depth_delta1_pct": 99.17005120960621
+          }
+        }
+      },
+      "speedup": 2.1038996927929197
+    },
+    "nyc_chain": {
+      "views": 128,
+      "cap": 32,
+      "images_sha256": "a059e14ba3e54f4e8c7862085299ec8e2d6b9595e485ab951896b888ec4f1599",
+      "methods": {
+        "dense": {
+          "median_s": 9.023342919070274,
+          "runs": [
+            {
+              "seconds": 9.02354038786143,
+              "peak_gib": 10.4299955368042,
+              "passes": 6,
+              "exit_reason": "latent",
+              "averaged_cameras": 1
+            },
+            {
+              "seconds": 9.023342919070274,
+              "peak_gib": 10.4299955368042,
+              "passes": 6,
+              "exit_reason": "latent",
+              "averaged_cameras": 1
+            },
+            {
+              "seconds": 9.017929506953806,
+              "peak_gib": 10.4299955368042,
+              "passes": 6,
+              "exit_reason": "latent",
+              "averaged_cameras": 1
+            }
+          ],
+          "metrics": {
+            "pose_pairs": 16256,
+            "rotation_median_deg": 0.21487567349975795,
+            "translation_median_deg": 0.21225055202682314,
+            "auc3_pct": 88.09632604532725,
+            "auc5_pct": 92.79756134024984,
+            "auc15_pct": 97.58916244115697,
+            "auc30_pct": 98.79458122057848,
+            "relative_ate_rmse": 0.0018069373428310552,
+            "scale": 2.220228394431519,
+            "focal_abs_rel": 0.005748402788102625,
+            "far_pairs": 2384,
+            "far_min_hops": 9,
+            "far_auc3_pct": 91.57130627499144,
+            "far_median_deg": 0.24615309991671575,
+            "joint_p95_deg": 0.9227598690288319,
+            "reference_pixels": 161654,
+            "depth_abs_rel": 0.015155511414621053,
+            "depth_delta1_pct": 99.54470659556831
+          }
+        },
+        "stack": {
+          "median_s": 5.318134562112391,
+          "runs": [
+            {
+              "seconds": 5.309249217854813,
+              "peak_gib": 9.831212997436523,
+              "passes": 6,
+              "exit_reason": "camera",
+              "averaged_cameras": 4
+            },
+            {
+              "seconds": 5.319137268001214,
+              "peak_gib": 9.831212997436523,
+              "passes": 6,
+              "exit_reason": "camera",
+              "averaged_cameras": 4
+            },
+            {
+              "seconds": 5.318134562112391,
+              "peak_gib": 9.831212997436523,
+              "passes": 6,
+              "exit_reason": "camera",
+              "averaged_cameras": 4
+            }
+          ],
+          "metrics": {
+            "pose_pairs": 16256,
+            "rotation_median_deg": 0.2240573394675497,
+            "translation_median_deg": 0.19936931079674297,
+            "auc3_pct": 88.17648865898383,
+            "auc5_pct": 92.85609265721276,
+            "auc15_pct": 97.61040291801491,
+            "auc30_pct": 98.80520145900745,
+            "relative_ate_rmse": 0.0020088605428301874,
+            "scale": 2.223768622489315,
+            "focal_abs_rel": 0.005538459639283365,
+            "far_pairs": 2384,
+            "far_min_hops": 9,
+            "far_auc3_pct": 91.22099197454092,
+            "far_median_deg": 0.2596172119993808,
+            "joint_p95_deg": 0.8667433949962604,
+            "reference_pixels": 161654,
+            "depth_abs_rel": 0.015170179572565516,
+            "depth_delta1_pct": 99.53913914904673
+          }
+        }
+      },
+      "speedup": 1.696712035711664
+    },
+    "living_room": {
+      "views": 369,
+      "cap": 4,
+      "images_sha256": "049eb48e4f793172c5878a29059fa50c602e9ef36b0e95e5646d54f382b0c239",
+      "methods": {
+        "dense": {
+          "median_s": 41.982505990890786,
+          "runs": [
+            {
+              "seconds": 41.993972406955436,
+              "peak_gib": 21.953765869140625,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 1
+            },
+            {
+              "seconds": 41.982505990890786,
+              "peak_gib": 21.953765869140625,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 1
+            },
+            {
+              "seconds": 41.9784688600339,
+              "peak_gib": 21.953765869140625,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 1
+            }
+          ],
+          "metrics": {
+            "pose_pairs": 135792,
+            "rotation_median_deg": 0.14285963698773807,
+            "translation_median_deg": 0.1997933312219405,
+            "auc3_pct": 90.3351533858543,
+            "auc5_pct": 94.185644214287,
+            "auc15_pct": 98.05622646912255,
+            "auc30_pct": 99.02786447823725,
+            "relative_ate_rmse": 0.0036861464530285235,
+            "scale": 1.5354879324792947,
+            "focal_abs_rel": 0.008280321003922245,
+            "reference_pixels": 668944,
+            "depth_abs_rel": 0.012463699757218505,
+            "depth_delta1_pct": 99.3966610060035
+          }
+        },
+        "stack": {
+          "median_s": 28.092884571989998,
+          "runs": [
+            {
+              "seconds": 28.097636475926265,
+              "peak_gib": 20.229880809783936,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 2
+            },
+            {
+              "seconds": 28.09112640004605,
+              "peak_gib": 20.229880809783936,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 2
+            },
+            {
+              "seconds": 28.092884571989998,
+              "peak_gib": 20.229880809783936,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 2
+            }
+          ],
+          "metrics": {
+            "pose_pairs": 135792,
+            "rotation_median_deg": 0.13779504399221537,
+            "translation_median_deg": 0.19950919688872193,
+            "auc3_pct": 90.44660738543413,
+            "auc5_pct": 94.25386056803944,
+            "auc15_pct": 98.07962657318467,
+            "auc30_pct": 99.03834044577698,
+            "relative_ate_rmse": 0.003669481669038375,
+            "scale": 1.534953124494476,
+            "focal_abs_rel": 0.008233509559063774,
+            "reference_pixels": 668944,
+            "depth_abs_rel": 0.01248420619791535,
+            "depth_delta1_pct": 99.3971094740367
+          }
+        }
+      },
+      "speedup": 1.4944177727035346
+    },
+    "study": {
+      "views": 214,
+      "cap": 4,
+      "images_sha256": "fa93eae4b3a2a5976d976e41c77246cbf154a112fd7e9470021e7b0db7367c5a",
+      "methods": {
+        "dense": {
+          "median_s": 15.72166239307262,
+          "runs": [
+            {
+              "seconds": 15.72166239307262,
+              "peak_gib": 14.54420280456543,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 1
+            },
+            {
+              "seconds": 15.707324285060167,
+              "peak_gib": 14.54420280456543,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 1
+            },
+            {
+              "seconds": 15.744019489968196,
+              "peak_gib": 14.54420280456543,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 1
+            }
+          ],
+          "metrics": {
+            "pose_pairs": 45582,
+            "rotation_median_deg": 0.15717857329162654,
+            "translation_median_deg": 0.2215056881875874,
+            "auc3_pct": 89.98660265343962,
+            "auc5_pct": 93.98039967639957,
+            "auc15_pct": 97.99275192322187,
+            "auc30_pct": 98.99637596161097,
+            "relative_ate_rmse": 0.004037870174545127,
+            "scale": 1.5043488813551362,
+            "focal_abs_rel": 0.008037424218410109,
+            "reference_pixels": 372467,
+            "depth_abs_rel": 0.011713431562252507,
+            "depth_delta1_pct": 99.56774694133978
+          }
+        },
+        "stack": {
+          "median_s": 10.405479739885777,
+          "runs": [
+            {
+              "seconds": 10.40463638305664,
+              "peak_gib": 13.542981147766113,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 2
+            },
+            {
+              "seconds": 10.405479739885777,
+              "peak_gib": 13.542981147766113,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 2
+            },
+            {
+              "seconds": 10.410857463954017,
+              "peak_gib": 13.542981147766113,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 2
+            }
+          ],
+          "metrics": {
+            "pose_pairs": 45582,
+            "rotation_median_deg": 0.15824298921966062,
+            "translation_median_deg": 0.22601144161612824,
+            "auc3_pct": 89.90249580274252,
+            "auc5_pct": 93.93244183240097,
+            "auc15_pct": 97.97685504878073,
+            "auc30_pct": 98.98842752439036,
+            "relative_ate_rmse": 0.003982786623989843,
+            "scale": 1.504611688481686,
+            "focal_abs_rel": 0.008055131019401869,
+            "reference_pixels": 372467,
+            "depth_abs_rel": 0.01171917243182088,
+            "depth_delta1_pct": 99.56908934214306
+          }
+        }
+      },
+      "speedup": 1.5109022155710046
+    },
+    "nyc_kitchen_dining": {
+      "views": 222,
+      "cap": 4,
+      "images_sha256": "e4b34f91c1e5121c777bbeb566e4257fa6acd14670cbf05f5e063bd8dae32932",
+      "methods": {
+        "dense": {
+          "median_s": 16.704523327061906,
+          "runs": [
+            {
+              "seconds": 16.709231193875894,
+              "peak_gib": 14.922292709350586,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 1
+            },
+            {
+              "seconds": 16.704523327061906,
+              "peak_gib": 14.922292709350586,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 1
+            },
+            {
+              "seconds": 16.70428100787103,
+              "peak_gib": 14.922292709350586,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 1
+            }
+          ],
+          "metrics": {
+            "pose_pairs": 49062,
+            "rotation_median_deg": 0.18048320032983642,
+            "translation_median_deg": 0.1698236103445025,
+            "auc3_pct": 90.76170449832857,
+            "auc5_pct": 94.44236018106423,
+            "auc15_pct": 98.14473646478974,
+            "auc30_pct": 99.07236823239487,
+            "relative_ate_rmse": 0.002607858067308583,
+            "scale": 1.0604106260199313,
+            "focal_abs_rel": 0.0057539894461285795,
+            "reference_pixels": 234948,
+            "depth_abs_rel": 0.02196110002813877,
+            "depth_delta1_pct": 99.0989495547951
+          }
+        },
+        "stack": {
+          "median_s": 11.068702235119417,
+          "runs": [
+            {
+              "seconds": 11.068702235119417,
+              "peak_gib": 13.88398790359497,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 2
+            },
+            {
+              "seconds": 11.065272032981738,
+              "peak_gib": 13.88398790359497,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 2
+            },
+            {
+              "seconds": 11.077254401985556,
+              "peak_gib": 13.88398790359497,
+              "passes": 4,
+              "exit_reason": "cap",
+              "averaged_cameras": 2
+            }
+          ],
+          "metrics": {
+            "pose_pairs": 49062,
+            "rotation_median_deg": 0.17768492736655422,
+            "translation_median_deg": 0.16901113120841882,
+            "auc3_pct": 90.84780949755728,
+            "auc5_pct": 94.49397304259475,
+            "auc15_pct": 98.16194148649566,
+            "auc30_pct": 99.08097074324785,
+            "relative_ate_rmse": 0.002646696506739532,
+            "scale": 1.061542286188019,
+            "focal_abs_rel": 0.005670451266539682,
+            "reference_pixels": 234948,
+            "depth_abs_rel": 0.0219902187346631,
+            "depth_delta1_pct": 99.09852392869911
+          }
+        }
+      },
+      "speedup": 1.5091672873863053
+    }
+  }
+}

@@ -141,4 +141,61 @@ The optional `--previous` argument points to a directory with earlier `transfer/
 
 Open `web/index.html` locally. The page reads a static JavaScript payload. No server, model or raw images are needed. The paper tab uses AUC@5 results and split counts from [LoopMap Tables 15 and 26–49](https://arxiv.org/html/2612.10865v1#A16), excluding the extra tier breakdown. The rest of the page uses the local runs.
 
-To rebuild the payload, retain the raw per-scene exports and timing logs. Use `runs/camwai` for the first hard camera sweep, `runs/transfer` for the first 16-view sweep and `runs/full` for the main sweep. Run `python -m web.export runs` after generating the gate and trajectory reports. The tests check all seven MapAnything metrics against the pooled result files and verify that the scene averages recover each dataset result.
+To rebuild the payload, retain the raw per-scene exports and timing logs. Use `runs/camwai` for the first hard camera sweep, `runs/transfer` for the first 16-view sweep and `runs/full` for the main sweep. Run `python -m web.export runs` after generating the gate, trajectory, combined and OneShot reports. The tests check all seven MapAnything metrics against the pooled result files and verify that the scene averages recover each dataset result.
+
+
+## Combined policies and paired ablation
+
+The original combined measurements are pinned to commit `c535fe1`. OneShot uses the current code, including the new shape-independent cache key for the fused Q/K kernel. To regenerate the four-policy study and the OneShot comparison, reuse the `hard` scene array defined above. Run the first four methods at the original commit if matching its code hash is required. For the OneShot study and reporting, use the current checkout.
+
+```bash
+for pair in avgtest/adaptive avgtest/adaptive-gate avgtest/adaptive-gate-last stack/stack oneeval/adaptive oneeval/oneshot
+do
+  method=${pair#*/}
+  run="runs/${pair%/*}"
+  module=benchmarks.ensemble_eval
+  case "$method" in stack|oneshot) module=benchmarks.stack_eval ;; esac
+  opts=(--checkpoint "$CKPT" --data-root "$DATA" --steps 32 --method "$method")
+  python -m "$module" "${opts[@]}" --output "$run/transfer/$method" \
+    --views 16 --sets-per-scene 2 --seed-offset 2 --workers 4
+  for i in 0 1 2
+  do
+    python -m "$module" "${opts[@]}" --output "$run/hard/$i/$method" \
+      --views 64 --sets-per-scene 4 --seed-offset 4 --workers 2 --scenes "${hard[$i]}"
+  done
+done
+python -m benchmarks.ablation runs results/ablation.json --previous runs/gate
+python -m benchmarks.ablation runs results/oneshot.json --previous runs/avgtest --oneshot
+python -m benchmarks.stack_long run --checkpoint "$CKPT" --root "$CAPTURES" --directory runs/stacklong
+python -m benchmarks.stack_long report runs/stacklong results/stack-long.json
+```
+
+Use one GPU per process. The reports check all ordered image IDs, seed offsets, scene counts, checkpoint and source fingerprints. The stable and last-only camera policies must have identical stopping decisions and residual histories. The optional `--previous` comparison checks the original camera gate or the original upstream baseline respectively. The timing excludes each worker's first call per resolution. All 108 groups contribute to accuracy. Ninety-four 16-view and nine 64-view groups contribute to time. Only raw scores from the same dataset are averaged in the website tables.
+
+## Fresh processes and film
+
+Follow the [film instructions](teaser/README.md) to generate the three 8-bit RGB arrays in `runs/teaser-oneshot` or an equivalent directory. The film inputs are the full room selections. The first-call experiments also take 16, 32 and 64 evenly spaced indices from the 96-view Berlin study.
+
+```bash
+for pair in "study 16" "study 32" "study 64" "study 96" "nyc_living_room 64" "ai_031_008 64"
+do
+  read -r scene views <<< "$pair"
+  opts=(--scene "$scene" --views "$views" --checkpoint "$CKPT" --input runs/teaser-oneshot)
+  python -m benchmarks.startup launch "${opts[@]}" --output runs/startup
+  python -m benchmarks.startup launch "${opts[@]}" --oneshot --output runs/startupfast
+  dataset="$SMERF"
+  if [ "$scene" = ai_031_008 ]; then dataset="$HYPERSIM"; fi
+  python -m benchmarks.startup_quality --root "$dataset" --checkpoint "$CKPT" \
+    --trial "runs/startupfast/$scene-$views.json" --output runs/roomquality
+done
+python -m benchmarks.startup report --directory runs/startup --output results/startup.json
+python -m benchmarks.startup report --directory runs/startupfast --output results/oneshot-startup.json
+python -m benchmarks.startup_quality --collect runs/roomquality --output results/oneshot-quality.json
+python -m web.export runs
+python -m web.article
+python -m web.orbit runs/teaser-oneshot/study
+```
+
+For each input, use the same H200 for every method. One fresh process creates the cache. A second process uses a different number of images and a cropped resolution, followed by three rotated orders of the baseline, native stack and fused stack in separate processes. No method gets a model warmup. Triton's compilation listener counts kernel hits and misses. The report rejects any misses after the initial call or changes to the predicted poses, intrinsics or depth between repetitions. The cache check covers the fused normalization and position kernel in the combined paths. It does not cover other kernels in the independent Hybrid preset.
+
+The inference timer starts with RGB in CPU memory after loading the model and ends after CUDA synchronization. The total also includes Python startup, imports and loading weights, while excluding input file I/O and output serialization. A fresh interpreter does not imply a cold filesystem or a newly downloaded checkpoint. No measurements in the film include rendering. Browser data only include local experiments with 16 or more images. The original paper's mixed-size reference tables are labeled separately.

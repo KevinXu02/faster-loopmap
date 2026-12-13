@@ -12,7 +12,7 @@
 <body>
 <header>
   <div class="page topline">
-    <a class="wordmark" href="#gate" aria-label="Faster LoopMap 首页">
+    <a class="wordmark" href="#oneshot" aria-label="Faster LoopMap 首页">
       <svg viewBox="0 0 36 36" width="33" height="33" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 9 18 2 33 9 18 17ZM3 9V25L18 34V17M33 9V25L18 34"/>
         <path d="M3 17 18 25 33 17M11 5 26 13V29M25 5 10 13V29"/>
@@ -20,6 +20,7 @@
       <span>Faster LoopMap</span>
     </a>
     <div class="links">
+      <a href="blog.html" class="article-link">Blog</a>
       <a href="https://arxiv.org/html/2612.10865v1" target="_blank" rel="noopener">论文</a>
       <a href="https://github.com/KevinXu02/faster-loopmap" target="_blank" rel="noopener">GitHub</a>
       <button id="download" type="button">
@@ -34,7 +35,7 @@
     <div>
       <div class="eyebrow">Multi-view reconstruction</div>
       <h1>Faster LoopMap <span>Benchmarks</span></h1>
-      <p>逐数据集比较相机位姿、深度、点图与推理时间。</p>
+      <p>16 视图及以上 · 逐数据集比较相机位姿、深度、点图与推理时间。</p>
     </div>
     <div class="meta">单卡 NVIDIA H200<br>LoopMap · 原始权重</div>
   </div>
@@ -58,7 +59,7 @@
       <h3>SMERF 与 Hypersim</h3>
       <p>房间计时包含 CPU 到 GPU 的 RGB 传输。预热一次，取三次中位数。AUC 为全部有效有向相机对的精确积分。相机位姿拟合一个相似变换，深度沿用相同尺度。SMERF 的深度来自 COLMAP 稀疏观测，Hypersim 使用稠密参考。房间 ATE 为相机中心 RMSE 除以参考轨迹均方根半径，显示百分数。</p>
       <h3>论文与本地数据</h3>
-      <p><a href="https://arxiv.org/html/2612.10865v1#A12">LoopMap 附录 L</a> 的 TDX 有 23 个数据集、194,127 组冻结输入。本地未取得作者的冻结清单。网页将论文报告值、MapAnything 评测和本地 SMERF 诊断分开排列。同名数据集也可能使用不同的场景、采样方式与指标。</p>
+      <p><a href="https://arxiv.org/html/2612.10865v1#A12">LoopMap 附录 L</a> 的 TDX 有 23 个数据集、194,127 组冻结输入。本地未取得作者的冻结清单。网页将论文报告值、MapAnything 评测和本地 SMERF 诊断分开排列。论文数值汇总不同视图数，无法单独筛出 16 视图以上的输入。本站的本地结果仅展示至少 16 个视图的实验。</p>
     </div>
   </details>
   <footer><span>Faster LoopMap · Noncommercial research</span>

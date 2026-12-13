@@ -1,0 +1,1556 @@
+[
+  {
+    "scene": "ai_031_008",
+    "oneshot": true,
+    "views": 64,
+    "source_views": 64,
+    "input_sha256": "70de7eedd8de8f5249851d2e9ab1579056ad926bdf695d55ad4ecf6c94beb0d0",
+    "cold": {
+      "method": "fused",
+      "views": 64,
+      "resolution": [
+        384,
+        512
+      ],
+      "import_s": 5.012238170951605,
+      "load_s": 6.842505904845893,
+      "first_s": 5.369819813175127,
+      "total_s": 17.224563888972625,
+      "gpu": "NVIDIA H200",
+      "passes": 5,
+      "events": [
+        [
+          "_norm_rope",
+          false
+        ],
+        [
+          "_norm_rope",
+          false
+        ]
+      ],
+      "sha256": "7102646fc432a7b032578d354a0ac2f16c9a9a4482e744dc4adbb11ea624e42c"
+    },
+    "resized": {
+      "method": "fused",
+      "views": 16,
+      "resolution": [
+        352,
+        480
+      ],
+      "import_s": 3.9300630178768188,
+      "load_s": 6.856130979023874,
+      "first_s": 1.6943249870091677,
+      "total_s": 12.48051898390986,
+      "gpu": "NVIDIA H200",
+      "passes": 5,
+      "events": [
+        [
+          "_norm_rope",
+          true
+        ],
+        [
+          "_norm_rope",
+          true
+        ]
+      ],
+      "sha256": "72e7fb2ea01a5cdb9c7af43f60a856d83d81a8cd53042c014edf12a4494d7245"
+    },
+    "records": {
+      "adaptive": [
+        {
+          "method": "adaptive",
+          "views": 64,
+          "resolution": [
+            384,
+            512
+          ],
+          "import_s": 3.147285696817562,
+          "load_s": 6.795927235856652,
+          "first_s": 4.880937970010564,
+          "total_s": 14.824150902684778,
+          "gpu": "NVIDIA H200",
+          "passes": 4,
+          "events": [],
+          "sha256": "74e5c28f4efad1de7e3caf7c0d823c2cf2355cf909fff04c182a89aa40180abc"
+        },
+        {
+          "method": "adaptive",
+          "views": 64,
+          "resolution": [
+            384,
+            512
+          ],
+          "import_s": 3.568822393892333,
+          "load_s": 6.9878802669700235,
+          "first_s": 4.722954269964248,
+          "total_s": 15.279656930826604,
+          "gpu": "NVIDIA H200",
+          "passes": 4,
+          "events": [],
+          "sha256": "74e5c28f4efad1de7e3caf7c0d823c2cf2355cf909fff04c182a89aa40180abc"
+        },
+        {
+          "method": "adaptive",
+          "views": 64,
+          "resolution": [
+            384,
+            512
+          ],
+          "import_s": 2.9578858620952815,
+          "load_s": 6.955005099996924,
+          "first_s": 4.688562630908564,
+          "total_s": 14.60145359300077,
+          "gpu": "NVIDIA H200",
+          "passes": 4,
+          "events": [],
+          "sha256": "74e5c28f4efad1de7e3caf7c0d823c2cf2355cf909fff04c182a89aa40180abc"
+        }
+      ],
+      "native": [
+        {
+          "method": "native",
+          "views": 64,
+          "resolution": [
+            384,
+            512
+          ],
+          "import_s": 3.233180251903832,
+          "load_s": 6.945090699009597,
+          "first_s": 4.360932849114761,
+          "total_s": 14.53920380002819,
+          "gpu": "NVIDIA H200",
+          "passes": 5,
+          "events": [],
+          "sha256": "e91c0f82fabfe2f1a63f301bd0af2d0ef3a8891edb1358a9cb6edbb5ceddf7f8"
+        },
+        {
+          "method": "native",
+          "views": 64,
+          "resolution": [
+            384,
+            512
+          ],
+          "import_s": 3.0951133649796247,
+          "load_s": 6.9957295791246,
+          "first_s": 4.2719762390479445,
+          "total_s": 14.362819183152169,
+          "gpu": "NVIDIA H200",
+          "passes": 5,
+          "events": [],
+          "sha256": "e91c0f82fabfe2f1a63f301bd0af2d0ef3a8891edb1358a9cb6edbb5ceddf7f8"
+        },
+        {
+          "method": "native",
+          "views": 64,
+          "resolution": [
+            384,
+            512
+          ],
+          "import_s": 3.3772235710639507,
+          "load_s": 6.984088866040111,
+          "first_s": 4.280460736947134,
+          "total_s": 14.641773174051195,
+          "gpu": "NVIDIA H200",
+          "passes": 5,
+          "events": [],
+          "sha256": "e91c0f82fabfe2f1a63f301bd0af2d0ef3a8891edb1358a9cb6edbb5ceddf7f8"
+        }
+      ],
+      "fused": [
+        {
+          "method": "fused",
+          "views": 64,
+          "resolution": [
+            384,
+            512
+          ],
+          "import_s": 4.632108859950677,
+          "load_s": 7.000366345979273,
+          "first_s": 4.268692366080359,
+          "total_s": 15.901167572010309,
+          "gpu": "NVIDIA H200",
+          "passes": 5,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "7102646fc432a7b032578d354a0ac2f16c9a9a4482e744dc4adbb11ea624e42c"
+        },
+        {
+          "method": "fused",
+          "views": 64,
+          "resolution": [
+            384,
+            512
+          ],
+          "import_s": 3.1766622320283204,
+          "load_s": 7.009423891082406,
+          "first_s": 4.1919733439572155,
+          "total_s": 14.378059467067942,
+          "gpu": "NVIDIA H200",
+          "passes": 5,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "7102646fc432a7b032578d354a0ac2f16c9a9a4482e744dc4adbb11ea624e42c"
+        },
+        {
+          "method": "fused",
+          "views": 64,
+          "resolution": [
+            384,
+            512
+          ],
+          "import_s": 4.638441297924146,
+          "load_s": 7.004979713121429,
+          "first_s": 4.024817429948598,
+          "total_s": 15.668238440994173,
+          "gpu": "NVIDIA H200",
+          "passes": 5,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "7102646fc432a7b032578d354a0ac2f16c9a9a4482e744dc4adbb11ea624e42c"
+        }
+      ]
+    },
+    "medians": {
+      "adaptive": {
+        "import_s": 3.147285696817562,
+        "load_s": 6.955005099996924,
+        "first_s": 4.722954269964248,
+        "total_s": 14.824150902684778,
+        "passes": 4
+      },
+      "native": {
+        "import_s": 3.233180251903832,
+        "load_s": 6.984088866040111,
+        "first_s": 4.280460736947134,
+        "total_s": 14.53920380002819,
+        "passes": 5
+      },
+      "fused": {
+        "import_s": 4.632108859950677,
+        "load_s": 7.004979713121429,
+        "first_s": 4.1919733439572155,
+        "total_s": 15.668238440994173,
+        "passes": 5
+      }
+    }
+  },
+  {
+    "scene": "nyc_living_room",
+    "oneshot": true,
+    "views": 64,
+    "source_views": 64,
+    "input_sha256": "0fd30bbdfb4144cb48aed98ff59c835d44239861efe4d8c1f11adfada458bd05",
+    "cold": {
+      "method": "fused",
+      "views": 64,
+      "resolution": [
+        288,
+        512
+      ],
+      "import_s": 2.2617418409790844,
+      "load_s": 7.199979756958783,
+      "first_s": 3.9567250518593937,
+      "total_s": 13.41844664979726,
+      "gpu": "NVIDIA H200",
+      "passes": 6,
+      "events": [
+        [
+          "_norm_rope",
+          false
+        ],
+        [
+          "_norm_rope",
+          false
+        ]
+      ],
+      "sha256": "529b3c1dbc9da2a09b13b8fd245d1a1e9f823f29e083cd86c175645f46a64444"
+    },
+    "resized": {
+      "method": "fused",
+      "views": 16,
+      "resolution": [
+        256,
+        480
+      ],
+      "import_s": 2.181672042934224,
+      "load_s": 7.136286292923614,
+      "first_s": 1.55802628910169,
+      "total_s": 10.875984624959528,
+      "gpu": "NVIDIA H200",
+      "passes": 5,
+      "events": [
+        [
+          "_norm_rope",
+          true
+        ],
+        [
+          "_norm_rope",
+          true
+        ]
+      ],
+      "sha256": "178cdfb8719e55d463ee2eea7949a36125735fc9b36e82bddac29e6856245619"
+    },
+    "records": {
+      "adaptive": [
+        {
+          "method": "adaptive",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.6124448941554874,
+          "load_s": 7.060918552801013,
+          "first_s": 18.036796099040657,
+          "total_s": 27.710159545997158,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "32f60e444a01e5740ba7f899ece84078ed4bb7ec04465b0c6dcd65c6e1a67ef9"
+        },
+        {
+          "method": "adaptive",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.602087128907442,
+          "load_s": 7.290189916966483,
+          "first_s": 18.422029260080308,
+          "total_s": 28.314306305954233,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "32f60e444a01e5740ba7f899ece84078ed4bb7ec04465b0c6dcd65c6e1a67ef9"
+        },
+        {
+          "method": "adaptive",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.363112122984603,
+          "load_s": 7.288506242912263,
+          "first_s": 18.017143728910014,
+          "total_s": 27.66876209480688,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "32f60e444a01e5740ba7f899ece84078ed4bb7ec04465b0c6dcd65c6e1a67ef9"
+        }
+      ],
+      "native": [
+        {
+          "method": "native",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.892612526891753,
+          "load_s": 7.118628649041057,
+          "first_s": 3.4758043228648603,
+          "total_s": 14.48704549879767,
+          "gpu": "NVIDIA H200",
+          "passes": 6,
+          "events": [],
+          "sha256": "145cb04bc7ec00ca88daeaf92d430353544f80856efd68b851101e6de22633f9"
+        },
+        {
+          "method": "native",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.2508988219778985,
+          "load_s": 7.684551079990342,
+          "first_s": 3.4643540461547673,
+          "total_s": 13.399803948123008,
+          "gpu": "NVIDIA H200",
+          "passes": 6,
+          "events": [],
+          "sha256": "145cb04bc7ec00ca88daeaf92d430353544f80856efd68b851101e6de22633f9"
+        },
+        {
+          "method": "native",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.235474863089621,
+          "load_s": 7.314300551079214,
+          "first_s": 3.4555266820825636,
+          "total_s": 13.005302096251398,
+          "gpu": "NVIDIA H200",
+          "passes": 6,
+          "events": [],
+          "sha256": "145cb04bc7ec00ca88daeaf92d430353544f80856efd68b851101e6de22633f9"
+        }
+      ],
+      "fused": [
+        {
+          "method": "fused",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.4865260319784284,
+          "load_s": 7.279122055042535,
+          "first_s": 3.2723690278362483,
+          "total_s": 13.038017114857212,
+          "gpu": "NVIDIA H200",
+          "passes": 6,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "529b3c1dbc9da2a09b13b8fd245d1a1e9f823f29e083cd86c175645f46a64444"
+        },
+        {
+          "method": "fused",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.260936012957245,
+          "load_s": 7.118405411019921,
+          "first_s": 3.0920306250918657,
+          "total_s": 12.471372049069032,
+          "gpu": "NVIDIA H200",
+          "passes": 6,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "529b3c1dbc9da2a09b13b8fd245d1a1e9f823f29e083cd86c175645f46a64444"
+        },
+        {
+          "method": "fused",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.400362036889419,
+          "load_s": 7.326526820892468,
+          "first_s": 3.166351346997544,
+          "total_s": 12.893240204779431,
+          "gpu": "NVIDIA H200",
+          "passes": 6,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "529b3c1dbc9da2a09b13b8fd245d1a1e9f823f29e083cd86c175645f46a64444"
+        }
+      ]
+    },
+    "medians": {
+      "adaptive": {
+        "import_s": 2.602087128907442,
+        "load_s": 7.288506242912263,
+        "first_s": 18.036796099040657,
+        "total_s": 27.710159545997158,
+        "passes": 32
+      },
+      "native": {
+        "import_s": 2.2508988219778985,
+        "load_s": 7.314300551079214,
+        "first_s": 3.4643540461547673,
+        "total_s": 13.399803948123008,
+        "passes": 6
+      },
+      "fused": {
+        "import_s": 2.400362036889419,
+        "load_s": 7.279122055042535,
+        "first_s": 3.166351346997544,
+        "total_s": 12.893240204779431,
+        "passes": 6
+      }
+    }
+  },
+  {
+    "scene": "study",
+    "oneshot": true,
+    "views": 16,
+    "source_views": 96,
+    "input_sha256": "e7db40cf69201f39d19e76b905cd36000cf42c3ad05dee5705eef6c6cce6705e",
+    "cold": {
+      "method": "fused",
+      "views": 16,
+      "resolution": [
+        288,
+        512
+      ],
+      "import_s": 4.284622601931915,
+      "load_s": 7.307749460916966,
+      "first_s": 5.246232099132612,
+      "total_s": 16.838604161981493,
+      "gpu": "NVIDIA H200",
+      "passes": 32,
+      "events": [
+        [
+          "_norm_rope",
+          false
+        ],
+        [
+          "_norm_rope",
+          false
+        ]
+      ],
+      "sha256": "8d6c0d562fe56e41dbaccffebf9d43498ebaf5627a18c714e8ccb5753179820d"
+    },
+    "resized": {
+      "method": "fused",
+      "views": 32,
+      "resolution": [
+        256,
+        480
+      ],
+      "import_s": 2.863718217005953,
+      "load_s": 7.227456965949386,
+      "first_s": 1.8271740400232375,
+      "total_s": 11.918349222978577,
+      "gpu": "NVIDIA H200",
+      "passes": 6,
+      "events": [
+        [
+          "_norm_rope",
+          true
+        ],
+        [
+          "_norm_rope",
+          true
+        ]
+      ],
+      "sha256": "2f553b878f8f3de0057355a3ab47af9670b6beedbe9f68845eac0f7c716069ff"
+    },
+    "records": {
+      "adaptive": [
+        {
+          "method": "adaptive",
+          "views": 16,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.8639778029173613,
+          "load_s": 7.261189229087904,
+          "first_s": 4.247853550827131,
+          "total_s": 14.373020582832396,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "02ac7f16e7083f19ab759eb14cec6da66dcc8d9a1bd8f9e9a871c4359c8ba756"
+        },
+        {
+          "method": "adaptive",
+          "views": 16,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.40047625801526,
+          "load_s": 7.242753779049963,
+          "first_s": 4.2832386661320925,
+          "total_s": 13.926468703197315,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "02ac7f16e7083f19ab759eb14cec6da66dcc8d9a1bd8f9e9a871c4359c8ba756"
+        },
+        {
+          "method": "adaptive",
+          "views": 16,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.9944528630003333,
+          "load_s": 7.1974188450258225,
+          "first_s": 4.262836436973885,
+          "total_s": 14.45470814500004,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "02ac7f16e7083f19ab759eb14cec6da66dcc8d9a1bd8f9e9a871c4359c8ba756"
+        }
+      ],
+      "native": [
+        {
+          "method": "native",
+          "views": 16,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.7525627289433032,
+          "load_s": 7.273583482019603,
+          "first_s": 3.3329892640467733,
+          "total_s": 13.35913547500968,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "db9b37675b7e7c9dcefb45b9b5cc1e5e9080debff020aa5288c5c2fb3d92fd66"
+        },
+        {
+          "method": "native",
+          "views": 16,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 4.252868009032682,
+          "load_s": 7.205595561070368,
+          "first_s": 3.301033121999353,
+          "total_s": 14.759496692102402,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "db9b37675b7e7c9dcefb45b9b5cc1e5e9080debff020aa5288c5c2fb3d92fd66"
+        },
+        {
+          "method": "native",
+          "views": 16,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.7273811898194253,
+          "load_s": 7.2545678180176765,
+          "first_s": 3.3372866199351847,
+          "total_s": 14.319235627772287,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "db9b37675b7e7c9dcefb45b9b5cc1e5e9080debff020aa5288c5c2fb3d92fd66"
+        }
+      ],
+      "fused": [
+        {
+          "method": "fused",
+          "views": 16,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.1061264551244676,
+          "load_s": 7.216303941095248,
+          "first_s": 3.0720763648860157,
+          "total_s": 13.394506761105731,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "8d6c0d562fe56e41dbaccffebf9d43498ebaf5627a18c714e8ccb5753179820d"
+        },
+        {
+          "method": "fused",
+          "views": 16,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.8011261108331382,
+          "load_s": 7.276359644019976,
+          "first_s": 2.8310358331073076,
+          "total_s": 12.908521587960422,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "8d6c0d562fe56e41dbaccffebf9d43498ebaf5627a18c714e8ccb5753179820d"
+        },
+        {
+          "method": "fused",
+          "views": 16,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.5041883520316333,
+          "load_s": 7.320976454997435,
+          "first_s": 2.7150250549893826,
+          "total_s": 12.540189862018451,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "8d6c0d562fe56e41dbaccffebf9d43498ebaf5627a18c714e8ccb5753179820d"
+        }
+      ]
+    },
+    "medians": {
+      "adaptive": {
+        "import_s": 2.8639778029173613,
+        "load_s": 7.242753779049963,
+        "first_s": 4.262836436973885,
+        "total_s": 14.373020582832396,
+        "passes": 32
+      },
+      "native": {
+        "import_s": 3.7273811898194253,
+        "load_s": 7.2545678180176765,
+        "first_s": 3.3329892640467733,
+        "total_s": 14.319235627772287,
+        "passes": 32
+      },
+      "fused": {
+        "import_s": 2.8011261108331382,
+        "load_s": 7.276359644019976,
+        "first_s": 2.8310358331073076,
+        "total_s": 12.908521587960422,
+        "passes": 32
+      }
+    }
+  },
+  {
+    "scene": "study",
+    "oneshot": true,
+    "views": 32,
+    "source_views": 96,
+    "input_sha256": "76ac8fb1a6369a309ace5a6150060777dbdea694ce2256f4b94fcec869b4c193",
+    "cold": {
+      "method": "fused",
+      "views": 32,
+      "resolution": [
+        288,
+        512
+      ],
+      "import_s": 4.414789466187358,
+      "load_s": 7.109000066295266,
+      "first_s": 4.178390664048493,
+      "total_s": 15.702180196531117,
+      "gpu": "NVIDIA H200",
+      "passes": 6,
+      "events": [
+        [
+          "_norm_rope",
+          false
+        ],
+        [
+          "_norm_rope",
+          false
+        ]
+      ],
+      "sha256": "e4285b3d9973993fa664f6ee8e7becd4671ff9cd616ebe4e0bb61af772cf65ac"
+    },
+    "resized": {
+      "method": "fused",
+      "views": 16,
+      "resolution": [
+        256,
+        480
+      ],
+      "import_s": 2.639471265487373,
+      "load_s": 7.123110705986619,
+      "first_s": 1.9747641747817397,
+      "total_s": 11.737346146255732,
+      "gpu": "NVIDIA H200",
+      "passes": 6,
+      "events": [
+        [
+          "_norm_rope",
+          true
+        ],
+        [
+          "_norm_rope",
+          true
+        ]
+      ],
+      "sha256": "4d938e45806a38bb3e51ffc78dac0670a684936fb25c43e4526a7aa649d23c06"
+    },
+    "records": {
+      "adaptive": [
+        {
+          "method": "adaptive",
+          "views": 32,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.7688345862552524,
+          "load_s": 7.067703587934375,
+          "first_s": 7.830766486003995,
+          "total_s": 18.667304660193622,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "e0c8d023cc876d48e53de77fa73bfd185452e603cc892cc9ac64a4b21d9103cf"
+        },
+        {
+          "method": "adaptive",
+          "views": 32,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.6790666822344065,
+          "load_s": 7.315415949560702,
+          "first_s": 7.839931657537818,
+          "total_s": 17.834414289332926,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "e0c8d023cc876d48e53de77fa73bfd185452e603cc892cc9ac64a4b21d9103cf"
+        },
+        {
+          "method": "adaptive",
+          "views": 32,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.583245588466525,
+          "load_s": 7.17946192342788,
+          "first_s": 7.835362437181175,
+          "total_s": 17.59806994907558,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "e0c8d023cc876d48e53de77fa73bfd185452e603cc892cc9ac64a4b21d9103cf"
+        }
+      ],
+      "native": [
+        {
+          "method": "native",
+          "views": 32,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.948922485113144,
+          "load_s": 7.584374211728573,
+          "first_s": 1.7592594614252448,
+          "total_s": 12.292556158266962,
+          "gpu": "NVIDIA H200",
+          "passes": 6,
+          "events": [],
+          "sha256": "b4a8f050e31a490e224b8c5e349a3d2820d2bf19744fc0c429f4be3f9d820e97"
+        },
+        {
+          "method": "native",
+          "views": 32,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.4659228324890137,
+          "load_s": 7.124455359764397,
+          "first_s": 1.7346601653844118,
+          "total_s": 11.325038357637823,
+          "gpu": "NVIDIA H200",
+          "passes": 6,
+          "events": [],
+          "sha256": "b4a8f050e31a490e224b8c5e349a3d2820d2bf19744fc0c429f4be3f9d820e97"
+        },
+        {
+          "method": "native",
+          "views": 32,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.046996875666082,
+          "load_s": 7.140666087158024,
+          "first_s": 1.7428786978125572,
+          "total_s": 11.930541660636663,
+          "gpu": "NVIDIA H200",
+          "passes": 6,
+          "events": [],
+          "sha256": "b4a8f050e31a490e224b8c5e349a3d2820d2bf19744fc0c429f4be3f9d820e97"
+        }
+      ],
+      "fused": [
+        {
+          "method": "fused",
+          "views": 32,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.4376672646030784,
+          "load_s": 7.094849897548556,
+          "first_s": 2.157206174917519,
+          "total_s": 11.689723337069154,
+          "gpu": "NVIDIA H200",
+          "passes": 6,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "e4285b3d9973993fa664f6ee8e7becd4671ff9cd616ebe4e0bb61af772cf65ac"
+        },
+        {
+          "method": "fused",
+          "views": 32,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 4.600309010595083,
+          "load_s": 7.11986524052918,
+          "first_s": 1.9327259054407477,
+          "total_s": 13.65290015656501,
+          "gpu": "NVIDIA H200",
+          "passes": 6,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "e4285b3d9973993fa664f6ee8e7becd4671ff9cd616ebe4e0bb61af772cf65ac"
+        },
+        {
+          "method": "fused",
+          "views": 32,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.763939323835075,
+          "load_s": 7.331994781270623,
+          "first_s": 1.828557119704783,
+          "total_s": 11.924491224810481,
+          "gpu": "NVIDIA H200",
+          "passes": 6,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "e4285b3d9973993fa664f6ee8e7becd4671ff9cd616ebe4e0bb61af772cf65ac"
+        }
+      ]
+    },
+    "medians": {
+      "adaptive": {
+        "import_s": 2.6790666822344065,
+        "load_s": 7.17946192342788,
+        "first_s": 7.835362437181175,
+        "total_s": 17.834414289332926,
+        "passes": 32
+      },
+      "native": {
+        "import_s": 2.948922485113144,
+        "load_s": 7.140666087158024,
+        "first_s": 1.7428786978125572,
+        "total_s": 11.930541660636663,
+        "passes": 6
+      },
+      "fused": {
+        "import_s": 2.763939323835075,
+        "load_s": 7.11986524052918,
+        "first_s": 1.9327259054407477,
+        "total_s": 11.924491224810481,
+        "passes": 6
+      }
+    }
+  },
+  {
+    "scene": "study",
+    "oneshot": true,
+    "views": 64,
+    "source_views": 96,
+    "input_sha256": "c166208bfca83a4ece8e4748987f9ec33e8b2ff89139243f06833bf9518677ab",
+    "cold": {
+      "method": "fused",
+      "views": 64,
+      "resolution": [
+        288,
+        512
+      ],
+      "import_s": 3.7688371560070664,
+      "load_s": 7.431548220803961,
+      "first_s": 11.743736281991005,
+      "total_s": 22.944121658802032,
+      "gpu": "NVIDIA H200",
+      "passes": 32,
+      "events": [
+        [
+          "_norm_rope",
+          false
+        ],
+        [
+          "_norm_rope",
+          false
+        ]
+      ],
+      "sha256": "dd0c7129870bb26b216e206034fea7f5ffa868bf247d93af749ea75953c77b5c"
+    },
+    "resized": {
+      "method": "fused",
+      "views": 16,
+      "resolution": [
+        256,
+        480
+      ],
+      "import_s": 2.0536254930775613,
+      "load_s": 7.41240058792755,
+      "first_s": 1.4107416970655322,
+      "total_s": 10.876767778070644,
+      "gpu": "NVIDIA H200",
+      "passes": 6,
+      "events": [
+        [
+          "_norm_rope",
+          true
+        ],
+        [
+          "_norm_rope",
+          true
+        ]
+      ],
+      "sha256": "4d938e45806a38bb3e51ffc78dac0670a684936fb25c43e4526a7aa649d23c06"
+    },
+    "records": {
+      "adaptive": [
+        {
+          "method": "adaptive",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.0788052319549024,
+          "load_s": 7.5058412798680365,
+          "first_s": 18.02109963912517,
+          "total_s": 27.605746150948107,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "ed0295b54b38bb20b90ae644dbd97567cbfd0eb25dbd7d2f07309cd52f49c127"
+        },
+        {
+          "method": "adaptive",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.6901690550148487,
+          "load_s": 7.365236500045285,
+          "first_s": 18.141484891064465,
+          "total_s": 28.1968904461246,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "ed0295b54b38bb20b90ae644dbd97567cbfd0eb25dbd7d2f07309cd52f49c127"
+        },
+        {
+          "method": "adaptive",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.324752023909241,
+          "load_s": 7.363020332995802,
+          "first_s": 18.05827965703793,
+          "total_s": 28.746052013942972,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "ed0295b54b38bb20b90ae644dbd97567cbfd0eb25dbd7d2f07309cd52f49c127"
+        }
+      ],
+      "native": [
+        {
+          "method": "native",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.2757117189466953,
+          "load_s": 7.5004009660333395,
+          "first_s": 13.885536385932937,
+          "total_s": 23.661649070912972,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "5e51a996b3ee6bd1b724544c83c69acc5f3b6bcc5ecbd79a3ac826e2dbf2880d"
+        },
+        {
+          "method": "native",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.5148160241078585,
+          "load_s": 7.345469775144011,
+          "first_s": 13.925923999864608,
+          "total_s": 23.786209799116477,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "5e51a996b3ee6bd1b724544c83c69acc5f3b6bcc5ecbd79a3ac826e2dbf2880d"
+        },
+        {
+          "method": "native",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.5097905641887337,
+          "load_s": 7.32726642396301,
+          "first_s": 13.904573088977486,
+          "total_s": 23.74163007712923,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "5e51a996b3ee6bd1b724544c83c69acc5f3b6bcc5ecbd79a3ac826e2dbf2880d"
+        }
+      ],
+      "fused": [
+        {
+          "method": "fused",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.775687266839668,
+          "load_s": 8.560815850039944,
+          "first_s": 10.174718186957762,
+          "total_s": 21.511221303837374,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "dd0c7129870bb26b216e206034fea7f5ffa868bf247d93af749ea75953c77b5c"
+        },
+        {
+          "method": "fused",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.3421886030118912,
+          "load_s": 7.6423263440374285,
+          "first_s": 10.196952858939767,
+          "total_s": 21.181467805989087,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "dd0c7129870bb26b216e206034fea7f5ffa868bf247d93af749ea75953c77b5c"
+        },
+        {
+          "method": "fused",
+          "views": 64,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.31042243889533,
+          "load_s": 7.354329358087853,
+          "first_s": 10.607978818938136,
+          "total_s": 20.27273061592132,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "dd0c7129870bb26b216e206034fea7f5ffa868bf247d93af749ea75953c77b5c"
+        }
+      ]
+    },
+    "medians": {
+      "adaptive": {
+        "import_s": 2.6901690550148487,
+        "load_s": 7.365236500045285,
+        "first_s": 18.05827965703793,
+        "total_s": 28.1968904461246,
+        "passes": 32
+      },
+      "native": {
+        "import_s": 2.5097905641887337,
+        "load_s": 7.345469775144011,
+        "first_s": 13.904573088977486,
+        "total_s": 23.74163007712923,
+        "passes": 32
+      },
+      "fused": {
+        "import_s": 2.775687266839668,
+        "load_s": 7.6423263440374285,
+        "first_s": 10.196952858939767,
+        "total_s": 21.181467805989087,
+        "passes": 32
+      }
+    }
+  },
+  {
+    "scene": "study",
+    "oneshot": true,
+    "views": 96,
+    "source_views": 96,
+    "input_sha256": "bc1f4219b8d426e25ebb15426c612ec3aa599ab032cbc85a495caeb8af0fdc8e",
+    "cold": {
+      "method": "fused",
+      "views": 96,
+      "resolution": [
+        288,
+        512
+      ],
+      "import_s": 2.279650317505002,
+      "load_s": 7.287401000969112,
+      "first_s": 18.71980205643922,
+      "total_s": 28.286853374913335,
+      "gpu": "NVIDIA H200",
+      "passes": 32,
+      "events": [
+        [
+          "_norm_rope",
+          false
+        ],
+        [
+          "_norm_rope",
+          false
+        ]
+      ],
+      "sha256": "39581bea4e8613eca0d700868c1cc7e805b9943d36b7d6db04306a9a9c1e794f"
+    },
+    "resized": {
+      "method": "fused",
+      "views": 16,
+      "resolution": [
+        256,
+        480
+      ],
+      "import_s": 3.103050989098847,
+      "load_s": 7.330961506813765,
+      "first_s": 1.4882561452686787,
+      "total_s": 11.92226864118129,
+      "gpu": "NVIDIA H200",
+      "passes": 6,
+      "events": [
+        [
+          "_norm_rope",
+          true
+        ],
+        [
+          "_norm_rope",
+          true
+        ]
+      ],
+      "sha256": "4d938e45806a38bb3e51ffc78dac0670a684936fb25c43e4526a7aa649d23c06"
+    },
+    "records": {
+      "adaptive": [
+        {
+          "method": "adaptive",
+          "views": 96,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 2.591146383434534,
+          "load_s": 7.254495577886701,
+          "first_s": 32.773548184894025,
+          "total_s": 42.61919014621526,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "eeac7839623c040b587890b6153fe52d6b7043c4a86f2a59eb477f7114f6be56"
+        },
+        {
+          "method": "adaptive",
+          "views": 96,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.4363098423928022,
+          "load_s": 7.266162091866136,
+          "first_s": 32.818191095255315,
+          "total_s": 43.52066302951425,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "eeac7839623c040b587890b6153fe52d6b7043c4a86f2a59eb477f7114f6be56"
+        },
+        {
+          "method": "adaptive",
+          "views": 96,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.3014276595786214,
+          "load_s": 15.075846345163882,
+          "first_s": 32.847366102039814,
+          "total_s": 51.22464010678232,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "eeac7839623c040b587890b6153fe52d6b7043c4a86f2a59eb477f7114f6be56"
+        }
+      ],
+      "native": [
+        {
+          "method": "native",
+          "views": 96,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.7483647894114256,
+          "load_s": 7.2401569075882435,
+          "first_s": 23.440553724765778,
+          "total_s": 34.42907542176545,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "ba94781e2e309c3cca49bbe0d39eada9a03ccd785d6d641d5e38bb65bec017a0"
+        },
+        {
+          "method": "native",
+          "views": 96,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.8533132672309875,
+          "load_s": 7.335559593513608,
+          "first_s": 23.493130632676184,
+          "total_s": 34.68200349342078,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "ba94781e2e309c3cca49bbe0d39eada9a03ccd785d6d641d5e38bb65bec017a0"
+        },
+        {
+          "method": "native",
+          "views": 96,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.0683375149965286,
+          "load_s": 7.332825750112534,
+          "first_s": 23.380596387200058,
+          "total_s": 33.78175965230912,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [],
+          "sha256": "ba94781e2e309c3cca49bbe0d39eada9a03ccd785d6d641d5e38bb65bec017a0"
+        }
+      ],
+      "fused": [
+        {
+          "method": "fused",
+          "views": 96,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.286696652881801,
+          "load_s": 7.228839749470353,
+          "first_s": 17.77819652389735,
+          "total_s": 28.293732926249504,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "39581bea4e8613eca0d700868c1cc7e805b9943d36b7d6db04306a9a9c1e794f"
+        },
+        {
+          "method": "fused",
+          "views": 96,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.2069510528817773,
+          "load_s": 7.339511789381504,
+          "first_s": 17.831314445473254,
+          "total_s": 28.377777287736535,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "39581bea4e8613eca0d700868c1cc7e805b9943d36b7d6db04306a9a9c1e794f"
+        },
+        {
+          "method": "fused",
+          "views": 96,
+          "resolution": [
+            288,
+            512
+          ],
+          "import_s": 3.3881165767088532,
+          "load_s": 7.291357645764947,
+          "first_s": 17.78073038160801,
+          "total_s": 28.46020460408181,
+          "gpu": "NVIDIA H200",
+          "passes": 32,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "sha256": "39581bea4e8613eca0d700868c1cc7e805b9943d36b7d6db04306a9a9c1e794f"
+        }
+      ]
+    },
+    "medians": {
+      "adaptive": {
+        "import_s": 3.3014276595786214,
+        "load_s": 7.266162091866136,
+        "first_s": 32.818191095255315,
+        "total_s": 43.52066302951425,
+        "passes": 32
+      },
+      "native": {
+        "import_s": 3.7483647894114256,
+        "load_s": 7.332825750112534,
+        "first_s": 23.440553724765778,
+        "total_s": 34.42907542176545,
+        "passes": 32
+      },
+      "fused": {
+        "import_s": 3.286696652881801,
+        "load_s": 7.291357645764947,
+        "first_s": 17.78073038160801,
+        "total_s": 28.377777287736535,
+        "passes": 32
+      }
+    }
+  }
+]

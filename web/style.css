@@ -99,6 +99,7 @@ footer a{white-space:nowrap}
  th.name{min-width:9rem}.sheet{background:linear-gradient(white,white)}
 }
 @media(max-width:620px){
+ .links a:nth-child(2){display:none}
  .topline{min-height:3.6rem}.wordmark{font-size:1.06rem;gap:.4rem}.wordmark svg{width:25px}
  .links{gap:.8rem;font-size:.87rem}.links button{padding:.32rem .46rem}.links svg{display:none}
  .page{width:92%}.hero p{font-size:.91rem}h1{font-size:clamp(2.3rem,9vw,3rem)}h1 span{display:block}
@@ -108,7 +109,7 @@ footer a{white-space:nowrap}
  th.name{max-width:8.65rem;min-width:8.65rem;white-space:normal;overflow-wrap:anywhere;border-right:1px solid var(--line)}
  .caption p{font-size:.9rem}.group-tools{gap:.5rem}.detailhead{gap:.7rem}footer{align-items:start}
 }
-@media(max-width:390px){.links{gap:.5rem}.links a:first-child{display:none}}
+@media(max-width:390px){.links{gap:.5rem}.links a:not(.article-link){display:none}}
 @media print{header,.controls,nav,footer,details,.group-tools{display:none}.hero{padding:.4rem 0}.sheet{overflow:visible;max-height:none}.page{width:100%}body{font-size:10pt}table{font-size:8pt}th,td{padding:.22rem}.best,.second{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 #compact{font-size:.875rem;color:#385181;padding:.33rem .6rem;border-radius:5px;border:1px solid #cbd5e4}
 #compact:hover{background:var(--soft)}

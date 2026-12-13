@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive guide to how LoopMap turns photos into 3D, what makes repeated refinement expensive, and which shortcuts survive a fresh process.">
+  <title>Making LoopMap faster · An interactive field guide</title>
+  <link rel="stylesheet" href="blog.css">
+  <link rel="stylesheet" href="figures.css">
+  <link rel="stylesheet" href="orbit.css">
+  <script defer src="article-data.js"></script>
+  <script defer src="blog.js"></script>
+  <script defer src="figures.js"></script>
+  <script defer src="orbit-data.js"></script>
+  <script defer src="orbit.js"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap bar">
+    <a href="#top" class="logo">
+      <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 18 2 33 9 18 17ZM3 9V25L18 34V17M33 9V25L18 34"/><path d="M3 17 18 25 33 17M11 5 26 13V29M25 5 10 13V29"/></svg>
+      Faster LoopMap
+    </a>
+    <div class="links">
+      <a href="index.html#oneshot">Benchmarks</a>
+      <a class="source" href="https://github.com/KevinXu02/faster-loopmap">Code</a>
+      <details class="toc"><summary>Contents</summary><nav aria-label="Article sections">
+        <a href="#film">Side-by-side video</a>
+        <a href="#loop">How LoopMap works</a>
+        <a href="#selection">Which views matter?</a>
+        <a href="#sampling">Sampling by attention head</a>
+        <a href="#hybrid">Taking different paths by layer</a>
+        <a href="#fusion">Fusing GPU operations</a>
+        <a href="#cameras">Averaging cameras</a>
+        <a href="#stopping">Knowing when to stop</a>
+        <a href="#solvers">Shortcuts that fell short</a>
+        <a href="#together">The combined method</a>
+        <a href="#startup">First-call timing lab</a>
+        <a href="#results">What did we lose?</a>
+        <a href="#reproduce">Reproduce the experiments</a>
+      </nav></details>
+    </div>
+  </div><div class="reading" aria-hidden="true"></div>
+</header>
+<main id="top">
+  <div class="intro"><div class="wrap hero">
+    <div>
+      <div class="kicker">3D reconstruction · Field notes</div>
+      <h1>Making<br class="break"> LoopMap <em>faster</em></h1>
+      <p class="lead">Give a model a roomful of photos. How much of each photo does it need to revisit before the room fits together?</p>
+      <div class="credit"><a href="#film">Watch the comparison</a><span>·</span><a href="#startup">Try the timing lab</a></div>
+    </div>
+    <figure class="illustration">
+      <div id="orbit"></div>
+      <figcaption>Berlin study · 96 views · Drag to rotate the cutaway</figcaption>
+    </figure>
+  </div></div>
+  <article>
+    <figure class="film" id="film">
+      <video playsinline muted controls preload="metadata" poster="poster.jpg" aria-label="LoopMap and Faster LoopMap reconstructions with matching camera paths" aria-describedby="video-note">
+        <source src="teaser.mp4" type="video/mp4">
+        <a href="teaser.mp4">Download the comparison video</a>
+      </video>
+      <figcaption class="caption" id="video-note"><span>LoopMap on the left, our combined method on the right. Both fly through the same scene along the same path. The color sweep shows depth. Playback speed is independent of inference time.</span><a download href="teaser.mp4">Download MP4</a></figcaption>
+    </figure>
+    <div class="prose">
+      <p>Take a photo of a desk, walk around it and take another. A corner of the desk moves against the bookcase behind it. That shift tells us something about distance. It also depends on where we moved the camera. Recovering both from the photos is the puzzle behind <strong>structure from motion</strong>.</p>
+      <p><a href="https://facebookresearch.github.io/loopmap/">LoopMap</a> gives itself more than one chance to solve the puzzle. That extra work can rescue a difficult room. It can also mean repeatedly comparing thousands of patches after the camera positions have barely moved.</p>
+      <p>We kept the released weights and changed the inference code. On the three scenes in the film, the first reconstruction in a fresh process took <strong>25.14 seconds instead of 55.58</strong> in total on an H200. That is a 2.21× speedup with a saved kernel cache. Counting Python startup and model loading brings it to 1.51×. The <a href="#startup">timing lab</a> lets you change what the clock includes.</p>
+    </div>
+
+    <section class="chapter" id="loop">
+      <div class="prose">
+        <div class="phase">The model</div>
+        <h2>What happens inside one loop?</h2>
+        <p>First, a vision model called DINOv3 divides each image into squares and turns each square into a list of numbers. We call that list a <strong>token</strong>. At 512 × 288 pixels there are 32 × 18 squares. Each view also gets a token for the camera and 16 extra tokens called registers, which can carry information across the image.</p>
+        <p>LoopMap computes these image features once. Its first pass connects features within each photo and across photos. What comes out is a working estimate of the scene, called the <strong>latent state</strong>. On every later pass the same network combines that estimate with the original features and looks again.</p>
+      </div>
+      <figure class="wide" data-figure="loop"></figure>
+      <div class="prose">
+        <p>Follow the feedback path. Only the internal state goes around the loop. The original pictures keep supplying evidence, so a bad guess in one pass can still be corrected in the next. A pass and a layer are different units. Each pass runs a whole stack of layers.</p>
+        <p>At the end, two small networks read the features. The camera head predicts location, orientation and lens parameters for each photo. The depth head predicts how far each pixel sits along the camera’s forward axis. With these two outputs we can place every pixel in a shared 3D coordinate system and color it from the photo.</p>
+        <p>There is no ruler in the input. Doubling both the size of the room and every camera displacement would produce the same pictures. We have to account for this ambiguity when we average cameras or compare predictions to a reference.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="selection">
+      <div class="prose">
+        <div class="phase">Inside a pass</div>
+        <h2>Which photos should a patch look at?</h2>
+        <p>Imagine trying to identify the same chair leg in 96 photos. In <strong>attention</strong>, a patch sends out a query that describes what it needs. Each other patch offers a key to match against and a value to share. A stronger match earns a larger share of the answer. Several attention heads do this in parallel, each with a different learned way to compare patches.</p>
+        <div class="formula">96 × (576 + 17) = 56,928 tokens</div>
+        <p>One global head can compare more than 3.2 billion ordered token pairs per layer at this size. Doubling the views roughly quadruples that work. Efficient GPU kernels avoid writing out the entire score matrix, but they still perform the comparisons.</p>
+        <p><a href="https://arxiv.org/abs/2509.02560">FastVGGT</a> explores combining similar tokens. <a href="https://arxiv.org/abs/2605.23892">Good Token Hunting</a> asks how to choose useful views and tokens. Both gave us an experiment to try. Could one diverse set of photos answer everyone’s questions?</p>
+      </div>
+      <figure class="wide" data-figure="selection"></figure>
+      <div class="prose">
+        <p>In five middle layers on the Berlin living room, 25 globally diverse photos received 24.3% of the attention from the sampled patch queries. Picking the nearest 25 photos separately for each query view raised that to 41.6%. In New York the corresponding shares were 26.1% and 40.4%.</p>
+        <p>These percentages tell us where attention went. We still need a reconstruction test to measure accuracy. Our probe used the model’s own patch keys as descriptors. Even the list of diverse views shifted as the model refined the room. Only 10 of the 25 Berlin choices survived from pass one to pass two.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="sampling">
+      <div class="prose">
+        <div class="phase">Head-aware sampling</div>
+        <h2>Keep the specialists at full resolution</h2>
+        <p>Some heads concentrate most of their attention on a handful of patches. Sampling one patch out of eight could erase the only good match. Other heads spread their attention broadly and can tolerate a coarser sample.</p>
+        <p>Inspired by <a href="https://arxiv.org/abs/2509.07120">block-sparse attention</a>, we measured each head inside LoopMap. Of 304 global layer and head combinations, 55 passed our concentration test on the Berlin living room. We keep those heads dense. For the rest, each image contributes patches from across its surface. Every camera and register query still gets the full set of keys.</p>
+      </div>
+      <figure class="wide" data-figure="head"></figure>
+      <div class="prose">
+        <p>There is a counting problem. Suppose eight equally useful patches and one camera token all have equal scores. The patches originally get eight ninths of the total weight. Keep one patch and they suddenly get half. Our <strong>mass correction</strong> gives the surviving patch roughly eight votes. It restores that simple example exactly. It cannot bring back a unique detail that the sample missed.</p>
+        <p>We fixed the list of 55 heads before testing other rooms. When we measured concentration independently in five New York rooms and three simulated rooms, 50 to 52 of those heads reappeared in each. That gave us a reason to reuse the list indoors. Outdoor sequences still need a separate check.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="hybrid">
+      <div class="prose">
+        <div class="phase">Hybrid attention</div>
+        <h2>Change the search as the layers change</h2>
+        <p>An alternative is to assign different jobs to whole layers. Early layers see local detail plus compressed summaries of other images, following the idea behind <a href="https://arxiv.org/abs/2610.37000">GPA-VGGT</a>. Four layers involved in matching see every key. Elsewhere we shift a sampling grid from one view to the next, so neighboring photos keep different parts of the image.</p>
+      </div>
+      <figure class="wide" data-figure="hybrid"></figure>
+      <div class="prose">
+        <p>Hybrid also reserves one complete pass at the end. That is a useful idea even when we use the head-based sampler. Our combined method borrows this final check. Applying both sampling rules to the same keys would discard evidence twice.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="fusion">
+      <div class="prose">
+        <div class="phase">Kernel fusion</div>
+        <h2>Spend less time moving numbers</h2>
+        <p>A GPU kernel is a small program that applies an operation to many numbers at once. LoopMap normalizes queries and keys, then encodes position by rotating pairs of numbers. If each operation writes a temporary array to GPU memory, the next one has to read it back.</p>
+      </div>
+      <figure class="wide" data-figure="fusion"></figure>
+      <div class="prose">
+        <p>We use Triton to do both operations in one kernel where rotation applies. We also combine a scale and an addition, and avoid copying image patches through blocks that use only special tokens. The mathematical intent stays the same. Rounding can differ, and the loop can amplify a tiny change.</p>
+        <p>Compiling a kernel takes time. We made token counts runtime inputs so a new view count or resolution can reuse the same binaries. Below we <a href="#startup">restart the process</a> to test whether that actually helps someone who only runs one scene.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="cameras">
+      <div class="prose">
+        <div class="phase">Camera ensemble</div>
+        <h2>Average only the estimates that agree</h2>
+        <p>When camera predictions wobble around a good solution, averaging can cancel some of the wobble. When they are still drifting toward the answer, averaging drags them backward. We run the camera head from pass three and keep only the uninterrupted stretch of stable predictions ending at the final pass.</p>
+      </div>
+      <figure class="wide" data-figure="ensemble"></figure>
+      <div class="prose">
+        <p>First we align the axes to camera zero and put the camera centers on a common scale. We average positions and lens parameters, project the mean orientations back onto valid rotations and return to the final pass’s units. If the latest change was large, we use the last prediction alone.</p>
+        <p>We decode depth once, on the final pass, just as the default upstream inference path does. Intermediate camera predictions are cheap enough to collect separately. Decoding a full depth map for every candidate would waste much of that advantage.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="stopping">
+      <div class="prose">
+        <div class="phase">Early exit</div>
+        <h2>When is the room finished?</h2>
+        <p>LoopMap measures the change between consecutive latent states. It adds the mean change of the camera tokens to that of the patch tokens, leaving out the registers. The upstream rule stops when this residual drops below 0.2, with a default ceiling of 32 passes.</p>
+        <p>Our extra check runs only on passes five through eight. It asks whether the cameras have settled twice in a row and whether the hidden state is still well behaved. Switch between the two real inputs below. One earns an early exit. The other keeps every pass.</p>
+      </div>
+      <figure class="wide" data-figure="gate"></figure>
+      <div class="prose">
+        <p>Both transitions must stay below 0.15° of RMS rotation, 0.005 normalized center motion and 0.005 change in log focal length. The residual must be at most 0.8 and cannot rise by more than 10% from the preceding pass. These thresholds came from local camera traces, so we checked them on other data.</p>
+        <div class="callout"><strong>Does averaging itself help?</strong> We held the stopping rule fixed. All 108 inputs stopped on the same pass with and without averaging. On four hard ScanNet++ inputs, averaging improved camera AUC@5 by 0.283 points. On eight hard TartanAir inputs it lost 0.021. Removing averaging saved 0.7% of the measured time, small enough to be timing noise.</div>
+        <p>The depth head sees the same final features in this comparison. The benchmark uses a shared scale derived from the point cloud, so changing the cameras can still move the reported depth error slightly.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="solvers">
+      <div class="prose">
+        <div class="phase">Other experiments</div>
+        <h2>Can we jump straight to the answer?</h2>
+        <p>Think of each pass as a function applied to an estimate. If the next estimate becomes identical to the current one, we have reached a <strong>fixed point</strong>. Aitken extrapolation uses the last few changes to guess how far to jump. Anderson acceleration mixes recent proposals to reduce the residual. Broyden’s method estimates how a correction will change that residual.</p>
+      </div>
+      <figure class="wide" data-figure="shortcuts"></figure>
+      <div class="prose">
+        <p>In three Berlin rooms with 96 views and a 16-pass limit, all three solvers still used every pass. Aitken did save three of 17 passes across the rooms in one pooled-attention experiment with camera stopping. The gain disappeared with dense fused attention.</p>
+        <p>Reusing old features can make the residual dangerously reassuring. In one aggressive caching experiment on the study, the fourth-pass residual fell from 1.468 to 0.562 while camera AUC@3 fell from 89.49 to 66.63. We also tried averaging internal states. The decoder expects features that belong together at one pass. Mixing states disturbed that relationship, so we average only decoded cameras.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="together">
+      <div class="prose">
+        <div class="phase">Faster LoopMap</div>
+        <h2>Putting the pieces together</h2>
+        <p>Start with one full pass. Use head-aware sampling with mass correction on the middle passes. Check cameras from pass three. When the latent rule or the camera test fires, take one last full pass within the budget. Choose the stable camera window, decode depth and lift the pixels into 3D.</p>
+      </div>
+      <figure class="wide" data-figure="stack"></figure>
+      <div class="prose">
+        <p>The diagram shows a real trace from our first combined version, called Stack. The final correction costs time. It also gives every patch another chance to find a match. The combined method can even run one pass longer than upstream on an easy scene. Multiplying the speedups of individual tricks would miss both effects.</p>
+      </div>
+    </section>
+    <section class="chapter" id="startup">
+      <div class="prose">
+        <div class="phase">The first call</div>
+        <h2>What if you run it only once?</h2>
+        <p>We almost missed a practical problem. On 16 views of the Berlin study, our first combined version took 7.54 seconds after a process restart. Plain LoopMap took 4.23. Both used 32 passes. The compiled Triton binaries were sitting on disk. Turning fusion off still took 7.86 seconds.</p>
+        <p>The clue was the shape of the work. Different layers protect different numbers of heads. The default attention backend spent about 3.5 seconds preparing calls across those layouts. That cost vanished in the usual warm test.</p>
+        <p>Our <strong>OneShot</strong> path temporarily disables cuDNN attention for the reconstruction. It uses PyTorch’s FlashAttention for eligible operations and keeps fallbacks for the rest. A different order of floating-point operations can affect when a scene stops, so we measured quality again.</p>
+      </div>
+      <figure class="wide case" aria-label="First inference timing across six measured inputs">
+        <div class="case-header">
+          <span class="case-label">One H200 · Seconds</span>
+          <div class="case-ctrl"><label for="case">Input</label><select id="case" aria-label="Choose a measured input"></select></div>
+        </div>
+        <div class="case-segment" role="group" aria-label="Timing boundary">
+          <button type="button" data-scope="first_s" aria-pressed="true">Cached first call</button>
+          <button type="button" data-scope="total_s" aria-pressed="false">Include loading</button>
+          <button type="button" data-scope="cold" aria-pressed="false">Empty cache</button>
+        </div>
+        <div class="meter"><span>LoopMap</span><i><b id="m-adaptive"></b></i><output id="t-adaptive"></output></div>
+        <div class="meter native"><span>No fusion</span><i><b id="m-native"></b></i><output id="t-native"></output></div>
+        <div class="meter fused"><span>OneShot fused</span><i><b id="m-fused"></b></i><output id="t-fused"></output></div>
+        <div class="case-facts" aria-live="polite"><strong id="gain"></strong><span id="passes"></span></div>
+        <p class="case-desc" id="case-accuracy"></p>
+        <figcaption class="case-desc" id="boundary"></figcaption>
+      </figure>
+      <div class="prose">
+        <p>Each cached bar is the median of three fresh Python processes. Each process reconstructs just one input. The empty-cache measurement is a separate first run. We used evenly spaced subsets of the 96 Berlin photos for the shorter tests, so the geometry changes with the view count.</p>
+        <p><strong>Does the cache survive a restart?</strong> Yes on all six inputs. We saw two initial kernel compilations per empty cache. Across 18 same-input restarts and six more restarts that changed both the view count and the resolution, all 48 kernel lookups hit the cache. This was the same H200 environment throughout. A new GPU architecture, different kernel code or an incompatible software version can require a new binary.</p>
+        <p>Across the six inputs, the original model took 85.73 seconds, OneShot without fusion took 50.17 and cached fusion took 40.10. Fusion itself saved about one fifth of the unfused time. The larger gain came from the rest of the method. At 32 views, the unfused version was faster. On the 16-view study, even the original model beat a first run that had to compile the kernels.</p>
+        <p>Including imports and weights, 146.46 seconds fell to 102.95, or <strong>1.42×</strong>. The fountain court took slightly longer overall despite faster inference. At 32 views in Berlin, OneShot stopped after six passes while LoopMap used all 32. The speed came with a depth penalty, from 1.161% to 1.265% AbsRel. Four of these six inputs come from the same room, so the sum describes this workload only.</p>
+      </div>
+    </section>
+    <section class="chapter" id="results">
+      <div class="prose">
+        <div class="phase">Quality checks</div>
+        <h2>What did the speedup cost?</h2>
+        <p>We replayed 96 groups of 16 images and 12 groups of 64 images. Each method got the same images in the same order and could take up to 32 passes. We kept every input for accuracy. In this separate throughput experiment, the first call at each resolution in each worker was excluded from timing.</p>
+        <p><strong>Pose AUC@5</strong> rewards pairs of cameras with small relative pose errors across thresholds up to five degrees. Higher is better. <strong>Depth AbsRel</strong> measures the absolute depth error divided by reference depth. A prediction of 2.2 metres for a surface 2 metres away gives a 10% error. Lower is better.</p>
+      </div>
+      <figure class="wide research">
+        <table>
+          <caption>OneShot versus adaptive LoopMap · Warm inference</caption>
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Speedup</th><th scope="col">Δ Pose<br>AUC@5 ↑</th><th scope="col">Δ Depth<br>AbsRel ↓</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <figcaption>Changes are OneShot minus LoopMap, in percentage points. Ratios divide summed original seconds by summed OneShot seconds within each row. The hard split contains only three selected scenes. <a href="index.html#oneshot">Explore per-scene scores and absolute times</a>.</figcaption>
+      </figure>
+      <div class="prose">
+        <p>The OneShot runs took 201.41 seconds against 431.35 over 103 timed calls, or 2.14×. At 16 views the speedup was 1.91×. The nine timed hard inputs at 64 views ran 2.25× faster. The 2.14× ratio happens to match our six-input first-call ratio after rounding. The two experiments use different scenes and clocks.</p>
+        <div class="callout caution"><strong>Watch for a bad outlier.</strong> The TartanAir numbers hide opposite outcomes. On one OldScandinavia input both models reached 32 passes. Pose AUC@5 fell from 93.30 to 86.98 and depth error rose from 6.34% to 9.27%. An improvement on Supermarket was large enough to mask that failure in the dataset average.</div>
+        <p>For a precision-sensitive job, try the dense camera gate with fusion disabled and check a few wide-baseline pairs. For a strict time budget, the single-call path is a good candidate to measure on your own inputs. Keep full LoopMap available as a reference.</p>
+      </div>
+    </section>
+    <section class="chapter" id="reproduce">
+      <div class="prose">
+        <div class="phase">Reproducibility</div>
+        <h2>Try it on a room</h2>
+        <p>With the <a href="https://github.com/KevinXu02/faster-loopmap">research package</a> installed and access to the <a href="https://huggingface.co/facebook/loopmap">original weights</a>, give the program a directory of overlapping photos. Store Triton’s cache in a persistent directory you control.</p>
+        <pre class="command"><code style="background:none;padding:0;font-size:inherit">export TRITON_CACHE_DIR="$HOME/.triton/cache"
+faster-loopmap --method oneshot &#92;
+  --checkpoint model.safetensors &#92;
+  --images photos --output room.npz</code></pre>
+        <p>Use <code>--no-fuse</code> to try the same schedule with native operations. Use <code>--method dense</code> for the original model, or <code>--method camera --max-steps 32 --early-exit</code> for the dense camera gate. Give each run its own output file.</p>
+      </div>
+    </section>
+    <aside class="prose notes">
+      <h3>Sources and measurement notes</h3>
+      <p>We built on the <a href="https://arxiv.org/abs/2612.10865">LoopMap paper</a> and <a href="https://github.com/facebookresearch/loopmap/tree/c9000a8307def5920f118fdb3dc70438f164d3f6">released implementation</a>. The attention experiments adapt ideas from the papers linked above. The diagrams explain mechanisms schematically. Labels identify real probes and measured stopping traces.</p>
+      <p>Our paired tests use the released <a href="https://github.com/facebookresearch/map-anything/tree/b9e220cd778b8559e8a868a553bc6890e684ae94/benchmarking/dense_n_view">MapAnything dense N-view evaluator</a>. Its scale normalization uses the reconstructed point cloud. The authors’ frozen 23-dataset TDX selections were unavailable. See the <a href="https://github.com/KevinXu02/faster-loopmap/tree/main/benchmarks">reproduction guide</a> for sampler offsets, timing boundaries and dataset revisions.</p>
+      <p>The film uses <a href="https://smerf-3d.github.io/#data">SMERF</a> and <a href="https://github.com/apple/ml-hypersim">Hypersim</a>. We aligned both reconstructions by the camera centers and applied the same viewing path and display filters. Camera errors are median relative rotation and translation-direction errors in degrees. SMERF depth uses sparse COLMAP observations. Hypersim has dense reference depth. The cover cuts away near walls and the ceiling for visibility.</p>
+      <p>We chose the three examples for their appearance before measuring the combined method. They overlap earlier experiments. The video shows what happened on those inputs. The table covers different datasets and uses a separate timing protocol.</p>
+    </aside>
+  </article>
+</main>
+<footer class="bottom wrap"><a href="#top">Faster LoopMap</a><a href="index.html#oneshot">Full benchmarks</a><a href="https://github.com/KevinXu02/faster-loopmap">GitHub</a></footer>
+</body>
+</html>

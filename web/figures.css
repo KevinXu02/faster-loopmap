@@ -1,0 +1,158 @@
+/* Every figure is self-contained and can live inside a narrow article column. */
+.flm-lab {
+  --lf-ink: #16233a;
+  --lf-blue: #2157d5;
+  --lf-line: #d5dae1;
+  color: var(--lf-ink);
+  background: #fff;
+  font: 15px/1.48 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  text-align: left;
+  border: 1px solid var(--lf-line);
+  border-radius: 10px;
+  overflow: hidden;
+  isolation: isolate;
+  container: flmlab / inline-size;
+}
+.flm-lab *, .flm-lab *::before { box-sizing: border-box }
+.flm-lab button, .flm-lab input {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+  box-shadow: none;
+}
+.flm-lab button:focus-visible, .flm-lab input:focus-visible {
+  outline: 2px solid var(--lf-blue);
+  outline-offset: -2px;
+}
+.flm-lab .lf-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28%;
+  align-items: center;
+  background-color: #fbfaf7;
+  background-image: radial-gradient(#1422430e .8px, transparent .8px);
+  background-size: 15px 15px;
+}
+.flm-lab .lf-frame svg {
+  width: 100%;
+  height: auto;
+  max-width: 640px;
+  display: block;
+  margin: 0 auto;
+  font-family: inherit;
+}
+.flm-lab .lf-list {
+  display: grid;
+  grid-template-rows: repeat(var(--lf-n), minmax(42px, 1fr));
+  align-self: stretch;
+  background: #fff;
+  border-left: 1px solid var(--lf-line);
+}
+.flm-lab .lf-option {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 9px;
+  padding: .6em .8em;
+  border-bottom: 1px solid #e9ebef;
+  font-size: clamp(13px, 1.9cqw, 16px);
+  font-weight: 550;
+  line-height: 1.24;
+  color: #4c586b;
+}
+.flm-lab .lf-option:last-child { border-bottom: 0 }
+.flm-lab .lf-option span {
+  font: 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: #738198;
+}
+.flm-lab .lf-option:hover { background-color: #f5f8fe }
+.flm-lab .lf-option[aria-pressed=true] {
+  background-color: #edf2ff;
+  color: #1747b2;
+  box-shadow: inset 3px 0 var(--lf-blue);
+}
+.flm-lab .lf-option[aria-pressed=true] span { color: var(--lf-blue) }
+.flm-lab .lf-caption {
+  display: grid;
+  border-top: 1px solid var(--lf-line);
+  padding: 1em 1.3em 0;
+  color: #26374f;
+  text-wrap: pretty;
+}
+.flm-lab .lf-caption span { grid-area: 1 / 1 }
+.flm-lab .lf-caption [aria-hidden=true] { visibility: hidden }
+.flm-lab .lf-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: .4em 1.3em .55em;
+}
+.flm-lab .lf-play {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin-left: -6px;
+  color: var(--lf-blue);
+}
+.flm-lab .lf-play svg { width: 30px; height: 30px; display: block }
+.flm-lab .lf-play:hover { color: #0f3494 }
+.flm-lab .lf-controls input {
+  display: block;
+  width: 100%;
+  height: 36px;
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--lf-blue);
+}
+.flm-lab .lf-count {
+  color: #52627b;
+  font: 13px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: nowrap;
+}
+@container flmlab (max-width: 579px) {
+  .flm-lab .lf-stage { display: block }
+  .flm-lab .lf-list {
+    border: 0;
+    grid-template-columns: repeat(var(--lf-cols), 1fr);
+    grid-template-rows: none;
+  }
+  .flm-lab .lf-option {
+    padding: 7px 5px;
+    min-height: 42px;
+    text-align: center;
+    justify-content: center;
+    border: 1px solid #e6e9ef;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  .flm-lab .lf-option span {display: none}
+  .flm-lab .lf-option[aria-pressed=true] { box-shadow: inset 0 2px var(--lf-blue) }
+  .flm-lab .lf-caption { padding: .9em .9em 0; font-size: 14px }
+  .flm-lab .lf-controls { padding: .25em .9em .35em; gap: 9px }
+}
+.flm-lab .lf-flow { stroke-dasharray: 5 5; animation: lf-flow 1s linear infinite }
+.flm-lab .lf-signal { animation: lf-signal 1.65s ease-in-out infinite alternate }
+.flm-lab .lf-load { animation: lf-load .9s ease-out both; transform-box: fill-box; transform-origin: left }
+.flm-lab .lf-enter { animation: lf-enter .35s ease-out both }
+.flm-lab .lf-wave { animation: lf-wave 2.4s ease-in-out infinite }
+.flm-lab[data-rest] * { animation-play-state: paused !important }
+.flm-lab[data-rest] .lf-load, .flm-lab[data-rest] .lf-enter { animation: none }
+@keyframes lf-flow { to {stroke-dashoffset: -30} }
+@keyframes lf-signal { to {opacity: .36} }
+@keyframes lf-load { from {transform: scaleX(.01)} }
+@keyframes lf-enter { from {opacity: .25; transform: translateY(3px)} }
+@keyframes lf-wave { 50% {opacity: .35} }
+@media (prefers-reduced-motion: reduce), print {
+  .flm-lab * { animation: none !important }
+}
+@media print { .flm-lab {break-inside: avoid} .flm-lab .lf-controls {display: none} }

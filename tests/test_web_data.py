@@ -34,19 +34,32 @@ def test_website_metrics_and_times():
     gate = report("early-exit")
     lookup = {}
     for views, profiles in sparse.items():
+        if int(views) < 16:
+            continue
         for method, summary in profiles.items():
             lookup["sparse", int(views), method] = summary
     for n, old, new in [
         (16, "camera-transfer", "transfer"),
         (64, "camera-hard", "hard"),
     ]:
-        for study, source in (("camera", report(old)), ("gate", gate[new])):
+        for study, source in (
+            ("camera", report(old)),
+            ("gate", gate[new]),
+            ("combined", report("ablation")[new]),
+            ("oneshot", report("oneshot")[new]),
+        ):
             for method, summary in source["policies"].items():
                 lookup[study, n, method] = summary
     groups = defaultdict(dict)
     scenes = defaultdict(list)
     for row in DATA["rows"]:
-        if row["study"] not in ("sparse", "camera", "gate"):
+        if row["study"] not in (
+            "sparse",
+            "camera",
+            "gate",
+            "combined",
+            "oneshot",
+        ):
             continue
         key = row["study"], row["v"], row["m"]
         if row["scene"]:
@@ -75,3 +88,54 @@ def test_website_metrics_and_times():
                 assert weighted == pytest.approx(expected, abs=1e-6)
             if "timing" in summary:
                 assert row["gate"] == summary["timing"][ds]["exits"]
+
+
+def test_displayed_view_counts():
+    assert all(r["v"] >= 16 for r in DATA["rows"] if isinstance(r["v"], int))
+    assert (
+        sum(
+            r["n"]
+            for r in DATA["rows"]
+            if r["study"] == "trace"
+            and r["v"] == "all"
+            and r["m"] == "last-adaptive"
+        )
+        == 134
+    )
+
+
+def test_oneshot_results():
+    payload = json.loads(
+        (ROOT / "web/article-data.js")
+        .read_text()
+        .removeprefix("const MEASURED = ")
+        .strip()
+        .removesuffix(";")
+    )
+    report = json.loads((ROOT / "results/oneshot.json").read_text())
+    assert len(payload["table"]) == 5
+    assert payload["total"] == report["total"]
+    assert payload["total"]["timed"] == 103
+    assert payload["total"]["sets"] == 108
+    for row in payload["table"]:
+        group = report["transfer" if row["views"] == 16 else "hard"]["policies"]
+        old, new = (
+            group[k]["datasets"][row["ds"]] for k in ("adaptive", "oneshot")
+        )
+        assert row["speed"] == group["oneshot"]["timing"][row["ds"]]["speedup"]
+        assert row["auc"] == pytest.approx(
+            new["pose_auc_5"] - old["pose_auc_5"]
+        )
+        assert row["depth"] == pytest.approx(
+            100 * (new["z_depth_abs_rel"] - old["z_depth_abs_rel"])
+        )
+    cases = json.loads((ROOT / "results/oneshot-startup.json").read_text())
+    assert len(cases) == len(payload["cases"]) == 6
+    for item, r in zip(cases, payload["cases"], strict=True):
+        assert item["oneshot"] and item["views"] >= 16
+        assert item["cold"]["events"] == [["_norm_rope", False]] * 2
+        for trial in [item["resized"], *item["records"]["fused"]]:
+            assert trial["events"] == [["_norm_rope", True]] * 2
+        assert item["resized"]["views"] != item["views"]
+        for key in ("adaptive", "native", "fused"):
+            assert r[key] == item["medians"][key]
