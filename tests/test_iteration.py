@@ -12,7 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 METHODS = {"loopmap": "adaptive", "faster": "fused"}
 ERRORS = {"rotation_median_deg", "translation_median_deg", "depth_abs_rel"}
-# Input views, playback rate, OneShot exit reason and cameras averaged.
+# Input views, playback rate, early exit reason and cameras averaged.
 SHOTS = {
     "nyc_living_room": (64, 2, "camera", 1),
     "study": (96, 3, "cap", 30),
@@ -114,3 +114,25 @@ def test_video_duration_matches_recordings():
     )
     assert entries == 1 and samples == frames
     assert scale == film["fps"] * ticks and duration == frames * ticks
+
+    # The browser can start decoding within one second of any seek target.
+    offset = header.index(b"stss")
+    count = struct.unpack_from(">I", header, offset + 8)[0]
+    keys = struct.unpack_from(f">{count}I", header, offset + 12)
+    assert keys[0] == 1
+    assert all(
+        0 < b - a <= film["fps"] for a, b in pairwise((*keys, frames + 1))
+    )
+
+
+def test_player_chapters_match_the_edit():
+    film = load("teaser")
+    payload = (ROOT / "web/article-data.js").read_text()
+    article = json.loads(
+        payload.removeprefix("const MEASURED = ").strip().removesuffix(";")
+    )
+    frames = [film["drive"]["frames"], *(s["frames"] for s in film["scenes"])]
+    starts = article["chapters"]
+    assert len(starts) == 5 and starts[0] == 0
+    for (before, after), count in zip(pairwise(starts), frames, strict=True):
+        assert (after - before) * film["fps"] == pytest.approx(count)

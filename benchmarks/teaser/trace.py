@@ -105,7 +105,7 @@ def trace(args):
     scene = args.root / args.scene
     meta = json.loads((scene / "metrics.json").read_text())
     if meta["variant"] != "reconstruct_oneshot" or meta["cap"] != 32:
-        raise ValueError("Expected the OneShot reference film")
+        raise ValueError("Expected the reference film for --method oneshot")
     with np.load(scene / "reference.npz") as z:
         rgb = np.ascontiguousarray(z["rgb"].transpose(0, 3, 1, 2), np.float32)
     rgb /= 255.0
@@ -147,7 +147,7 @@ def trace(args):
     print(args.scene, args.method, count, seconds, events, real, flush=True)
 
     # The final frame comes directly from the timed output. This includes
-    # the stable camera ensemble in the OneShot path, if it was selected.
+    # the stable camera ensemble in our method, if it was selected.
     save(dest, count, final)
     repeated = replay(mapper.model, infer, count, dest)
     check = checksum(arrays(repeated.primary))

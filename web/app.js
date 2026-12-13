@@ -4,11 +4,11 @@ const uniq = items => [...new Set(items)];
 const map = (arr, fn) => arr.map(fn).join("");
 const esc = v => String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const studies = {
-  scale:"加速曲线", paired:"64 视图配对", oneshot:"OneShot 精度",combined:"稳定平均消融",chains:"组合版长序列", gate:"提前退出", sparse:"稀疏加速", camera:"相机平均", room:"房间与长链",
+  scale:"加速曲线", paired:"64 视图配对", oneshot:"Ours 精度",combined:"稳定平均消融",chains:"组合版长序列", gate:"提前退出", sparse:"稀疏加速", camera:"相机平均", room:"房间与长链",
   long:"长序列", trace:"迭代轨迹", runtime:"固定轮数测速", paper:"论文 TDX · 23"
 };
 const names = {
-  oneshot:"Faster LoopMap · OneShot",stack:"Faster LoopMap · Stack", "adaptive-gate-last":"提前退出 + 仅末轮",
+  oneshot:"Ours",stack:"Faster LoopMap · Stack", "adaptive-gate-last":"提前退出 + 仅末轮",
   adaptive:"LoopMap", "adaptive-stable":"自适应 + 稳定平均", stable:"固定 8 轮 + 稳定平均",
   "adaptive-gate":"提前退出 + 稳定平均", dense:"LoopMap", head:"Head", hybrid:"Hybrid",
   "adaptive-32":"LoopMap", "adaptive-stable-32":"自适应 + 稳定平均",
@@ -18,7 +18,7 @@ const names = {
 };
 const titles = {
   paired:"四种方法的配对精度",
-  oneshot:"OneShot · 质量与预热后速度",chains:"Stack · 同卡长序列", combined:"Stack 与稳定平均消融", gate:"自适应停机与提前退出", sparse:"相同 4 轮上限", camera:"平均窗口对照", room:"单次深度解码",
+  oneshot:"Ours · 质量与预热后速度",chains:"Stack · 同卡长序列", combined:"Stack 与稳定平均消融", gate:"自适应停机与提前退出", sparse:"相同 4 轮上限", camera:"平均窗口对照", room:"单次深度解码",
   long:"真实长序列", trace:"SMERF 难度分组", runtime:"固定 4 轮", paper:"论文报告值 · TDX"
 };
 const opts = {

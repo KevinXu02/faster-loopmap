@@ -100,7 +100,7 @@ def main():
     dest = args.output / args.scene
     meta = json.loads((original / "metrics.json").read_text())
     if meta["scene"] != args.scene or meta["variant"] != "reconstruct_oneshot":
-        raise ValueError("Expected the original OneShot film")
+        raise ValueError("Expected the original film for --method oneshot")
     scene = references(args.root, original, meta)
     results = {
         method: evaluate(scene, method, dest / method, original, meta)

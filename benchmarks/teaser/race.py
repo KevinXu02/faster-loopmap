@@ -31,7 +31,7 @@ from .titles import (
 # The same playback multiplier applies to both clocks in each scene.
 PLAYBACK = {"nyc_living_room": 2, "study": 3, "ai_031_008": 1}
 COLORS = ("#9fe0ff", ACCENT)
-LABELS = ("LoopMap", "OneShot")
+LABELS = ("LoopMap", "Ours")
 SCORES = ("rotation_median_deg", "translation_median_deg", "depth_abs_rel")
 
 

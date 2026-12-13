@@ -5,18 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How to accelerate LoopMap’s recurrent attention and decide when to stop.">
   <title>Making LoopMap faster</title>
-  <link rel="stylesheet" href="blog.css">
+  <link rel="stylesheet" href="blog.css?v=seek">
   <link rel="stylesheet" href="figures.css">
   <link rel="stylesheet" href="orbit.css">
   <link rel="stylesheet" href="scale.css">
-  <script defer src="scale-data.js"></script>
+  <script defer src="scale-data.js?v=seek"></script>
   <script defer src="scale.js"></script>
-  <script defer src="article-data.js"></script>
+  <script defer src="article-data.js?v=seek"></script>
   <script defer src="route-data.js"></script>
-  <script defer src="passes.js"></script>
+  <script defer src="passes.js?v=seek"></script>
+  <script defer src="movie.js?v=seek"></script>
   <script defer src="blog.js"></script>
-  <script defer src="comparisons.js"></script>
-  <script defer src="figures.js"></script>
+  <script defer src="comparisons.js?v=seek"></script>
+  <script defer src="figures.js?v=seek"></script>
   <script defer src="orbit-data.js"></script>
   <script defer src="orbit.js"></script>
 </head>
@@ -67,19 +68,31 @@
     <section class="prose watch" id="film">
       <h2>Watch the streets line up</h2>
       <p>Can you trace a car’s 3.7 km drive from photos alone? We reran both models on the 1,024 photos in the <a href="https://facebookresearch.github.io/loopmap/#lc-kitti-1024">LoopMap demo</a> and saved every pass. The pale line shows where the car went. The colored line shows where each model thinks it went. Look for the gaps between them.</p>
-      <p><strong>LoopMap</strong> is on the left and our faster version, <strong>OneShot</strong>, is on the right. Each trip through all the photos counts as one <strong>pass</strong>. We call the number of passes <em>K</em>. The video compares the models at the same elapsed time. To compare the same pass, select <a href="#passes">Inspect each pass</a> and switch from K = 1 to K = 3.</p>
+      <p><strong>LoopMap</strong> runs on the left. Our faster version runs on the right, labeled <strong>Ours</strong>. Each trip through all the photos counts as one <strong>pass</strong>. We call the number of passes <em>K</em>. The video compares the models at the same elapsed time. To compare the same pass, select <a href="#passes">Inspect each pass</a> and switch from K = 1 to K = 3.</p>
       <p><strong>Lower errors are better.</strong> Route error measures how far the predicted camera positions are from the real ones. Depth error measures how far off the estimated distances to surfaces are. <strong>Higher camera scores are better.</strong> They reward getting the angles between cameras right.</p>
     </section>
-    <figure class="film">
+    <figure class="film" id="teaser">
       <div class="film-switch" id="passes">
         <button type="button" aria-controls="movie" aria-pressed="true">Timed video</button>
         <button type="button" aria-controls="inspector" aria-pressed="false">Inspect each pass</button>
-        <a download="faster-loopmap.mp4" href="teaser.mp4?v=drive">Download MP4</a>
+        <a download="faster-loopmap.mp4" href="teaser.mp4?v=seek">Download MP4</a>
       </div>
-      <video id="movie" playsinline muted controls preload="metadata" poster="poster.jpg?v=drive" aria-label="LoopMap and OneShot, pass by pass, with synchronized stopwatches">
-        <source src="teaser.mp4?v=drive" type="video/mp4">
-        <a href="teaser.mp4?v=drive">Download the comparison video</a>
-      </video>
+      <div id="timed-film">
+        <div class="movie-frame">
+          <video id="movie" playsinline muted controls preload="none" poster="poster.jpg?v=seek" aria-label="LoopMap and Ours, pass by pass, with synchronized stopwatches">
+            <source src="teaser.mp4?v=seek" type="video/mp4">
+            <a href="teaser.mp4?v=seek">Download the comparison video</a>
+          </video>
+          <button id="movie-play" type="button" hidden aria-controls="movie">Play video</button>
+        </div>
+        <div class="movie-nav" role="group" aria-label="Video controls" hidden>
+          <div class="movie-skip">
+            <button type="button" data-skip="-5" aria-label="Back 5 seconds">−5 s</button>
+            <button type="button" data-skip="5" aria-label="Forward 5 seconds">+5 s</button>
+          </div>
+          <div class="movie-chapters" role="group" aria-label="Jump to a scene"></div>
+        </div>
+      </div>
       <div id="inspector" hidden>
         <div class="inspect-tools">
           <select id="inspect-scene" aria-label="Reconstruction"></select>
@@ -106,13 +119,13 @@
         <thead><tr><th scope="col">KITTI 00</th><th scope="col">Time ↓</th><th scope="col">Route error ↓</th><th scope="col">Camera score ↑</th><th scope="col">Depth error ↓</th></tr></thead>
         <tbody id="drive-final"></tbody>
       </table>
-      <p>LoopMap finished the first pass sooner, in 26.0 seconds against OneShot’s 31.8. OneShot pulled ahead on pass two. It does less work on the middle passes, saving almost six minutes over the full drive.</p>
-      <p>OneShot placed the cameras slightly closer to their measured positions, reducing route error by 1.4 centimetres. LoopMap had the higher camera score by 0.27 points and the lower depth error by 0.025 percentage points. The last two predictions still disagreed, so OneShot used only the final one.</p>
+      <p>LoopMap finished the first pass sooner, in 26.0 seconds against our 31.8. We pulled ahead on pass two. Doing less work on the middle passes saved almost six minutes over the full drive.</p>
+      <p>Our method placed the cameras slightly closer to their measured positions, reducing route error by 1.4 centimetres. LoopMap had the higher camera score by 0.27 points and the lower depth error by 0.025 percentage points. The last two predictions still disagreed, so we used only the final one.</p>
       <p>More passes helped different measurements at different times. From pass 8 to 32, LoopMap’s route error fell from 2.58 to 2.38 metres, but its camera score dropped from 66.05 to 62.03. Getting the position of a camera right doesn’t guarantee that it points in the right direction.</p>
       <p>For the camera score, compare two photos. Did the model get the turn between them right? Did it place the second camera in the right direction from the first? We take the larger of the two angular errors. A perfect pair earns 100 points, a 2.5° error earns 50, and 5° or more earns zero. The mean over all pairs is called <strong>AUC@5</strong>.</p>
       <p>For depth, we check pixels where the car’s laser scanner measured distance. If a wall is 10 metres away and the model says 11, the error at that pixel is 10%.</p>
     </div>
-    <section class="scaling-intro" id="scaling" aria-label="OneShot versus LoopMap">
+    <section class="scaling-intro" id="scaling" aria-label="Ours versus LoopMap">
       <div class="prose">
         <h2>How does speed change with more photos?</h2>
         <p>We tested the same 35 scenes with 16 to 100 photos each. Every run started in a new process, without a warmup. Blue measures reconstruction once the model is ready. Orange includes opening Python and loading the model.</p>
@@ -120,8 +133,8 @@
       <figure class="wide" data-scale></figure>
       <div class="prose">
         <p id="scale-finding"></p>
-        <p>Why does the blue line dip at 64 views? At 50 views the original averaged 26.0 passes and OneShot used 18.8. At 64 views the gap narrowed to 24.6 versus 20.1. The stopping rule responds to the particular photographs it sees.</p>
-        <p>On the five TartanAir scenes at 64 views, both models needed all 32 passes. OneShot still cut mean time from 42.29 to 22.33 seconds. Even when we cannot stop early, making each pass cheaper helps.</p>
+        <p>Why does the blue line dip at 64 views? At 50 views the original averaged 26.0 passes and ours used 18.8. At 64 views the gap narrowed to 24.6 versus 20.1. The stopping rule responds to the particular photographs it sees.</p>
+        <p>On the five TartanAir scenes at 64 views, both models needed all 32 passes. We still cut mean time from 42.29 to 22.33 seconds. Even when we cannot stop early, making each pass cheaper helps.</p>
       </div>
     </section>
     <section class="chapter" id="loop">
@@ -182,7 +195,7 @@
       </div>
       <figure class="wide" data-figure="hybrid"></figure>
       <div class="prose">
-        <p>A small detail skipped on an early pass might become important later. We gave Hybrid one more chance to see it by restoring every tile on the final pass. Both versions get four passes. A <strong>dense finish</strong> means the fourth pass does the full search. It recovered 1.66 camera points at a cost of about 0.32 seconds. We kept that final check in OneShot.</p>
+        <p>A small detail skipped on an early pass might become important later. We gave Hybrid one more chance to see it by restoring every tile on the final pass. Both versions get four passes. A <strong>dense finish</strong> means the fourth pass does the full search. It recovered 1.66 camera points at a cost of about 0.32 seconds. We kept that final check in our method.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
@@ -237,7 +250,7 @@
       </div>
       <figure class="wide" data-figure="shortcuts"></figure>
       <div class="prose">
-        <p>All three methods need to save and combine earlier estimates. That extra work pays off only if it lets the model skip enough passes. To test that, we used the original stopping rule with an eight-pass limit. We saw differences of at most 3% in mean time and no improvement in the mean camera score. We left these solvers out of OneShot.</p>
+        <p>All three methods need to save and combine earlier estimates. That extra work pays off only if it lets the model skip enough passes. To test that, we used the original stopping rule with an eight-pass limit. We saw differences of at most 3% in mean time and no improvement in the mean camera score. We left these solvers out of our final method.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
@@ -245,11 +258,11 @@
     <section class="chapter" id="together">
       <div class="prose">
         <h2>How the pieces fit together</h2>
-        <p>OneShot begins with a full search. On the middle passes it samples tiles, protects the 55 focused searches and corrects the weights. It checks cameras from pass three. When either stopping rule fires, it spends one final pass searching every tile, still within the 32-pass budget. It averages the recent camera estimates that agree and computes depth once.</p>
+        <p>Our method begins with a full search. On the middle passes it samples tiles, protects the 55 focused searches and corrects the weights. It checks cameras from pass three. When either stopping rule fires, it spends one final pass searching every tile, still within the 32-pass budget. It averages the recent camera estimates that agree and computes depth once.</p>
       </div>
       <figure class="wide" data-figure="stack"></figure>
       <div class="prose">
-        <p>In this example the cameras settle on pass five, so pass six does the final check. That check costs time. On an easy scene, OneShot can even use more passes than LoopMap.</p>
+        <p>In this example the cameras settle on pass five, so pass six does the final check. That check costs time. On an easy scene, our method can even use more passes than LoopMap.</p>
         <p>We timed the complete method directly. The last two rows follow the same rules. Only the last one combines the GPU operations. Small numerical differences can change when they stop. The full combination took 9.82 seconds against 20.51, or <strong>2.09×</strong>. The independent 64-view run on the opening curve measured 2.04× with identical final predictions.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
@@ -257,7 +270,7 @@
     <section class="chapter" id="startup">
       <div class="prose">
         <h2>What if you run it only once?</h2>
-        <p>Some layers keep four full searches, others keep ten. A GPU library called cuDNN can spend seconds preparing a plan for each of those sizes. If we only measure the second run, that cost disappears. OneShot skips cuDNN for this part of the calculation and uses FlashAttention where possible.</p>
+        <p>Some layers keep four full searches, others keep ten. A GPU library called cuDNN can spend seconds preparing a plan for each of those sizes. If we only measure the second run, that cost disappears. We skip cuDNN for this part of the calculation and use FlashAttention where possible.</p>
         <p>Triton has its own setup cost. The first run builds two programs and saves them on disk. In our 245 fresh processes, all 490 requests reused those files. A new process did not have to rebuild them.</p>
       </div>
       <div class="prose"><p>Both versions below reuse the saved programs. Changing how the GPU chooses an attention program reduced the first call from 13.74 to 9.82 seconds. It also changed the mean number of passes, so the whole difference cannot be attributed to setup.</p></div>
@@ -274,7 +287,7 @@
         </div>
         <div class="meter"><span>LoopMap</span><i><b id="m-adaptive"></b></i><output id="t-adaptive"></output></div>
         <div class="meter native"><span>No fusion</span><i><b id="m-native"></b></i><output id="t-native"></output></div>
-        <div class="meter fused"><span>OneShot fused</span><i><b id="m-fused"></b></i><output id="t-fused"></output></div>
+        <div class="meter fused"><span>Ours</span><i><b id="m-fused"></b></i><output id="t-fused"></output></div>
         <div class="case-facts" aria-live="polite"><strong id="gain"></strong><span id="case-passes"></span></div>
       </figure>
       <div class="prose">
@@ -302,7 +315,7 @@
     <section class="chapter" id="total">
       <div class="prose">
         <h2>How much faster is the full combination?</h2>
-        <p>Across all seven input sizes, OneShot reduced reconstruction time from 4,374 to 2,021 seconds, a <strong>2.16× speedup</strong>. Counting Python startup and model loading, the speedup was <strong>1.52×</strong>.</p>
+        <p>Across all seven input sizes, we reduced reconstruction time from 4,374 to 2,021 seconds, a <strong>2.16× speedup</strong>. Counting Python startup and model loading, the speedup was <strong>1.52×</strong>.</p>
         <p>These are the measurements behind the opening curve. The two time columns start with the model loaded. The last column includes startup.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
@@ -320,7 +333,7 @@ faster-loopmap --method oneshot &#92;
     </section>
     <details class="prose notes">
       <summary>Methods and sources</summary>
-      <p>For each of seven view counts, we divided the mean time for adaptive LoopMap by the mean time for OneShot on the same 35 inputs. Both ran once on the same H200 per pair in separate Python processes with Triton binaries cached. The first timer starts at CPU RGB with the model ready. The other includes launching Python, importing packages and loading weights. We kept all 245 pairs, including slow shared-storage reads. We excluded image I/O, saving outputs and rendering.</p>
+      <p>For each of seven view counts, we divided the mean time for adaptive LoopMap by the mean time for our method on the same 35 inputs. Both ran once on the same H200 per pair in separate Python processes with Triton binaries cached. The first timer starts at CPU RGB with the model ready. The other includes launching Python, importing packages and loading weights. We kept all 245 pairs, including slow shared-storage reads. We excluded image I/O, saving outputs and rendering.</p>
       <p>The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/components.json">method comparisons</a> rerun the 64-view inputs in randomized method order on one GPU per scene. Each row uses the ratio of the baseline mean to its own mean. Pose AUC@3 integrates the fraction of relative camera pairs within angular thresholds up to 3°. Depth AbsRel uses one scale fitted to camera centers. The separate 64-view MapAnything table reports pose AUC@5 and point-cloud scaling.</p>
       <p>Our <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/view-transfer.json">view selection test</a> gives equal weight to 30 ScanNet++ v2 scenes, five TartanAir v2 WB scenes and 48 SpatialVID-HQ clips. We sample two patch queries per image in five global blocks on each of four dense passes. We sum attention over all keys in selected views, including special tokens. The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/head-transfer.json">head test</a> adds 11 ETH3D scenes for 350 input sets in total. It scores the top fifth of 128-patch blocks by their share of patch attention, averaged over sampled queries and passes. The outdoor clips have no accuracy scores here.</p>
       <p>For a camera exit, two consecutive changes must each stay below 0.15° RMS rotation, 0.005 normalized center motion and 0.005 change in log focal length. The latent residual must be at most 0.8 and cannot grow by more than 10% in a pass.</p>

@@ -20,7 +20,7 @@ from .titles import (
 )
 
 COLORS = ("#9fe0ff", ACCENT)
-NAMES = ("LoopMap", "OneShot")
+NAMES = ("LoopMap", "Ours")
 REF = "#788594"
 GRID = "#1e2832"
 HALF = WIDTH // 2

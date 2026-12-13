@@ -6,14 +6,14 @@ The complete sweep below covers the released MapAnything dense N-view benchmark 
 
 ## Replaying the KITTI 00 drive
 
-[Compare each pass](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=drive#passes) · [Trajectories and scores](results/kitti.json) · [Timing and scoring](benchmarks/teaser/README.md)
+[Compare each pass](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=seek#passes) · [Trajectories and scores](results/kitti.json) · [Timing and scoring](benchmarks/teaser/README.md)
 
-Both methods used the same 1,024 photos as the [LoopMap viewer](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). We timed one fresh first inference per method on the same H200 after loading the model, with persistent Triton binaries and no warmup. The input is 512 × 160 CPU RGB. Timing includes final camera and depth decoding and point unprojection. Both used all 32 passes. OneShot kept only its last camera estimate because the recent ones did not agree.
+Both methods used the same 1,024 photos as the [LoopMap viewer](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). We timed one fresh first inference per method on the same H200 after loading the model, with persistent Triton binaries and no warmup. The input is 512 × 160 CPU RGB. Timing includes final camera and depth decoding and point unprojection. Both used all 32 passes. Our method kept only its last camera estimate because the recent ones did not agree.
 
 | Method | Time ↓ | Route RMSE ↓ | Pose AUC@5 ↑ | Depth AbsRel ↓ |
 |---|---:|---:|---:|---:|
 | LoopMap | 775.54 s | 2.381 m | 62.033 | 7.042% |
-| OneShot | 418.98 s | 2.368 m | 61.759 | 7.067% |
+| Ours | 418.98 s | 2.368 m | 61.759 | 7.067% |
 
 The 1.85× speedup comes from cheaper passes. On the original model, route RMSE fell from 80.53 m to 3.75 m in the first three passes. From pass 8 to pass 32, route RMSE improved from 2.58 to 2.38 m but pose AUC@5 fell from 66.05 to 62.03. These metrics capture different aspects of the reconstruction.
 
@@ -27,7 +27,7 @@ We ran 840 fresh first calls at 64 views. Each scene used a random method order 
 
 - Choosing the nearest 25 views captured more attention than one shared selection on 82 of 83 inputs at 96 views. Restricting actual attention to the neighbors hurt AUC@3 on all 35 reconstruction inputs at 64 views.
 - At four passes, protecting the focused attention heads and correcting the sampled weights cut mean time from 4.06 to 2.64 seconds (1.54×). AUC@3 fell 0.39 points. On 36 outdoor clips at 96 views, an average of 49.5 out of 55 protected heads met the original criterion again. This measures attention patterns only.
-- On a [separate native 64-view draw](benchmarks/GATE.md), adding stable camera averaging to the dense early exit gained 0.168 AUC@5 points on ScanNet++ and 0.014 on TartanAir. Both variants used identical raw depth and stopped on the same passes. The full OneShot method gained 0.202 AUC@5 points over original LoopMap on ScanNet++ and lost 0.151 on TartanAir. Mean point error on TartanAir rose 0.397 percentage points.
+- On a [separate native 64-view draw](benchmarks/GATE.md), adding stable camera averaging to the dense early exit gained 0.168 AUC@5 points on ScanNet++ and 0.014 on TartanAir. Both variants used identical raw depth and stopped on the same passes. Our full method gained 0.202 AUC@5 points over original LoopMap on ScanNet++ and lost 0.151 on TartanAir. Mean point error on TartanAir rose 0.397 percentage points.
 
 ## Speed by input size
 
@@ -35,7 +35,7 @@ We ran 840 fresh first calls at 64 views. Each scene used a random method order 
 
 ![First reconstruction speedup and speedup including Python and model loading](results/scale.jpg)
 
-At 16 views the first reconstruction took 4.01 → 2.16 seconds (1.85×). Including interpreter startup and loading weights brought that to 13.62 → 11.81 seconds (1.15×). At 100 views the corresponding speedups were 2.27× and 1.81×. At 50 views OneShot saved 7.14 passes on average. That gap shrank to 4.49 passes at 64 views, where the first-call speedup dipped.
+At 16 views the first reconstruction took 4.01 → 2.16 seconds (1.85×). Including interpreter startup and loading weights brought that to 13.62 → 11.81 seconds (1.15×). At 100 views the corresponding speedups were 2.27× and 1.81×. At 50 views our method saved 7.14 passes on average. That gap shrank to 4.49 passes at 64 views, where the first-call speedup dipped.
 
 Across the 245 pairs, summed reconstruction time was 4,374.20 → 2,021.43 seconds (2.16×) with 244 wins. Including startup gave 6,935.11 → 4,561.45 seconds (1.52×) with 234 wins. The fused kernel recorded 490 hits and zero compilations. These numbers cover the combined method. The six-input ablation below isolates fusion.
 
@@ -43,7 +43,7 @@ On five TartanAir v2 WB inputs at 64 views, both methods always used 32 passes. 
 
 Every point compares the same 30 ScanNet++ v2 and five TartanAir v2 WB scenes. We used one deterministic 100-view selection per scene and evenly spaced subsets in that order. ETH3D has fewer than 100 distinct images per scene. It remains in the separate accuracy experiment below.
 
-We divide LoopMap’s mean seconds by OneShot’s mean seconds within each input size. This measures the time saved over the whole workload. A slow scene contributes more time than a short scene. The JSON also records the mean and median of individual speedups and the number of wins. Each pair has one fresh process per method on the same H200. Repeated view counts from the same scene are correlated. All samples remain in the comparison, including two shared-storage weight loads over 60 seconds at 100 views. At that size the median of individual speedups including startup was 1.63×. Each worker kept the same method order across its assigned pairs, with 17 or 18 scenes per order at every size. Node effects and run order may be correlated.
+We divide LoopMap’s mean seconds by our mean seconds within each input size. This measures the time saved over the whole workload. A slow scene contributes more time than a short scene. The JSON also records the mean and median of individual speedups and the number of wins. Each pair has one fresh process per method on the same H200. Repeated view counts from the same scene are correlated. All samples remain in the comparison, including two shared-storage weight loads over 60 seconds at 100 views. At that size the median of individual speedups including startup was 1.63×. Each worker kept the same method order across its assigned pairs, with 17 or 18 scenes per order at every size. Node effects and run order may be correlated.
 
 ## Fusion and cache checks
 
@@ -51,7 +51,7 @@ We divide LoopMap’s mean seconds by OneShot’s mean seconds within each input
 
 The six-input fusion ablation restarts Python for every inference, with persistent Triton binaries and no model warmup. Each row uses the median of three fresh processes per method on the same H200. The first three seconds columns start from a CPU RGB tensor with the model already loaded. The final two include interpreter startup, imports and checkpoint loading. Neither includes reading or decoding the images, saving the output, scoring or rendering.
 
-| Scene | Views | LoopMap s | OneShot no fusion s | OneShot fused s | Fused speedup | LoopMap incl. load s | OneShot incl. load s |
+| Scene | Views | LoopMap s | Ours no fusion s | Ours fused s | Fused speedup | LoopMap incl. load s | Ours incl. load s |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Berlin study | 16 | 4.26 | 3.33 | 2.83 | 1.51× | 14.37 | 12.91 |
 | Berlin study | 32 | 7.84 | 1.74 | 1.93 | 4.05× | 17.83 | 11.92 |
@@ -62,15 +62,15 @@ The six-input fusion ablation restarts Python for every inference, with persiste
 
 Summing medians gives 85.73 → 40.10 s (2.14×) or 146.46 → 102.95 s (1.42×) with startup. The no-fusion sum is 50.17 s, giving fusion an incremental 1.25× on this workload. Four rows use evenly spaced subsets of the same 96-view scene, including the complete selection. These six tests target different sizes and cannot establish a universal view-count threshold.
 
-[Scores for all three paths](results/oneshot-quality.json) were matched by prediction hashes. At 32 views in Berlin, the OneShot runs used six passes versus 32 upstream. Fused AUC@3 rose 0.052 points while sparse depth AbsRel rose 0.104 percentage points. At 64 views in Berlin, all three ran 32 passes.
+[Scores for all three paths](results/oneshot-quality.json) were matched by prediction hashes. At 32 views in Berlin, our runs used six passes versus 32 upstream. Fused AUC@3 rose 0.052 points while sparse depth AbsRel rose 0.104 percentage points. At 64 views in Berlin, all three ran 32 passes.
 
-Each of six independent empty caches required two kernel compilations. All 18 fresh-process repeats and six follow-up runs with changed view counts and resolutions recorded two Triton hits each. Single empty-cache fused times in table order were 5.25, 4.18, 11.74, 18.72, 3.96 and 5.37 seconds. Cache compatibility depends on GPU architecture, code and software versions. The default PyTorch attention dispatcher can incur extra setup costs per head layout even after Triton compilation. OneShot disables cuDNN attention inside the reconstruction and retains the other PyTorch backends.
+Each of six independent empty caches required two kernel compilations. All 18 fresh-process repeats and six follow-up runs with changed view counts and resolutions recorded two Triton hits each. Single empty-cache fused times in table order were 5.25, 4.18, 11.74, 18.72, 3.96 and 5.37 seconds. Cache compatibility depends on GPU architecture, code and software versions. The default PyTorch attention dispatcher can incur extra setup costs per head layout even after Triton compilation. Our method disables cuDNN attention inside the reconstruction and retains the other PyTorch backends.
 
-## OneShot quality and warm throughput
+## Reconstruction quality and warm throughput
 
 [Per-dataset scores, pass counts and extremes](results/oneshot.json) · [Scene explorer](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#oneshot)
 
-The same 96 + 12 input groups as the camera gate were rerun under OneShot and upstream adaptive inference, each capped at 32 passes. There were 103 timed calls after excluding the first resolution per worker. GPU RGB to cameras, points and depth took 431.35 → 201.41 s (2.14×). This ratio is independent of the first-call experiments above.
+The same 96 + 12 input groups as the camera gate were rerun using our method and upstream adaptive inference, each capped at 32 passes. There were 103 timed calls after excluding the first resolution per worker. GPU RGB to cameras, points and depth took 431.35 → 201.41 s (2.14×). This ratio is independent of the first-call experiments above.
 
 | Dataset | Views | Groups | Speedup | AUC@5 change | Depth AbsRel change (pp) |
 |---|---:|---:|---:|---:|---:|
@@ -88,7 +88,7 @@ On the fourth OldScandinavia group, camera AUC@5 dropped 6.319 points while dept
 
 The two dense gate variants matched on all 108 ordered inputs, all stopping decisions, and every measured latent residual. Switching from the last camera to a stable average changed AUC@5 by +0.051, +0.078 and −0.033 on 16-view ETH3D, ScanNet++ and TartanAir respectively. The 64-view changes were +0.283 on ScanNet++ and −0.021 on TartanAir. The summed times were 350.25 s for the last camera versus 352.69 s for stable averaging. A single timing per input cannot resolve such a small difference reliably.
 
-The first combined policy (Stack) retained automatic attention dispatch. Its warmed 103 calls took 183.17 s versus 427.81 s for upstream (2.34×). The long sequences used one warmup and three alternating calls per method. The two 128-view chains together ran 2.03× faster with Stack. Three rooms at 214–369 views and a four-pass cap ran 1.50× faster. The first version and OneShot can have different predictions and stopping times.
+The first combined policy (Stack) retained automatic attention dispatch. Its warmed 103 calls took 183.17 s versus 427.81 s for upstream (2.34×). The long sequences used one warmup and three alternating calls per method. The two 128-view chains together ran 2.03× faster with Stack. Three rooms at 214–369 views and a four-pass cap ran 1.50× faster. The first version and our current method can have different predictions and stopping times.
 
 ## Early exit on new sampler offsets
 

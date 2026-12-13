@@ -128,7 +128,7 @@ def report(rows):
     data = group(rows)
     data["protocol"] = {
         "baseline": "LoopMap adaptive",
-        "faster": "OneShot fused",
+        "faster": "Ours (fused)",
         "pass_cap": 32,
         "views_per_scene": 100,
         "sampler_offset": 0,

@@ -207,6 +207,9 @@ def encode(root, summary, stream=None, poster_index=52):
         "libx264",
         "-threads",
         "6",
+        # Limit the decoding needed after a seek to at most one second.
+        "-g",
+        str(FPS),
         "-preset",
         "medium",
         "-crf",

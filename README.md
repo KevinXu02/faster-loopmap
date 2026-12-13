@@ -6,15 +6,15 @@ For noncommercial research under the [FAIR license](LICENSE).
 
 [Open the private interactive benchmark](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site) or open [web/index.html](web/index.html) from a local checkout. Switch datasets, compare changes against the baseline, inspect the worst scenes and export CSV.
 
-[Read the illustrated guide](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html) · [Speed by view count](results/scale.json) · [Fusion and cache trials](results/oneshot-startup.json) · [OneShot quality and throughput](results/oneshot.json)
+[Read the illustrated guide](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html) · [Speed by view count](results/scale.json) · [Fusion and cache trials](results/oneshot-startup.json) · [Quality and throughput](results/oneshot.json)
 
 ## Watch the loop converge
 
-[Inspect every pass](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=drive#passes) · [Watch the timed film](web/teaser.mp4) · [Reproduce the drive](benchmarks/teaser/README.md)
+[Inspect every pass](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=seek#passes) · [Watch the timed film](web/teaser.mp4) · [Reproduce the drive](benchmarks/teaser/README.md)
 
-We ran both methods on the 1,024 images used in the [LoopMap KITTI 00 demo](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). Switch from pass 1 to pass 3 to see the predicted streets line up with the measured route. LoopMap’s route error fell from 80.53 to 3.75 metres. Both methods kept running for all 32 passes. OneShot took 418.98 seconds versus 775.54 for LoopMap (1.85×) on the same H200. [Compare the final accuracy](RESULTS.md#replaying-the-kitti-00-drive).
+We ran both methods on the 1,024 images used in the [LoopMap KITTI 00 demo](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). Switch from pass 1 to pass 3 to see the predicted streets line up with the measured route. LoopMap’s route error fell from 80.53 to 3.75 metres. Both methods kept running for all 32 passes. Our method took 418.98 seconds versus 775.54 for LoopMap (1.85×) on the same H200. [Compare the final accuracy](RESULTS.md#replaying-the-kitti-00-drive).
 
-[Per-method comparisons](results/components.json) cover 24 variants on 35 scenes with 64 views each. The full OneShot combination reduced mean first-call time from 20.51 to 9.82 seconds (2.09×). A separate [MapAnything test](benchmarks/GATE.md) checks whether the camera and depth results transfer to a different draw of 64 views.
+[Per-method comparisons](results/components.json) cover 24 variants on 35 scenes with 64 views each. The full combination reduced mean first-call time from 20.51 to 9.82 seconds (2.09×). A separate [MapAnything test](benchmarks/GATE.md) checks whether the camera and depth results transfer to a different draw of 64 views.
 
 ## First-call speed by view count
 
@@ -27,7 +27,7 @@ The same 35 scenes contribute at every size. Each method runs once in a fresh pr
 ## Choosing a configuration
 
 - For **one scene per process**, try `--method oneshot`. Keep Triton's cache on persistent storage. This path avoids cuDNN attention plan setup for many different head layouts. Other cuDNN operations remain available. Try `--no-fuse` for short runs or machines without a reusable Triton cache. The number of views alone does not predict where the fastest method changes.
-- For **repeated calls**, `--method stack` uses normal PyTorch attention dispatch. Its dense first and last passes surround sparse passes. The original 108-input study, including the camera ablation, used commit [c535fe1](https://github.com/KevinXu02/faster-loopmap/tree/c535fe1). The final OneShot test uses the same 108 ordered inputs. The two paths can return different predictions and stop on different passes.
+- For **repeated calls**, `--method stack` uses normal PyTorch attention dispatch. Its dense first and last passes surround sparse passes. The original 108-input study, including the camera ablation, used commit [c535fe1](https://github.com/KevinXu02/faster-loopmap/tree/c535fe1). Our final test uses the same 108 ordered inputs. The two paths can return different predictions and stop on different passes.
 - To keep the adaptive budget available while cutting compute, try `--method camera --max-steps 32 --early-exit`. This selects stable averaging by default. On new 16-view samples the speedups were 1.41× on ScanNet++ v2, 1.17× on ETH3D and 1.03× on TartanAir v2 WB.
 - For a tight latency budget on long room sequences, use eight passes and a camera ensemble. The fused version ran 4.80× faster than upstream adaptive on the three 96-view Berlin rooms. Sparse depth AbsRel increased from 1.016% to 1.106%.
 - For uncertain geometry, start with `--method camera --max-steps 32 --window stable`. This preserves the original stopping criterion. Leave fusion off when depth is critical. We observed a large depth regression on one OldScandinavia sample even at 32 fused passes.
@@ -82,7 +82,7 @@ The CLI defaults to `hybrid`. Choose the method explicitly for comparisons. Use 
 
 | CLI | Inference |
 |---|---|
-| `oneshot` | Combined stack with scoped FlashAttention, memory-efficient and math backends. Avoids cuDNN attention plan creation on the first call. |
+| `oneshot` | **Ours**. Combined stack with scoped FlashAttention, memory-efficient and math backends. Avoids cuDNN attention plan creation on the first call. |
 | `stack` | Full first pass, head-aware sparse middle passes and one full final correction. Uses stable camera averaging and decodes depth once. Both combined paths take `--max-steps` (default 32, minimum 3). Both enable fusion unless `--no-fuse` is set. |
 | `dense` | Upstream adaptive inference. Default upper limit of 32 passes. |
 | `head` | `resparse.head+fused@pose`. Preserve concentrated heads and special queries. Sample roughly one eighth of patch keys on other heads and correct the mass of sampled keys. |
@@ -104,6 +104,6 @@ With `--early-exit`, the stock latent rule always has priority. At passes 5 thro
 
 In the combined paths, a camera or latent exit requests one final dense correction inside the cap. The output includes this pass. An exit reason describes the decision on the previous pass. On a sparse-to-dense jump the stable suffix can shrink to one camera. The combined paths use no latent extrapolation, caching of scene features or retraining.
 
-The combined paths operate on one exclusive mapper. Run OneShot in an exclusive process, since its temporary attention backend context may affect other threads. The Python entry points are `faster_loopmap.stack.reconstruct_oneshot` and `reconstruct_stack`, both accepting `(mapper, images, max_steps=32, fused=True)`.
+The combined paths operate on one exclusive mapper. Run `--method oneshot` in an exclusive process, since its temporary attention backend context may affect other threads. The Python entry points are `faster_loopmap.stack.reconstruct_oneshot` and `reconstruct_stack`, both accepting `(mapper, images, max_steps=32, fused=True)`.
 
 See the [measurements](RESULTS.md) and [reproduction guide](benchmarks/README.md). The experiments use [LoopMap](https://arxiv.org/abs/2612.10865), its original model and the [MapAnything evaluation code](https://github.com/facebookresearch/map-anything). SMERF references are from the [Zip-NeRF and SMERF authors](https://smerf-3d.github.io/#data). This is an independent implementation.

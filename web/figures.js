@@ -250,7 +250,7 @@
       ['Scale and add','A layer suggests an update to the current numbers. One GPU program multiplies the update by a scale and adds it to the old numbers. Small differences in rounding can grow over repeated passes.'],
       ['Skip a copy','Five layers compare only camera and memory slots across photos. We send the orange dots directly to those layers. The blue image tiles can pass through unchanged, saving a copy of the whole grid.'],
       ['Reuse code','Preparing GPU code takes time. We tell the program the input size when it runs, so it can handle several image sizes without rebuilding. The --no-fuse option runs separate PyTorch operations.'],
-      ['First run','Each blue bar is a head, one independent search for matches. Different group sizes can make the GPU library cuDNN plan each search separately. OneShot skips this setup and uses FlashAttention when available.']
+      ['First run','Each blue bar is a head, one independent search for matches. Different group sizes can make the GPU library cuDNN plan each search separately. We skip this setup and use FlashAttention when available.']
     ],
     draw(i) {
       if (i===5) return text(200,27,'One scene, several search sizes',ink,16,650) +
@@ -258,7 +258,7 @@
           all([4,8,10][j],a=>rect(x+9*a,67,7,27,blue,2,'none',wave(a)))+
           flow(`M${x+47} 102 Q${x+47} 124 ${200+65*(j-1)} 140`)+arrow(200+65*(j-1),140,90-25*(1-j));})+
         box(61,143,278,37,'FlashAttention on the GPU',ink,white) +
-        text(200,211,'OneShot avoids planning each size',grey,14);
+        text(200,211,'We skip planning for each size',grey,14);
       if (i===4) return text(200,29,'Different sizes, same operation',ink,16,650) +
         all(3,j=>{
           const x=38+j*123;
@@ -345,7 +345,7 @@
       ['LoopMap','Each bar tracks one of 35 scenes, with 64 photos per scene. Its height is the number of times LoopMap ran the loop (K). Bars that reach 32 used every allowed pass. Follow the same bars across the next steps.'],
       ['Camera check','On passes 5–8 we can also stop if the cameras barely move twice in a row and the internal numbers change little enough. Gray shows passes saved. Here we use only the last camera estimate.'],
       ['Average','Keep the stopping pass fixed and average the final camera estimates that agree. AUC@5 rewards camera pairs with small angular errors, measured up to 5°. Blue shows gains over the last estimate alone. Orange shows losses.'],
-      ['OneShot','OneShot searches fewer tiles in the middle passes and checks all tiles again at the end. Gray shows passes saved compared with LoopMap. Orange shows extra passes. Two bars of equal height can still take different times.']
+      ['Ours','We search fewer tiles in the middle passes and check all tiles again at the end. Gray shows passes saved compared with LoopMap. Orange shows extra passes. Two bars of equal height can still take different times.']
     ],
     draw(i) {
       const rows = MEASURED.gates, changes = i===2;

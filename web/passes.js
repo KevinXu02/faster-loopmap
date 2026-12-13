@@ -7,7 +7,7 @@
   const buttons=[...document.querySelectorAll('.film-switch button')];
   const prev=id('inspect-prev'), next=id('inspect-next');
   const rooms={nyc_living_room:'New York living room',study:'Berlin study',ai_031_008:'Fountain court'};
-  const names=['LoopMap','OneShot'], keys=['loopmap','faster'];
+  const names=['LoopMap','Ours'], keys=['loopmap','faster'];
   const drive=typeof ROUTE!=='undefined'?ROUTE:null;
   if (drive) select.add(new Option('KITTI 00 drive','drive'));
   MEASURED.film.forEach((item,i)=>select.add(new Option(rooms[item.scene],i)));
@@ -22,7 +22,7 @@
     id('drive-finding').innerHTML='After one pass, LoopMap’s route error was <strong>'+base.scores[0].ate_m.toFixed(2)+
       ' metres</strong>. It fell to <strong>'+base.scores[2].ate_m.toFixed(2)+
       ' metres</strong> by pass three. Both methods kept working for all '+base.scores.length+
-      ' passes. Overall, OneShot ran <strong>'+ratio+'× faster</strong>.';
+      ' passes. Overall, our method ran <strong>'+ratio+'× faster</strong>.';
     id('drive-final').innerHTML=[base,fast].map((row,i)=>
       '<tr><th scope="row">'+names[i]+'</th><td>'+time(row).toFixed(1)+' s</td><td>'+
       last(row).ate_m.toFixed(2)+' m</td><td>'+last(row).auc5.toFixed(2)+'</td><td>'+
@@ -141,6 +141,7 @@
     buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===Number(inspect))));
     viewer.hidden=!inspect;
     movie.hidden=inspect;
+    id('timed-film').hidden=inspect;
     if(inspect){
       movie.pause();
       if(!ready)choose();
@@ -152,7 +153,7 @@
   }));
   function followHash(){
     if(location.hash==='#passes')mode(true);
-    else if(location.hash==='#film')mode(false);
+    else if(location.hash==='#film'||location.hash==='#teaser')mode(false);
   }
   window.addEventListener('hashchange',followHash);
   select.addEventListener('change',choose);

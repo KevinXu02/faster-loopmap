@@ -7,10 +7,10 @@
   <title>Faster LoopMap · 逐数据集评测</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="scale.css">
-  <script src="scale-data.js" defer></script>
+  <script src="scale-data.js?v=seek" defer></script>
   <script src="scale.js" defer></script>
   <script src="data.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=seek" defer></script>
 </head>
 <body>
 <header>
@@ -58,7 +58,7 @@
     <summary>指标与评测协议</summary>
     <div>
       <h3>加速曲线 · 相同场景的首次调用</h3>
-      <p>30 个 ScanNet++ v2 和 5 个 TartanAir v2 WB 场景，各从 100 张不同的图像中等间距取样。每档取原版平均耗时除以 OneShot 平均耗时。首次推理从 CPU 上的图像到同步后的三维结果，含启动的曲线另计 Python 启动、依赖导入和加载权重。两者均不含读图、写盘、渲染。Triton 缓存命中，不预热模型。</p>
+      <p>30 个 ScanNet++ v2 和 5 个 TartanAir v2 WB 场景，各从 100 张不同的图像中等间距取样。每档取原版平均耗时除以 Ours 平均耗时。首次推理从 CPU 上的图像到同步后的三维结果，含启动的曲线另计 Python 启动、依赖导入和加载权重。两者均不含读图、写盘、渲染。Triton 缓存命中，不预热模型。</p>
       <p>两种方法在同一张 GPU 上各启动一个新进程，上限都是 32 轮。曲线下方可展开查看平均轮数、相机 AUC@3 和深度 AbsRel。这里的深度按每条相机轨迹拟合单个尺度。</p>
       <h3>MapAnything · Dense N-view</h3>
       <p>采用 <a href="https://github.com/facebookresearch/map-anything/blob/b9e220cd778b8559e8a868a553bc6890e684ae94/bash_scripts/benchmark/dense_n_view/vggt_omega.sh">VGGT-Ω 配置</a>。相机列使用 MapAnything 的 AUC@5 和轨迹误差。ATE 显示 RMSE × 100，Ray 为角度误差。深度和点图分别显示相对误差与 1.03 阈值内点率，均为百分数。评测按点云对尺度进行归一化，改变相机也可能影响深度分数。</p>

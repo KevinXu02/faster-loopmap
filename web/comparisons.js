@@ -11,7 +11,7 @@
     all8:'Average passes 3–8', stable8:'Stable average',
     last:'Camera exit, last pose', stable:'Camera exit + average',
     adaptive8:'LoopMap, up to 8', aitken:'Aitken', anderson:'Anderson', broyden:'Broyden',
-    native:'OneShot, no fusion', oneshot:'OneShot', stack:'Default GPU setup'
+    native:'Ours, no fusion', oneshot:'Ours', stack:'Default GPU setup'
   };
   const fixed = x=>x.toFixed(2);
   const speed = x=>fixed(x)+'×';
@@ -49,7 +49,7 @@
       const ds=filter.value;
       if (final) {
         const points=(ds==='all'?SCALING:SCALING.datasets[ds]).points;
-        thead.innerHTML='<tr><th scope="col">Views</th><th scope="col">LoopMap</th><th scope="col">OneShot</th><th scope="col">Speedup</th><th scope="col">With<br>startup</th></tr>';
+        thead.innerHTML='<tr><th scope="col">Views</th><th scope="col">LoopMap</th><th scope="col">Ours</th><th scope="col">Speedup</th><th scope="col">With<br>startup</th></tr>';
         tbody.innerHTML=points.map(p=>row(p.views,
           cell(fixed(p.baseline_s)+' s')+cell(fixed(p.faster_s)+' s')+speedCell(p.speedup)+cell(speed(p.total_speedup))
         )).join('');

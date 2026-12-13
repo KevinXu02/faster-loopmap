@@ -11,9 +11,9 @@ def read(name):
     return json.loads((RESULTS / (name + ".json")).read_text())
 
 
-def film():
+def film(record):
     clips = []
-    for scene in read("teaser")["scenes"]:
+    for scene in record["scenes"]:
         methods = {}
         for name, r in scene["methods"].items():
             methods[name] = [
@@ -27,6 +27,13 @@ def film():
             ]
         clips.append(dict(scene=scene["scene"], methods=methods))
     return clips
+
+
+def chapter_starts(record):
+    """Derive seek targets from the actual edit, including pauses and holds."""
+    frames = [record["drive"]["frames"]]
+    frames.extend(clip["frames"] for clip in record["scenes"])
+    return [sum(frames[:i]) / record["fps"] for i in range(len(frames) + 1)]
 
 
 def export():
@@ -117,8 +124,10 @@ def export():
     if len(gates) != 35 or len(gains) != 83 or len(overlap) != 4:
         raise ValueError("Incomplete article comparisons")
     report = read("components")
+    record = read("teaser")
     data = dict(
-        film=film(),
+        film=film(record),
+        chapters=chapter_starts(record),
         components={k: report[k] for k in ("tables", "groups")},
         cases=cases,
         table=table,

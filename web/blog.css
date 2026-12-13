@@ -245,3 +245,22 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
 #inspect-hint{color:#d0dbe6;text-align:center;margin:0 auto;padding:0 14px 16px;max-width:880px;text-wrap:pretty}
 #reference-key{flex:1;text-align:center}
 @media(max-width:720px){#reference-key{flex-basis:100%}}
+
+.movie-frame{position:relative;container-type:inline-size}
+/* Leave the recorded clocks visible above the native controls when paused. */
+@supports (width:1cqw){
+ .movie-frame video:not(:fullscreen){height:calc(56.25cqw + 68px);object-fit:contain;object-position:top center;background:#10151b}
+}
+#movie-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid #ffffff70;background:#0b111be8;padding:12px 20px;color:white;border-radius:24px;white-space:nowrap;font:600 .98rem var(--ui)}
+.movie-nav,.movie-skip,.movie-chapters{display:flex;align-items:center;gap:8px}
+.movie-nav{justify-content:space-between;margin-top:13px;font:550 .94rem/1.2 var(--ui)}
+.movie-nav button{border:none;background:none;border-radius:6px;padding:10px 12px}
+.movie-skip button{background:#f2f5fa;min-width:65px;font-variant-numeric:tabular-nums}
+.movie-nav button:hover{background:#ebf0f8}
+.movie-nav button[aria-current=true]{background:#e9f0ff;color:#194dc2}
+@media(max-width:700px){
+ .movie-nav{flex-direction:column;gap:6px;margin-top:9px}
+ .movie-chapters{width:100%;gap:0;justify-content:space-between}
+ .movie-nav button{padding:10px 5px;font-size:clamp(.76rem,3.4vw,.9rem)}
+ .movie-skip button{min-width:85px}
+}

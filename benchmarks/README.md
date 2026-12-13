@@ -32,7 +32,7 @@ The adapter passes unnormalized RGB to LoopMap. The upstream code handles valid 
 
 ## First-call speed by view count
 
-Use the same data release, checkpoint and environments as above. Prepare the inputs once in the MapAnything environment. The measured code uses the [OneShot inference implementation](https://github.com/KevinXu02/faster-loopmap/tree/0abfeade09912296d6be49108f35e75a2e01792c/faster_loopmap) and the same checkpoint SHA-256 as the dense evaluation. In these per-pair records, `adaptive` means upstream LoopMap and `fused` means OneShot. The sampler selects the first 100-view group (offset zero) for each of the 30 ScanNet++ v2 scenes and five TartanAir v2 WB scenes. ETH3D cannot supply 100 distinct views per scene.
+Use the same data release, checkpoint and environments as above. Prepare the inputs once in the MapAnything environment. The measured code uses the [inference implementation](https://github.com/KevinXu02/faster-loopmap/tree/0abfeade09912296d6be49108f35e75a2e01792c/faster_loopmap) and the same checkpoint SHA-256 as the dense evaluation. In these per-pair records, `adaptive` means upstream LoopMap and `fused` means our method. The sampler selects the first 100-view group (offset zero) for each of the 30 ScanNet++ v2 scenes and five TartanAir v2 WB scenes. ETH3D cannot supply 100 distinct views per scene.
 
 ```bash
 python -m benchmarks.scale_inputs --data-root "$DATA" --output runs/scale-inputs
@@ -47,11 +47,11 @@ python -m benchmarks.scale --input runs/scale-inputs --output runs/scale --check
 python -m benchmarks.scale_report --source runs/scale --inputs runs/scale-inputs
 ```
 
-At each of 16, 24, 32, 50, 64, 80 and 100 views, select the indices from `np.rint(np.linspace(0, 99, views))` in order. Upstream adaptive LoopMap and fused OneShot share the input tensors and a 32-pass limit. Each method goes first on 17 or 18 of the 35 scenes at each size. With 16 workers the order stays constant within each worker. The driver launches a new process per timed reconstruction. On a cache miss, a separate process seeds the cache and the timed process must then record both kernel hits. There are no model warmup calls within timed processes.
+At each of 16, 24, 32, 50, 64, 80 and 100 views, select the indices from `np.rint(np.linspace(0, 99, views))` in order. Upstream adaptive LoopMap and our fused method share the input tensors and a 32-pass limit. Each method goes first on 17 or 18 of the 35 scenes at each size. With 16 workers the order stays constant within each worker. The driver launches a new process per timed reconstruction. On a cache miss, a separate process seeds the cache and the timed process must then record both kernel hits. There are no model warmup calls within timed processes.
 
 The first timer runs from CPU RGB with weights loaded through synchronized GPU cameras, depth and world points. The second adds process launch, imports and model loading. Both exclude loading RGB files, saving predictions, scoring and rendering. We do not flush filesystem caches. Each method runs once per matched input. The report checks scene coverage, image order, exact RGB hashes against the prepared inputs, devices, timers and cache events before writing [the summary](../results/scale.json), [individual pairs](../results/scale-pairs.json) and the website data. Use a fresh directory when changing the checkpoint or code, since the driver skips completed pairs.
 
-The curve divides the mean LoopMap time by the mean OneShot time within each size. The additional `all_pairs` field sums seconds across sizes before dividing, so longer inputs carry more weight. The secondary per-scene quality fields use [local pose and depth diagnostics](metrics.py) with a single camera-derived scale. For MapAnything quality numbers, use the separate experiments with the upstream scorer.
+The curve divides the mean LoopMap time by our mean time within each size. The additional `all_pairs` field sums seconds across sizes before dividing, so longer inputs carry more weight. The secondary per-scene quality fields use [local pose and depth diagnostics](metrics.py) with a single camera-derived scale. For MapAnything quality numbers, use the separate experiments with the upstream scorer.
 
 ## Method comparisons at 64 views
 
@@ -182,12 +182,12 @@ The optional `--previous` argument points to a directory with earlier `transfer/
 
 Open `web/index.html` locally. The page reads a static JavaScript payload. No server, model or raw images are needed. The paper tab uses AUC@5 results and split counts from [LoopMap Tables 15 and 26–49](https://arxiv.org/html/2612.10865v1#A16), excluding the extra tier breakdown. The rest of the page uses the local runs.
 
-To rebuild the payload, retain the raw per-scene exports and timing logs. Use `runs/camwai` for the first hard camera sweep, `runs/transfer` for the first 16-view sweep and `runs/full` for the main sweep. Run `python -m web.export runs` after generating the gate, trajectory, combined and OneShot reports. The tests check all seven MapAnything metrics against the pooled result files and verify that the scene averages recover each dataset result.
+To rebuild the payload, retain the raw per-scene exports and timing logs. Use `runs/camwai` for the first hard camera sweep, `runs/transfer` for the first 16-view sweep and `runs/full` for the main sweep. Run `python -m web.export runs` after generating the gate, trajectory, combined and `oneshot` reports. The tests check all seven MapAnything metrics against the pooled result files and verify that the scene averages recover each dataset result.
 
 
 ## Combined policies and paired ablation
 
-The original combined measurements are pinned to commit `c535fe1`. OneShot uses the current code, including the new shape-independent cache key for the fused Q/K kernel. To regenerate the four-policy study and the OneShot comparison, reuse the `hard` scene array defined above. Run the first four methods at the original commit if matching its code hash is required. For the OneShot study and reporting, use the current checkout.
+The original combined measurements are pinned to commit `c535fe1`. Our method uses the current code, including the new shape-independent cache key for the fused Q/K kernel. To regenerate the four-policy study and the comparison with our method, reuse the `hard` scene array defined above. Run the first four methods at the original commit if matching its code hash is required. For the `oneshot` study and reporting, use the current checkout.
 
 ```bash
 for pair in avgtest/adaptive avgtest/adaptive-gate avgtest/adaptive-gate-last stack/stack oneeval/adaptive oneeval/oneshot

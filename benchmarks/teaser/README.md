@@ -1,6 +1,6 @@
 # Reproduce the comparison film
 
-The [film](../../web/teaser.mp4) follows the two reconstructions from the first image batch to the last completed pass. LoopMap runs on the left and OneShot on the right. The scenes illustrate how stopping varies. The seven seconds at the end use the independent [35-scene benchmark](../../results/scale.json).
+The [film](../../web/teaser.mp4) follows the two reconstructions from the first image batch to the last completed pass. LoopMap runs on the left and our method (Ours) on the right. The scenes illustrate how stopping varies. The seven seconds at the end use the independent [35-scene benchmark](../../results/scale.json).
 
 ## Setup
 
@@ -55,7 +55,7 @@ cp "$out/metrics.json" results/teaser.json
 python -m web.article
 ```
 
-The room measurement command creates reusable references and predictions for verification. Its times do not appear in the film. Reuse these files when rerendering. Each trace starts in a new process and requires cache hits on both OneShot Triton kernels. The output contains per-pass geometry and scores, `poster.jpg`, `teaser.mp4` and [metrics.json](../../results/teaser.json). Reserve at least 6 GB for the iteration dumps in addition to the source arrays.
+The room measurement command creates reusable references and predictions for verification. Its times do not appear in the film. Reuse these files when rerendering. Each trace starts in a new process and requires cache hits on both of our Triton kernels. The output contains per-pass geometry and scores, `poster.jpg`, `teaser.mp4` and [metrics.json](../../results/teaser.json). Reserve at least 6 GB for the iteration dumps in addition to the source arrays.
 
 ## Reading the clocks
 
