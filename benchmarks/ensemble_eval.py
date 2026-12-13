@@ -9,7 +9,14 @@ from faster_loopmap.ensemble.window import WINDOWS
 
 from . import evaluate
 
-POLICIES = ("adaptive", "last", *WINDOWS, "adaptive-stable", "adaptive-fused")
+POLICIES = (
+    "adaptive",
+    "last",
+    *WINDOWS,
+    "adaptive-stable",
+    "adaptive-fused",
+    "adaptive-gate",
+)
 
 
 def predict(mapper, images, *, method, max_steps):
@@ -27,6 +34,7 @@ def predict(mapper, images, *, method, max_steps):
             adaptive=True,
             window="stable",
             fused=method == "adaptive-fused",
+            early_exit=method == "adaptive-gate",
         )
     return reconstruct_ensemble(mapper, images, steps=max_steps, window=method)
 

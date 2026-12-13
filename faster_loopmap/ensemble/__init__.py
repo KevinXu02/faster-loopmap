@@ -2,6 +2,7 @@
 
 import math
 from contextlib import nullcontext
+from dataclasses import dataclass
 
 import torch
 from loopmap.inference import LoopResult, Reconstruction
@@ -16,6 +17,21 @@ from loopmap.utils.camera import (
 )
 
 from .window import WINDOWS, suffix_length
+
+
+@dataclass
+class EnsembleResult(LoopResult):
+    exit_reason: str = "cap"
+    averaged_cameras: int = 1
+
+
+def may_exit(cameras, size_hw, signals):
+    """Use only the last three poses and the two available latent changes."""
+    if len(signals) < 4 or len(signals) > 7 or len(cameras) < 3:
+        return False
+    if not 0 <= signals[-1] <= min(0.8, 1.1 * signals[-2]):
+        return False
+    return suffix_length(torch.cat(cameras[-3:]), size_hw, "stable") == 3
 
 
 def average_cameras(encoded, size_hw):
@@ -53,16 +69,29 @@ def average_cameras(encoded, size_hw):
 
 @torch.inference_mode()
 def reconstruct_ensemble(
-    mapper, images, *, steps=8, fused=False, window="all", adaptive=False
+    mapper,
+    images,
+    *,
+    steps=8,
+    fused=False,
+    window="all",
+    adaptive=False,
+    early_exit=False,
 ):
     """Average camera predictions from pass 3 through the final pass.
 
     With adaptive=True the latent rule can stop before the requested cap.
     If the rule fires before pass 3 only the final camera is used.
 
+    With early_exit=True, two stable camera transitions and a bounded
+    latent residual allow an extra exit on passes 5 through 8. If the
+    check fails the original rule stays active until the cap.
+
     With fused=True only dense Triton optimizations are enabled. Neither
     attention sampling nor latent averaging is applied.
     """
+    if early_exit and not adaptive:
+        raise ValueError("Early exit requires adaptive stopping")
     if window not in WINDOWS:
         raise ValueError(f"Choose one of {WINDOWS}")
     if not isinstance(steps, int) or steps < 3:
@@ -87,6 +116,7 @@ def reconstruct_ensemble(
     cameras = []
     stopped = False
     signals = []
+    reason = "cap"
     cutoff = AdaptiveStoppingConfig().cutoff
     with context, torch.autocast(device_type=batch.device.type, enabled=False):
         replay = model.initialize_latent_state(batch)
@@ -100,6 +130,8 @@ def reconstruct_ensemble(
                     raise ValueError(f"Nonfinite latent residual on pass {k}")
                 signals.append(value)
                 stopped = value < cutoff
+                if stopped:
+                    reason = "latent"
             latent = next_state
             if stopped or k == steps:
                 last, depth = model.decode_refinement(batch, outputs, start)
@@ -110,6 +142,16 @@ def reconstruct_ensemble(
                 cameras.append(
                     model.camera_head(outputs, patch_token_start=start)
                 )
+                if early_exit and may_exit(cameras, batch.shape[-2:], signals):
+                    # This pass's camera has already been decoded. Only run
+                    # the upstream depth head on this terminating pass.
+                    depth = model.dense_head(
+                        outputs, images=batch, patch_token_start=start
+                    ).squeeze(-1)
+                    stopped = True
+                    reason = "camera"
+                    del outputs
+                    break
             del outputs
         depth = depth[0].float()
         if not (torch.isfinite(depth) & (depth > 0)).all():
@@ -122,4 +164,12 @@ def reconstruct_ensemble(
         points = torch.einsum("vij,vhwj->vhwi", c2w[:, :3, :3], camera_points)
         points += c2w[:, None, None, :3, 3]
     result = Reconstruction(c2w, K, depth, points, k)
-    return LoopResult({k: result}, k, stopped, k, signals)
+    return EnsembleResult(
+        {k: result},
+        k,
+        stopped,
+        k,
+        signals,
+        exit_reason=reason,
+        averaged_cameras=length,
+    )

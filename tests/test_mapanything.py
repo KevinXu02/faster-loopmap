@@ -45,6 +45,8 @@ def test_official_split_and_subset_seeds(tmp_path):
         ]
         assert list(sample.sampler) == matching[:2]
         assert [ds._idxs_seed_offset[i] for i in sample.sampler] == [0, 1]
+        shifted = make_loader(cfg, key, scenes, [scenes[2]], 2, seed_offset=2)
+        assert list(shifted.sampler) == matching[2:4]
         assert ds.dataset.seed == 777
         assert ds.dataset.max_num_retries == 0
         assert ds.dataset.data_norm_type == "identity"

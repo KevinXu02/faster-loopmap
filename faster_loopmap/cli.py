@@ -47,6 +47,11 @@ def main(argv=None):
     p.add_argument(
         "--fused", action="store_true", help="Fuse dense camera mode"
     )
+    p.add_argument(
+        "--early-exit",
+        action="store_true",
+        help="Allow camera-based exits on passes 5–8 in adaptive camera mode",
+    )
     args = p.parse_args(argv)
     if not args.checkpoint.is_file():
         p.error(f"Missing checkpoint {args.checkpoint}")
@@ -59,6 +64,11 @@ def main(argv=None):
         or (args.max_steps or args.steps or 8) < 3
     ):
         p.error("Choose --steps or --max-steps with camera, minimum 3")
+    if args.early_exit and (
+        not camera or not args.max_steps or args.max_steps <= 5
+    ):
+        p.error("Use --method camera --max-steps 6 or more for --early-exit")
+    window = args.window or ("stable" if args.early_exit else "all")
     if not camera and (args.window or args.steps or args.fused):
         p.error("--steps, --window and --fused apply only to camera")
     if method == HYBRID and args.max_steps == 1:
@@ -80,7 +90,8 @@ def main(argv=None):
             steps=args.max_steps or args.steps or 8,
             adaptive=args.max_steps is not None,
             fused=args.fused,
-            window=args.window or "all",
+            window=window,
+            early_exit=args.early_exit,
         )
     else:
         result = reconstruct(
@@ -96,7 +107,10 @@ def main(argv=None):
             method=method,
             adaptive=not camera or args.max_steps is not None,
             fused=camera and args.fused or method in (HEAD, HYBRID),
-            window=(args.window or "all") if camera else "",
+            window=window if camera else "",
+            early_exit=args.early_exit,
+            exit_reason=getattr(result, "exit_reason", ""),
+            averaged_cameras=getattr(result, "averaged_cameras", 1),
             max_steps=args.max_steps or args.steps or (8 if camera else 32),
             stopped=result.stopped,
             signals=np.array(result.signals),

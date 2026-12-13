@@ -4,6 +4,24 @@ These are independent measurements using one NVIDIA H200 per process. [Reproduct
 
 The complete sweep below covers the released MapAnything dense N-view benchmark under the VGGT-Ω settings. The camera comparisons use subsets. The [LoopMap paper](https://arxiv.org/html/2612.10865v1#A12) uses a separate frozen suite of 194,127 sets across 23 datasets. We could not locate the authors' frozen selections. The local SMERF diagnostic is an approximation only.
 
+## Early exit on new sampler offsets
+
+[Explore the tables by dataset and scene](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site) · [Raw aggregates and worst cases](results/early-exit.json)
+
+The additional exit checks run during passes 5–8. The comparison uses stable camera averaging and a single final depth decode, without fused operators. The baseline is upstream adaptive LoopMap with a 32-pass limit. Camera exits indicate the number of inputs that terminated via the additional rule. The remaining inputs followed the original stopping rule. The 16-view groups use seed offsets 2–3, and the 64-view groups use 4–7. None of the ordered inputs exactly match the earlier camera sweeps. The scenes are shared and the 16-view seeds also occur in the four-pass sparse sweep.
+
+| Dataset | Views | Camera exits | Baseline K | New K | Speedup | Baseline AUC@5 | New AUC@5 | Baseline depth Rel | New depth Rel |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ETH3D | 16 | 10/26 | 7.27 | 6.04 | 1.17× | 95.474 | 95.436 | 0.8275% | 0.8271% |
+| ScanNet++ v2 | 16 | 23/60 | 12.67 | 8.73 | 1.41× | 97.775 | 97.828 | 3.4150% | 3.4169% |
+| TartanAir v2 WB | 16 | 2/10 | 13.60 | 13.20 | 1.03× | 86.783 | 86.733 | 7.1423% | 7.1399% |
+| ScanNet++ v2 | 64 | 2/4 | 27.50 | 18.75 | 1.38× | 78.589 | 78.797 | 4.6206% | 4.6237% |
+| TartanAir v2 WB | 64 | 1/8 | 32.00 | 28.63 | 1.17× | 91.497 | 91.484 | 13.4856% | 13.4791% |
+
+The hard set has three selected scenes and nine warm calls per method. All four OldScandinavia inputs kept 32 passes. On these 12 groups, the stable ensemble without the extra exit scored 85.239 AUC@5, versus 85.141 with the exit and 85.043 for the upstream model. On the 96 groups at 16 views, the largest individual AUC@5 loss against upstream was 1.333 points on relief_2. The largest increase in depth AbsRel was 0.072 percentage point on relief. There is no guarantee of unchanged accuracy for every sample.
+
+A fixed eight-pass stable window was faster and more accurate on average on the new 16-view groups. On the 64-view groups it reduced AUC@5 to 84.313. The early-exit rule is a compromise when the iteration budget is uncertain. It was selected using the 173 local SMERF camera traces. Those traces provide no depth ground truth for this calibration.
+
 ## Should the camera heads be averaged?
 
 Keep the iteration budget and the averaging window separate. On Berlin and NYC room sequences, averaging passes 3–8 improves pose at almost the cost of eight passes. In the hardest transfer case, those early predictions still drift. Their inclusion can erase the benefit of later refinement. Use a stable suffix when long-baseline accuracy matters, and retain adaptive stopping when the required budget is unknown.

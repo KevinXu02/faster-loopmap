@@ -72,7 +72,7 @@ def configure(root, output, views, workers):
     return cfg
 
 
-def make_loader(cfg, key, scenes, selected, repeats):
+def make_loader(cfg, key, scenes, selected, repeats, seed_offset=0):
     """Filter the full epoch. Removing scenes would shift the RNG seeds."""
     section, dataset_cls, count = DATASETS[key]
     split_dir = Path(cfg.mapanything_dataset_metadata_dir) / "test"
@@ -94,7 +94,8 @@ def make_loader(cfg, key, scenes, selected, repeats):
     indices = [
         i
         for i, idx in enumerate(dataset._idxs_mapping)
-        if scenes[idx] in selected and dataset._idxs_seed_offset[i] < repeats
+        if scenes[idx] in selected
+        and seed_offset <= dataset._idxs_seed_offset[i] < seed_offset + repeats
     ]
     if len(indices) != len(selected) * repeats:
         raise ValueError(f"Incomplete {key} sampling plan")
@@ -177,6 +178,9 @@ class LoopMapAdapter(torch.nn.Module):
             record["passes"] = loop.executed_steps
             record["stopped"] = loop.stopped
             record["signals"] = loop.signals
+            if hasattr(loop, "exit_reason"):
+                record["exit_reason"] = loop.exit_reason
+                record["averaged_cameras"] = loop.averaged_cameras
             result = loop.primary
             output = predictions(
                 result.camera_to_world,
@@ -213,7 +217,9 @@ def run(args):
     args.output.mkdir(parents=True, exist_ok=False)
     cfg = configure(args.data_root, args.output, args.views, args.workers)
     loaders = {
-        key: make_loader(cfg, key, splits[key], scenes, args.sets_per_scene)
+        key: make_loader(
+            cfg, key, splits[key], scenes, args.sets_per_scene, args.seed_offset
+        )
         for key, scenes in chosen.items()
     }
     cfg.dataset.test_dataset = "+".join(f"{key}()" for key in loaders)
@@ -228,6 +234,7 @@ def run(args):
         "views": args.views,
         "scenes": chosen,
         "sets_per_scene": args.sets_per_scene,
+        "seed_offset": args.seed_offset,
         "code_sha256": hashlib.sha256(
             b"".join(
                 p.read_bytes()
@@ -290,6 +297,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--views", type=int, default=2)
     parser.add_argument("--sets-per-scene", type=int, default=10)
+    parser.add_argument("--seed-offset", type=int, default=0)
     subset = parser.add_mutually_exclusive_group()
     subset.add_argument("--datasets", nargs="+", choices=list(DATASETS))
     subset.add_argument("--scenes", nargs="+", help="e.g. eth3d/pipes")
@@ -301,6 +309,8 @@ def main():
         parser.error("Use >=2 views, >=1 steps, >=0 workers")
     if not 1 <= args.sets_per_scene <= 10:
         parser.error("Use 1 to 10 sets per scene")
+    if not 0 <= args.seed_offset <= 10 - args.sets_per_scene:
+        parser.error("Requested seed range must fit in a 10-sample epoch")
     if args.check_reference:
         print("REFERENCE CHECK ONLY. No model is being evaluated.", flush=True)
     run(args)

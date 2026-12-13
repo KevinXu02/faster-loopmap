@@ -52,9 +52,9 @@ python -m benchmarks.ensemble_report runs/transfer runs/camera-transfer.json \
 hard=(scannetppv2/725b8f0cba tav2_wb/OldScandinavia tav2_wb/Supermarket)
 for label in adaptive-32 last-8 all-8 last3-8 stable-8 last-32 all-32 last3-32 stable-32
 do
-  camera_run runs/hard 64 4 "$label" 2 --scenes "${hard[@]}"
+  camera_run runs/camwai 64 4 "$label" 2 --scenes "${hard[@]}"
 done
-python -m benchmarks.ensemble_report runs/hard runs/camera-hard.json --hard
+python -m benchmarks.ensemble_report runs/camwai runs/camera-hard.json --hard
 for index in 0 1 2
 do
   for label in adaptive-stable-32 adaptive-fused-32
@@ -62,7 +62,7 @@ do
     camera_run "runs/ext/$index" 64 4 "$label" 2 --scenes "${hard[$index]}"
   done
 done
-python -m benchmarks.hard_report runs/hard runs/ext runs/camera-adaptive.json
+python -m benchmarks.hard_report runs/camwai runs/ext runs/camera-adaptive.json
 ```
 
 Here `last` is the original fixed-pass model. `adaptive` uses its default latent cutoff. Both adaptive ensemble variants use only a stable suffix. The fused one enables dense Triton operators. The final sharded comparison skips the first call in each scene for all three methods, leaving nine timed calls. The original hard comparison skips the first call of each resolution, leaving ten. Both score all twelve groups. Fixed-policy measurements correspond to commit `86f55c0`. The later optional adaptive path changes the ensemble file hash.
@@ -110,3 +110,35 @@ done
 ```
 
 This uses the [upstream synthetic timing harness](https://github.com/facebookresearch/loopmap/blob/c9000a8307def5920f118fdb3dc70438f164d3f6/docs/benchmarks.md) with four passes at 624 × 416. It disables early stopping and intermediate camera probes. Shape-specific cold-start costs can dominate short sequences.
+
+## Reproduce the early-exit check
+
+Reuse the `hard` scene array above. Keep the existing camera runs so the report can test for repeated ordered inputs. The 64-view runs are sharded by scene, with one timing warmup per scene and method. The 16-view runs use one timing warmup per resolution.
+
+```bash
+for method in adaptive adaptive-stable stable adaptive-gate
+do
+  steps=32
+  if [ "$method" = stable ]; then steps=8; fi
+  python -m benchmarks.ensemble_eval --checkpoint "$CKPT" --data-root "$DATA" \
+    --output "runs/gate/transfer/$method" --views 16 --sets-per-scene 2 \
+    --seed-offset 2 --steps "$steps" --method "$method" --workers 4
+  for index in 0 1 2
+  do
+    python -m benchmarks.ensemble_eval --checkpoint "$CKPT" --data-root "$DATA" \
+      --output "runs/gate/hard/$index/$method" --views 64 --sets-per-scene 4 \
+      --seed-offset 4 --steps "$steps" --method "$method" --workers 2 \
+      --scenes "${hard[$index]}"
+  done
+done
+python -m benchmarks.exit_report runs/gate runs/early-exit.json --previous runs
+python -m benchmarks.replay runs/trajectory runs/analysis.json runs/replay.json
+```
+
+The optional `--previous` argument points to a directory with earlier `transfer/adaptive-32/sets.jsonl` and `camwai/adaptive-32/sets.jsonl` files. Use the latter directory name for the 64-view baseline if checking overlap. The new run hashes include support for sampler offsets. The evaluator checks matching images and residual histories within the comparison.
+
+## Browser tables
+
+Open `web/index.html` locally. The page reads a static JavaScript payload. No server, model or raw images are needed. The paper tab uses AUC@5 results and split counts from [LoopMap Tables 15 and 26–49](https://arxiv.org/html/2612.10865v1#A16), excluding the extra tier breakdown. The rest of the page uses the local runs.
+
+To rebuild the payload, retain the raw per-scene exports and timing logs. Use `runs/camwai` for the first hard camera sweep, `runs/transfer` for the first 16-view sweep and `runs/full` for the main sweep. Run `python -m web.export runs` after generating the gate and trajectory reports. The tests check all seven MapAnything metrics against the pooled result files and verify that the scene averages recover each dataset result.

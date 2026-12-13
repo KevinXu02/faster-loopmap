@@ -124,3 +124,62 @@ def test_early_stop_has_one_head(tiny_model, monkeypatch):
     assert result.stopped
     assert len(calls) == 1
     assert result.primary.depth.shape == (2, 32, 48)
+
+
+def test_gate_requires_both_stability_and_low_residual():
+    from faster_loopmap.ensemble import may_exit
+
+    cams = list(make_encoded()[:3].split(1))
+    hw = (32, 48)
+    for k in (5, 6, 7, 8):
+        assert may_exit(cams, hw, [0.7] * (k - 1))
+    assert not may_exit(cams, hw, [0.7] * 3)
+    assert not may_exit(cams, hw, [0.7] * 8)
+    assert not may_exit(cams, hw, [1.0] * 4)
+    assert not may_exit(cams, hw, [0.6, 0.6, 0.3, 0.7])
+    cams[0][:, :, 8] *= 1.5
+    assert not may_exit(cams, hw, [0.7] * 4)
+
+
+@pytest.mark.parametrize(
+    ("residual", "k", "reason"),
+    [(0.7, 5, "camera"), (1.0, 10, "cap"), (0.1, 2, "latent")],
+)
+def test_gate_causality_and_decode(
+    tiny_model, monkeypatch, residual, k, reason
+):
+    import faster_loopmap.ensemble as ensemble
+
+    monkeypatch.setattr(
+        ensemble, "latent_stopping_signal", lambda *_: torch.tensor(residual)
+    )
+    monkeypatch.setattr(
+        tiny_model.camera_head, "forward", lambda *a, **kw: make_encoded()[:1]
+    )
+    mapper = LoopMapper(tiny_model, device="cpu")
+    images = torch.rand(3, 3, 32, 48)
+    baseline = mapper.loop(images, max_steps=k, adaptive_stopping=False).primary
+    poses, depths = [], []
+    with (
+        tiny_model.camera_head.register_forward_hook(
+            lambda *_: poses.append(1)
+        ),
+        tiny_model.dense_head.register_forward_hook(
+            lambda *_: depths.append(1)
+        ),
+    ):
+        result = reconstruct_ensemble(
+            mapper,
+            images,
+            adaptive=True,
+            early_exit=True,
+            window="stable",
+            steps=10,
+        )
+    assert result.exit_reason == reason
+    assert result.executed_steps == k
+    assert len(poses) == max(k - 2, 1)
+    assert len(depths) == 1
+    torch.testing.assert_close(
+        result.primary.depth, baseline.depth, rtol=0, atol=0
+    )

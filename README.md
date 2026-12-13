@@ -4,8 +4,11 @@ Single-GPU inference and paired benchmarks for [Meta LoopMap](https://github.com
 Uses the original checkpoint and provides optional sparse attention, fused kernels and camera aggregation.
 For noncommercial research under the [FAIR license](LICENSE).
 
+[Open the private interactive benchmark](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site) or open [web/index.html](web/index.html) from a local checkout. Switch datasets, compare changes against the baseline, inspect the worst scenes and export CSV.
+
 ## Choosing a configuration
 
+- To keep the adaptive budget available while cutting compute, try `--method camera --max-steps 32 --early-exit`. This selects stable averaging by default. On new 16-view samples the speedups were 1.41× on ScanNet++ v2, 1.17× on ETH3D and 1.03× on TartanAir v2 WB.
 - For a tight latency budget on long room sequences, use eight passes and a camera ensemble. The fused version ran 4.80× faster than upstream adaptive on the three 96-view Berlin rooms. Sparse depth AbsRel increased from 1.016% to 1.106%.
 - For uncertain geometry, start with `--method camera --max-steps 32 --window stable`. This preserves the original stopping criterion. Leave fusion off when depth is critical. We observed a large depth regression on one OldScandinavia sample even at 32 fused passes.
 - For a four-pass budget, `head` delivered 2.47× and `hybrid` 1.89× over the dense baseline across 3,840 paired MapAnything inputs. The respective AUC@5 costs were 0.52 and 0.39 points. See [results and caveats](RESULTS.md).
@@ -67,6 +70,8 @@ Camera predictions use view 0 axes, mean-centered trajectories and RMS scale nor
 - `--window last3` uses up to three trailing predictions.
 - `--window stable` uses the longest trailing run with consecutive changes below 0.15° RMS rotation, 0.005 RMS normalized center displacement and 0.005 RMS log focal change. It falls back to the final prediction on an unstable last transition. This changes the averaging window only.
 
-If the latent cutoff fires before pass 3, only the final camera is used. The adaptive camera path has the same stopping criterion as the stock model. Fused floating-point changes can move the stopping time.
+If the latent cutoff fires before pass 3, only the final camera is used. Without `--early-exit`, adaptive camera inference uses the stock stopping criterion. Fused floating-point changes can move the stopping time.
+
+With `--early-exit`, the stock latent rule always has priority. At passes 5 through 8 only, a second rule can terminate if the last two camera transitions meet all three stability thresholds, the latent residual is at most 0.8 and it has risen by at most 10% since the last pass. If these conditions fail, the original rule and cap remain in force. The output records `exit_reason` (latent, camera or cap) and `averaged_cameras`. Python callers set `steps=32, adaptive=True, window="stable", early_exit=True`. The extra decision uses only the observed predictions, without reference cameras or intermediate depth decoding.
 
 See the [measurements](RESULTS.md) and [reproduction guide](benchmarks/README.md). The experiments use [LoopMap](https://arxiv.org/abs/2612.10865), its original model and the [MapAnything evaluation code](https://github.com/facebookresearch/map-anything). SMERF references are from the [Zip-NeRF and SMERF authors](https://smerf-3d.github.io/#data). This is an independent implementation.
