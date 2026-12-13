@@ -121,3 +121,4 @@ footer a{white-space:nowrap}
  .compact .sheet:not(.detail-table) .dataset small{font-size:.78rem;margin-left:.35rem}
  .compact .sheet:not(.detail-table) .dataset th{white-space:normal}
 }
+#scaling .note{margin:1.15rem auto}#scaling{max-width:970px;margin:0 auto}#scaling .sc-title strong{font-size:1.18rem}

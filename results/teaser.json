@@ -295,5 +295,82 @@
     "loopmap": 51.40331354748923,
     "faster": 21.845485114259645
   },
-  "warm_speedup": 2.3530406067263625
+  "warm_speedup": 2.3530406067263625,
+  "curve": {
+    "points": [
+      {
+        "views": 16,
+        "scenes": 35,
+        "speedup": 1.8541825272877694,
+        "total_speedup": 1.1532307828995016,
+        "baseline_s": 4.008443090818556,
+        "faster_s": 2.161838455398434,
+        "total_baseline_s": 13.622696125267872,
+        "total_faster_s": 11.812636574803452
+      },
+      {
+        "views": 24,
+        "scenes": 35,
+        "speedup": 1.9293992196847236,
+        "total_speedup": 1.1928212345464322,
+        "baseline_s": 5.441551679918277,
+        "faster_s": 2.8203347572657678,
+        "total_baseline_s": 15.016551481140777,
+        "total_faster_s": 12.589104759566752
+      },
+      {
+        "views": 32,
+        "scenes": 35,
+        "speedup": 1.9351359041794007,
+        "total_speedup": 1.2583082444229003,
+        "baseline_s": 7.781891807128808,
+        "faster_s": 4.021367073145562,
+        "total_baseline_s": 17.50168791279596,
+        "total_faster_s": 13.90890347446049
+      },
+      {
+        "views": 50,
+        "scenes": 35,
+        "speedup": 2.2051735205813046,
+        "total_speedup": 1.4978870578699643,
+        "baseline_s": 15.033815523649432,
+        "faster_s": 6.817520427910079,
+        "total_baseline_s": 25.084015497778143,
+        "total_faster_s": 16.746266259519118
+      },
+      {
+        "views": 64,
+        "scenes": 35,
+        "speedup": 2.0367474705588307,
+        "total_speedup": 1.507765058431889,
+        "baseline_s": 20.479326987565894,
+        "faster_s": 10.054917108573552,
+        "total_baseline_s": 30.591647050103973,
+        "total_faster_s": 20.289399120258167
+      },
+      {
+        "views": 80,
+        "scenes": 35,
+        "speedup": 2.258599131261528,
+        "total_speedup": 1.676635586621523,
+        "baseline_s": 29.66796425493168,
+        "faster_s": 13.135559933719092,
+        "total_baseline_s": 39.63075096303198,
+        "total_faster_s": 23.637068948828215
+      },
+      {
+        "views": 100,
+        "scenes": 35,
+        "speedup": 2.270855847997236,
+        "total_speedup": 1.8089374039720105,
+        "baseline_s": 42.56410533751893,
+        "faster_s": 18.743640365837408,
+        "total_baseline_s": 56.69872299780005,
+        "total_faster_s": 31.34366223690366
+      }
+    ],
+    "label": "SEPARATE BENCHMARK / 245 PAIRS",
+    "sample": "35 scenes per point  \u00b7  30 ScanNet++ v2  +  5 TartanAir v2 WB",
+    "timing": "Ratio of mean times over matched inputs. Fresh processes."
+  }
 }

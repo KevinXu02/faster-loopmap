@@ -4,7 +4,7 @@ const uniq = items => [...new Set(items)];
 const map = (arr, fn) => arr.map(fn).join("");
 const esc = v => String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const studies = {
-  oneshot:"首次调用优化",combined:"稳定平均消融",chains:"组合版长序列", gate:"提前退出", sparse:"稀疏加速", camera:"相机平均", room:"房间与长链",
+  scale:"加速曲线", oneshot:"OneShot 精度",combined:"稳定平均消融",chains:"组合版长序列", gate:"提前退出", sparse:"稀疏加速", camera:"相机平均", room:"房间与长链",
   long:"长序列", trace:"迭代轨迹", runtime:"固定轮数测速", paper:"论文 TDX · 23"
 };
 const names = {
@@ -85,7 +85,7 @@ const tabs=(key,list,val)=>`<div class="segment">${map(list,([v,s])=>`<button da
 const humanScene=s=>roomNames[s]||s;
 function reset(){
   let name=location.hash.slice(1);
-  study=Object.hasOwn(studies,name)?name:"oneshot";
+  study=Object.hasOwn(studies,name)?name:"scale";
   view=study==="sparse"?100:opts[study]?.[0][0];
   delta=false;ds="*";focusMetric="a5";sortOrder="worst";focusMethod=null;
   $("sections").innerHTML=map(Object.keys(studies),s=>`<a href="#${s}" ${s===study?'aria-current="page"':""}>${studies[s]}</a>`);
@@ -148,9 +148,14 @@ function cell(r,b,k,rows,sep){
   return `<td class="${cls}" title="${esc(method(r.m))} · ${title}　${v.toFixed(5)}">${s}</td>`;
 }
 function render(){
+  const chart = study==="scale";
+  $("scaling").hidden=!chart;
+  $("results").hidden=$("detail").hidden=chart;
+  document.querySelector(".meta").innerHTML=study==="paper"?"LoopMap · TDX<br>194,127 组冻结输入":"单卡 NVIDIA H200<br>LoopMap · 原始权重";
+  $("download").title=chart?"导出当前数据集的七档耗时、加速倍数、轮数和精度":"导出当前分组的原始值与所选方法的逐场景结果";
+  if(chart)return;
   const rows=subset(),versions=opts[study];
   document.body.classList.toggle("compact",compact&&study!=="paper");
-  document.querySelector(".meta").innerHTML=study==="paper"?"LoopMap · TDX<br>194,127 组冻结输入":"单卡 NVIDIA H200<br>LoopMap · 原始权重";
   const dsList=uniq(rows.map(r=>r.ds));
   const showDS=isWai()||study==="trace";
   const dataset=showDS?select("dataset","数据集",[["*","全部数据集"],...dsList.map(s=>[s,s])],ds):"";
@@ -252,6 +257,13 @@ function renderPaper(){
   $("note").innerHTML=`<a href="${base}#A12" target="_blank" rel="noopener">LoopMap · TDX 协议及各数据集附录</a>　${notes.paper} 这张表按行标记最优和次优。`;
 }
 function download(){
+  if(study==="scale"){
+    const dataset=$("scaling").querySelector("select").value;
+    const {points}=dataset==="all"?SCALING:SCALING.datasets[dataset];
+    const fields=Object.keys(points[0]);
+    exportHeaders=["dataset",...fields];
+    exportRows=points.map(p=>[dataset,...fields.map(k=>p[k])]);
+  }
   const encode=x=>'"'+String(x??"").replaceAll('"','""')+'"';
   const csv=[exportHeaders,...exportRows].map(row=>row.map(encode).join(",")).join("\r\n");
   const url=URL.createObjectURL(new Blob(["\ufeff",csv],{type:"text/csv;charset=utf-8"}));
@@ -260,7 +272,6 @@ function download(){
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 $("download").onclick=download;
-$("download").title="导出当前分组的原始值与所选方法的逐场景结果";
 $("controls").addEventListener("click",event=>{
   const b=event.target.closest("button");if(!b)return;
   if(b.id==="compact")compact=!compact;

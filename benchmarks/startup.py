@@ -62,6 +62,17 @@ def worker(args):
         events=events,
         sha256=digest.hexdigest(),
     )
+    if getattr(args, "reference", None):
+        from .metrics import score
+
+        with np.load(args.reference) as data:
+            scene = {k: data[k] for k in ("c2w", "K", "depth")}
+        row["quality"] = score(
+            scene,
+            out.camera_to_world.cpu().numpy(),
+            out.intrinsics.cpu().numpy(),
+            out.depth.cpu().numpy(),
+        )
     print(json.dumps(row), flush=True)
 
 
@@ -194,6 +205,7 @@ def main():
         if func in (worker, launch):
             p.add_argument("--oneshot", action="store_true")
         if func == worker:
+            p.add_argument("--reference", type=Path)
             p.add_argument(
                 "--method",
                 choices=("adaptive", "fused", "native"),

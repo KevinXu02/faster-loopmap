@@ -6,13 +6,16 @@
   <meta name="theme-color" content="#ffffff">
   <title>Faster LoopMap · 逐数据集评测</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="scale.css">
+  <script src="scale-data.js" defer></script>
+  <script src="scale.js" defer></script>
   <script src="data.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
 <header>
   <div class="page topline">
-    <a class="wordmark" href="#oneshot" aria-label="Faster LoopMap 首页">
+    <a class="wordmark" href="#scale" aria-label="Faster LoopMap 首页">
       <svg viewBox="0 0 36 36" width="33" height="33" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 9 18 2 33 9 18 17ZM3 9V25L18 34V17M33 9V25L18 34"/>
         <path d="M3 17 18 25 33 17M11 5 26 13V29M25 5 10 13V29"/>
@@ -40,7 +43,12 @@
     <div class="meta">单卡 NVIDIA H200<br>LoopMap · 原始权重</div>
   </div>
   <nav id="sections" aria-label="评测分组"></nav>
-  <section aria-label="结果">
+  <section id="scaling" hidden>
+    <p class="note">相同 35 个场景，每档各测一次，共 245 组配对输入。每个方法和输入都启动新进程，使用已缓存的 Triton 内核，不跑预热。蓝线为加载权重后的首次推理，橙线另计 Python 启动、依赖导入和模型加载。加速比为同档原版平均时间除以 OneShot 平均时间。</p>
+    <figure data-scale></figure>
+    <p class="note">每个场景先按 MapAnything 的配置取 100 张不同图像，再按原顺序等间距取各档输入。ScanNet++ v2 有 30 个场景，TartanAir v2 WB 有 5 个。ETH3D 无法满足每场景 100 张不同图像的条件，仍参与独立的精度评测。中位数按单场景倍率计算。共享存储会影响权重加载时间，保留所有慢样本。两条线都不含图像读取、结果写出或渲染。<a href="blog.html#startup">查看融合与缓存消融</a></p>
+  </section>
+  <section id="results" aria-label="结果">
     <div id="controls" class="controls"></div>
     <div class="caption">
       <p id="explanation"></p>
@@ -53,6 +61,8 @@
   <details id="protocol">
     <summary>指标与评测协议</summary>
     <div>
+      <h3>加速曲线 · 相同场景的首次调用</h3>
+      <p>两种方法在同一张 H200 上各启动一个新进程，上限都是 32 轮，每档原版先运行的场景数为 17 或 18。曲线下方可展开查看这批输入的平均轮数、相机 AUC@3 和深度 AbsRel。这里的深度按每条相机轨迹拟合单个尺度，精度表另用下方的 MapAnything 协议。</p>
       <h3>MapAnything · Dense N-view</h3>
       <p>采用 <a href="https://github.com/facebookresearch/map-anything/blob/b9e220cd778b8559e8a868a553bc6890e684ae94/bash_scripts/benchmark/dense_n_view/vggt_omega.sh">VGGT-Ω 配置</a>。相机列使用 MapAnything 的 AUC@5 和轨迹误差。ATE 显示 RMSE × 100，Ray 为角度误差。深度和点图分别显示相对误差与 1.03 阈值内点率，均为百分数。评测按点云对尺度进行归一化，改变相机也可能影响深度分数。</p>
       <p>时间从 GPU 上已就绪的 RGB 到完成相机、深度和三维点预测，两端同步。各进程每种分辨率的首次调用只计入精度。速度比为当前组原版总计时除以对应方法总计时。场景样本少时，较小的耗时差可能来自测量波动。不同视图数可能出现重复图像。</p>

@@ -6,14 +6,20 @@ For noncommercial research under the [FAIR license](LICENSE).
 
 [Open the private interactive benchmark](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site) or open [web/index.html](web/index.html) from a local checkout. Switch datasets, compare changes against the baseline, inspect the worst scenes and export CSV.
 
-[Read the illustrated guide](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html) · [First-call measurements](results/oneshot-startup.json) · [OneShot quality and throughput](results/oneshot.json)
+[Read the illustrated guide](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html) · [Speed by view count](results/scale.json) · [Fusion and cache trials](results/oneshot-startup.json) · [OneShot quality and throughput](results/oneshot.json)
+
+## First-call speed by view count
+
+[![First-call and startup-inclusive speedups over LoopMap for 16 to 100 images on the same 35 scenes](results/scale.jpg)](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html#scaling)
+
+**Including Python startup and model loading**, mean time fell from 17.50 to 13.91 seconds at 32 views (1.26×), from 30.59 to 20.29 at 64 (1.51×) and from 56.70 to 31.34 at 100 (1.81×). After loading the model the corresponding first-inference speedups were 1.94×, 2.04× and 2.27×.
+
+The same 35 scenes contribute at every size. Each method runs once in a fresh process on the same H200 per pair, with Triton kernels cached on disk. The two curves separate reconstruction from the cost of starting Python and loading the model. [Explore each dataset](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#scale) or [inspect all 245 pairs](results/scale-pairs.json).
 
 ## Choosing a configuration
 
 - For **one scene per process**, try `--method oneshot`. Keep Triton's cache on persistent storage. This path avoids cuDNN attention plan setup for many different head layouts. Other cuDNN operations remain available. Try `--no-fuse` for short runs or machines without a reusable Triton cache. The number of views alone does not predict where the fastest method changes.
 - For **repeated calls**, `--method stack` uses normal PyTorch attention dispatch. Its dense first and last passes surround sparse passes. The original 108-input study, including the camera ablation, used commit [c535fe1](https://github.com/KevinXu02/faster-loopmap/tree/c535fe1). The final OneShot test uses the same 108 ordered inputs. The two paths can return different predictions and stop on different passes.
-
-
 - To keep the adaptive budget available while cutting compute, try `--method camera --max-steps 32 --early-exit`. This selects stable averaging by default. On new 16-view samples the speedups were 1.41× on ScanNet++ v2, 1.17× on ETH3D and 1.03× on TartanAir v2 WB.
 - For a tight latency budget on long room sequences, use eight passes and a camera ensemble. The fused version ran 4.80× faster than upstream adaptive on the three 96-view Berlin rooms. Sparse depth AbsRel increased from 1.016% to 1.106%.
 - For uncertain geometry, start with `--method camera --max-steps 32 --window stable`. This preserves the original stopping criterion. Leave fusion off when depth is critical. We observed a large depth regression on one OldScandinavia sample even at 32 fused passes.

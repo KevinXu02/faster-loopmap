@@ -30,6 +30,29 @@ The 66 jobs can run independently. For the reference run the first wave used the
 
 The adapter passes unnormalized RGB to LoopMap. The upstream code handles valid masks, point-cloud scale normalization, depth, pose AUC, ATE and ray scoring. The metric-scale column is omitted because LoopMap outputs have arbitrary scale. Report aggregation pools raw samples per dataset, averages the three datasets equally, then averages the eight view counts equally. The report checks per-set image order, model and scorer hashes, full coverage and agreement with upstream shard summaries. Each process skips its first call at each resolution for timing. Quality uses every set.
 
+## First-call speed by view count
+
+Use the same data release, checkpoint and environments as above. Prepare the inputs once in the MapAnything environment. The measured code uses the [OneShot inference implementation](https://github.com/KevinXu02/faster-loopmap/tree/0abfeade09912296d6be49108f35e75a2e01792c/faster_loopmap) and the same checkpoint SHA-256 as the dense evaluation. In these per-pair records, `adaptive` means upstream LoopMap and `fused` means OneShot. The sampler selects the first 100-view group (offset zero) for each of the 30 ScanNet++ v2 scenes and five TartanAir v2 WB scenes. ETH3D cannot supply 100 distinct views per scene.
+
+```bash
+python -m benchmarks.scale_inputs --data-root "$DATA" --output runs/scale-inputs
+```
+
+Switch to the inference environment. Use a persistent Triton cache compatible with your GPU and software. Each pair runs on one GPU. The reference run used seven input preparation workers followed by 16 GPU workers. To parallelize either step, pass `--shards N --index i` once per worker for every index from zero through N−1. The commands below also work serially.
+
+```bash
+export TRITON_CACHE_DIR="$HOME/.triton/cache"
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -m benchmarks.scale --input runs/scale-inputs --output runs/scale --checkpoint "$CKPT"
+python -m benchmarks.scale_report --source runs/scale --inputs runs/scale-inputs
+```
+
+At each of 16, 24, 32, 50, 64, 80 and 100 views, select the indices from `np.rint(np.linspace(0, 99, views))` in order. Upstream adaptive LoopMap and fused OneShot share the input tensors and a 32-pass limit. Each method goes first on 17 or 18 of the 35 scenes at each size. With 16 workers the order stays constant within each worker. The driver launches a new process per timed reconstruction. On a cache miss, a separate process seeds the cache and the timed process must then record both kernel hits. There are no model warmup calls within timed processes.
+
+The first timer runs from CPU RGB with weights loaded through synchronized GPU cameras, depth and world points. The second adds process launch, imports and model loading. Both exclude loading RGB files, saving predictions, scoring and rendering. We do not flush filesystem caches. Each method runs once per matched input. The report checks scene coverage, image order, exact RGB hashes against the prepared inputs, devices, timers and cache events before writing [the summary](../results/scale.json), [individual pairs](../results/scale-pairs.json) and the website data. Use a fresh directory when changing the checkpoint or code, since the driver skips completed pairs.
+
+The curve divides the mean LoopMap time by the mean OneShot time within each size. The additional `all_pairs` field sums seconds across sizes before dividing, so longer inputs carry more weight. The secondary per-scene quality fields use [local pose and depth diagnostics](metrics.py) with a single camera-derived scale. For MapAnything quality numbers, use the separate experiments with the upstream scorer.
+
 ## Camera transfer and hard cases
 
 The transfer check uses the first two seeds per scene. The hard diagnostic uses four seeds for each of three scenes chosen from an earlier low-AUC screen. These are overlapping benchmark data. Treat the two tables as separate diagnostics.

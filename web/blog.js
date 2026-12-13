@@ -19,6 +19,13 @@
   window.addEventListener('scroll', progress, {passive:true});
   window.addEventListener('resize', progress);
   progress();
+  const first = SCALING.points[0], last = SCALING.points.at(-1);
+  const ratio = n => n.toFixed(2) + '×';
+  byId('scale-finding').textContent =
+    'At ' + first.views + ' views, the speedup was ' + ratio(first.speedup) + ' for reconstruction and ' +
+    ratio(first.total_speedup) + ' with startup included. At ' + last.views +
+    ' views, the same comparison was ' + ratio(last.speedup) + ' and ' + ratio(last.total_speedup) +
+    '. Starting Python and loading the weights took a larger share of the wait on shorter inputs.';
   const names = {study:'Berlin study',nyc_living_room:'NYC living room',ai_031_008:'Fountain court'};
   const ds = {eth3d:'ETH3D',scannetppv2:'ScanNet++ v2',tav2_wb:'TartanAir v2 WB'};
   const choose = byId('case');

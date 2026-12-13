@@ -1,0 +1,189 @@
+/* One chart shared by the article and the benchmark explorer. */
+[data-scale] {
+  --sc-ink: #122039;
+  --sc-muted: #50617a;
+  --sc-blue: #2157d5;
+  --sc-orange: #b84a20;
+  --sc-rule: #d8dfe9;
+  color: var(--sc-ink);
+  background: white;
+  font: 15px/1.45 Inter, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--sc-rule);
+  border-radius: 10px;
+  padding: clamp(14px, 2.6vw, 27px);
+  container: flmscale / inline-size;
+}
+[data-scale]:not(.wide), .page [data-scale] { margin: 0 auto 32px }
+[data-scale] * { box-sizing: border-box }
+[data-scale] .sc-speedup { color: var(--sc-blue) }
+[data-scale] .sc-total_speedup { color: var(--sc-orange) }
+[data-scale] .sc-title,
+[data-scale] .sc-key,
+[data-scale] .sc-key span,
+[data-scale] .sc-choice {
+  display: flex;
+  align-items: center;
+}
+[data-scale] .sc-title {
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+[data-scale] .sc-title strong {
+  font-size: clamp(19px, 2.75cqw, 23px);
+  letter-spacing: -.035em;
+  line-height: 1.2;
+  font-weight: 650;
+}
+[data-scale] select {
+  appearance: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--sc-ink);
+  font-weight: 500;
+  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M2 2l5 5 5-5' fill='none' stroke='%23122039' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;
+  padding: .45em 33px .45em .7em;
+  border: 1px solid #bbc7d9;
+  border-radius: 6px;
+  min-height: 38px;
+  min-width: 0;
+  max-width: 100%;
+  cursor: pointer;
+}
+[data-scale] .sc-key {
+  gap: 7px 22px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+[data-scale] .sc-key span { gap: 8px }
+[data-scale] .sc-key i {
+  position: relative;
+  display: inline-block;
+  width: 26px;
+  height: 0;
+  border-top: 2.5px solid;
+}
+[data-scale] .sc-key i::before {
+  position: absolute;
+  content: '';
+  background: currentColor;
+  left: 50%;
+  top: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+[data-scale] .sc-key .sc-total_speedup i::before { border-radius: 1px }
+[data-scale] .sc-key .sc-stock { color: var(--sc-muted) }
+[data-scale] .sc-key .sc-stock i { border-top: 1.5px dashed }
+[data-scale] .sc-key .sc-stock i::before { display: none }
+[data-scale] .sc-chart {
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+}
+[data-scale] .sc-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+[data-scale] .sc-chart text { font: 500 14px Inter, "Helvetica Neue", Arial, sans-serif; fill: var(--sc-muted) }
+[data-scale] .sc-chart path { fill: none; stroke: currentColor }
+[data-scale] .sc-grid { color: #e7ebf0 }
+[data-scale] .sc-zero { color: #b5c0ce }
+[data-scale] .sc-reference { color: #6b798d; stroke-dasharray: 5 5; stroke-width: 1.5 }
+[data-scale] .sc-marker { color: #9dacc2; stroke-dasharray: 3 4 }
+[data-scale] .sc-line { stroke-width: 3; stroke-linejoin: round }
+[data-scale] .sc-tail { stroke-width: 1.25 }
+[data-scale] .sc-chart .sc-one,
+[data-scale] .sc-chart .sc-axis,
+[data-scale] .sc-chart .sc-selected text { font-weight: 700; fill: var(--sc-ink) }
+[data-scale] .sc-chart .sc-label { font-weight: 600; font-size: 14px; fill: currentColor; paint-order: stroke; stroke: white; stroke-width: 5px }
+[data-scale] .sc-chart .sc-end { font-weight: 700; fill: currentColor; font-size: 16px }
+[data-scale] [data-count] :is(circle,rect) { fill: white; stroke: currentColor; stroke-width: 2.4 }
+[data-scale] .sc-selected :is(circle,rect) { fill: currentColor; stroke: white; stroke-width: 1.7; transform-origin: center; transform-box: fill-box; transform: scale(1.55) }
+[data-scale] .sc-readout {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  margin-top: 18px;
+  border-block: 1px solid var(--sc-rule);
+  padding: 17px 0;
+}
+[data-scale] .sc-choice { gap: 8px; justify-content: center }
+[data-scale] .sc-choice b { min-width: 79px; text-align: center; font-size: 16px }
+[data-scale] .sc-choice button {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  background: #f2f5fb;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  color: var(--sc-blue);
+  cursor: pointer;
+}
+[data-scale] .sc-choice button:hover { background: #e4ecff }
+[data-scale] .sc-choice button:disabled { color: #8a95a9; cursor: default; background: #f8f9fc }
+[data-scale] .sc-choice svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8 }
+[data-scale] .sc-value {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+  border-left: 1px solid var(--sc-rule);
+}
+[data-scale] .sc-value span { font-size: 14px; font-weight: 550 }
+[data-scale] .sc-value b { font-size: clamp(23px, 3.6cqw, 30px); letter-spacing: -.04em; line-height: 1.08 }
+[data-scale] .sc-value small { color: var(--sc-ink); font-size: 14px; white-space: nowrap }
+[data-scale] .sc-value em { color: var(--sc-muted); font: 13px/1.5 Inter, "Helvetica Neue", Arial, sans-serif }
+[data-scale] figcaption {
+  font: inherit;
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--sc-muted);
+  text-wrap: pretty;
+}
+[data-scale] .sc-check {
+  border: 0;
+  border-top: 1px solid var(--sc-rule);
+  padding: 12px 0 0;
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--sc-ink);
+}
+[data-scale] .sc-check summary { color: var(--sc-blue); font-weight: 600; cursor: pointer }
+[data-scale] .sc-check dl { display: flex; flex-wrap: wrap; gap: 9px 30px; margin: 14px 0 8px }
+[data-scale] .sc-check dt { color: var(--sc-muted) }
+[data-scale] .sc-check dd { font-size: 16px; font-weight: 600; margin: 3px 0 0 }
+[data-scale] .sc-check p { font: inherit; color: var(--sc-muted); margin: 0 }
+[data-scale] :focus-visible { outline: 2px solid var(--sc-blue); outline-offset: 3px }
+@container flmscale (max-width: 580px) {
+  [data-scale] .sc-key { gap: 6px 13px; font-size: 13px; margin: 12px 0 8px }
+  [data-scale] .sc-key span { gap: 6px }
+  [data-scale] .sc-key i { width: 19px }
+  [data-scale] .sc-chart text { font-size: 12px }
+  [data-scale] .sc-line { stroke-width: 2.4 }
+  [data-scale] .sc-readout {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    padding: 8px 0 13px;
+    row-gap: 8px;
+    margin-top: 12px;
+  }
+  [data-scale] .sc-choice { grid-column: 1/-1; gap: 18px }
+  [data-scale] .sc-choice button { width: 39px; height: 39px }
+  [data-scale] .sc-value.sc-speedup { border-left: 0 }
+  [data-scale] .sc-value span { font-size: 13px }
+  [data-scale] .sc-value em, [data-scale] .sc-value small { font-size: clamp(11px, 3.9cqw, 14px); letter-spacing: -.01em }
+  [data-scale] figcaption { font-size: 13px }
+}
+@container flmscale (max-width: 430px) {
+  [data-scale] .sc-title select { width: 100% }
+  [data-scale] .sc-key .sc-stock { flex-basis: 100% }
+}

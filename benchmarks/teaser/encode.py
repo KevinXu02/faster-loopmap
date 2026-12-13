@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import subprocess
 from pathlib import Path
 from statistics import median
@@ -106,6 +107,41 @@ def report(root, timings):
     )
 
 
+def load_curve(path):
+    """Require all paired samples before captioning the separate benchmark."""
+    points = json.loads(path.read_text())["points"]
+    if [p["views"] for p in points] != [16, 24, 32, 50, 64, 80, 100]:
+        raise ValueError("Incomplete or unordered scale report")
+    fields = (
+        "speedup",
+        "total_speedup",
+        "baseline_s",
+        "faster_s",
+        "total_baseline_s",
+        "total_faster_s",
+    )
+    checked = []
+    for p in points:
+        if p["scenes"] != 35:
+            raise ValueError("Expected 35 paired scenes at each view count")
+        if any(not math.isfinite(p[k]) or p[k] <= 0 for k in fields):
+            raise ValueError("Expected positive finite times and speedups")
+        for prefix in ("", "total_"):
+            if not math.isclose(
+                p[prefix + "speedup"],
+                p[prefix + "baseline_s"] / p[prefix + "faster_s"],
+                rel_tol=1e-9,
+            ):
+                raise ValueError(f"{prefix}speedup disagrees with mean times")
+        checked.append({k: p[k] for k in ("views", "scenes", *fields)})
+    return dict(
+        points=checked,
+        label=f"SEPARATE BENCHMARK / {sum(p['scenes'] for p in points)} PAIRS",
+        sample="35 scenes per point  ·  30 ScanNet++ v2  +  5 TartanAir v2 WB",
+        timing="Ratio of mean times over matched inputs. Fresh processes.",
+    )
+
+
 def frames(root, summary, preview):
     previous = None
     for index, (shot, record) in enumerate(
@@ -130,16 +166,23 @@ def frames(root, summary, preview):
                 frame.save(root / shot.name / f"frame{i}.jpg", quality=92)
             yield frame
         previous = frame
-    final = ending(summary)
+    axes, lines, final = ending(summary["curve"])
     if preview:
         final.save(root / "summary.jpg", quality=92)
         return
-    for i in range(FPS * 3):
-        yield (
-            Image.blend(previous, final, smooth((i + 1) / 10))
-            if i < 10
-            else final
-        )
+    # Reveal both series together, then hold the labeled chart for 5.4 s.
+    for i in range(FPS * 7):
+        if i < 8:
+            yield Image.blend(previous, axes, smooth((i + 1) / 8))
+        elif i < 32:
+            frame = axes.copy()
+            width = round(WIDTH * smooth((i - 7) / FPS))
+            frame.paste(lines.crop((0, 0, width, HEIGHT)), (0, 0))
+            yield frame
+        elif i < 38:
+            yield Image.blend(lines, final, smooth((i - 31) / 6))
+        else:
+            yield final
 
 
 def encode(root, summary):
@@ -197,10 +240,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--timings", type=Path)
+    parser.add_argument(
+        "--curve",
+        type=Path,
+        default=Path("results/scale.json"),
+        help="Paired first-call and total-time speedups by input view count",
+    )
     parser.add_argument("--preview", action="store_true")
     args = parser.parse_args()
     summary = report(args.root, args.timings)
-    print(summary["timing"], summary["speedup"])
+    summary["curve"] = load_curve(args.curve)
+    print("Illustrated scenes only", summary["timing"], summary["speedup"])
+    print(summary["curve"]["label"])
     if args.preview:
         for _ in frames(args.root, summary, True):
             pass

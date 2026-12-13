@@ -4,11 +4,27 @@ These are independent measurements using one NVIDIA H200 per process. [Reproduct
 
 The complete sweep below covers the released MapAnything dense N-view benchmark under the VGGT-Ω settings. The camera comparisons use subsets. The [LoopMap paper](https://arxiv.org/html/2612.10865v1#A12) uses a separate frozen suite of 194,127 sets across 23 datasets. We could not locate the authors' frozen selections. The local SMERF diagnostic is an approximation only.
 
-## OneShot on the first call
+## Speed by input size
+
+[Explore by dataset](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#scale) · [Mean times and speedups](results/scale.json) · [Paired observations](results/scale-pairs.json)
+
+![First reconstruction speedup and speedup including Python and model loading](results/scale.jpg)
+
+At 16 views the first reconstruction took 4.01 → 2.16 seconds (1.85×). Including interpreter startup and loading weights brought that to 13.62 → 11.81 seconds (1.15×). At 100 views the corresponding speedups were 2.27× and 1.81×. At 50 views OneShot saved 7.14 passes on average. That gap shrank to 4.49 passes at 64 views, where the first-call speedup dipped.
+
+Across the 245 pairs, summed reconstruction time was 4,374.20 → 2,021.43 seconds (2.16×) with 244 wins. Including startup gave 6,935.11 → 4,561.45 seconds (1.52×) with 234 wins. The fused kernel recorded 490 hits and zero compilations. These numbers cover the combined method. The six-input ablation below isolates fusion.
+
+On five TartanAir v2 WB inputs at 64 views, both methods always used 32 passes. Mean inference time still fell from 42.29 to 22.33 seconds (1.89×). Local camera AUC@3 rose 84.35 → 84.88 while camera-scaled depth AbsRel rose 2.875% → 2.919%. At 24 views on OldScandinavia the same depth error jumped from 21.73% to 31.89%. These are diagnostics on the timed inputs. The separate MapAnything evaluation below uses point-cloud scale and AUC@5.
+
+Every point compares the same 30 ScanNet++ v2 and five TartanAir v2 WB scenes. We used one deterministic 100-view selection per scene and evenly spaced subsets in that order. ETH3D has fewer than 100 distinct images per scene. It remains in the separate accuracy experiment below.
+
+We divide LoopMap’s mean seconds by OneShot’s mean seconds within each input size. This measures the time saved over the whole workload. A slow scene contributes more time than a short scene. The JSON also records the mean and median of individual speedups and the number of wins. Each pair has one fresh process per method on the same H200. Repeated view counts from the same scene are correlated. All samples remain in the comparison, including two shared-storage weight loads over 60 seconds at 100 views. At that size the median of individual speedups including startup was 1.63×. Each worker kept the same method order across its assigned pairs, with 17 or 18 scenes per order at every size. Node effects and run order may be correlated.
+
+## Fusion and cache checks
 
 [Interactive timing comparison](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html#startup) · [First-call trials](results/oneshot-startup.json) · [Earlier Stack trials](results/startup.json)
 
-The primary comparison restarts Python for every inference, with persistent Triton binaries and no model warmup. Each row uses the median of three fresh processes per method on the same H200. The first three seconds columns start from a CPU RGB tensor with the model already loaded. The final two include interpreter startup, imports and checkpoint loading. Neither includes reading or decoding the images, saving the output, scoring or rendering.
+The six-input fusion ablation restarts Python for every inference, with persistent Triton binaries and no model warmup. Each row uses the median of three fresh processes per method on the same H200. The first three seconds columns start from a CPU RGB tensor with the model already loaded. The final two include interpreter startup, imports and checkpoint loading. Neither includes reading or decoding the images, saving the output, scoring or rendering.
 
 | Scene | Views | LoopMap s | OneShot no fusion s | OneShot fused s | Fused speedup | LoopMap incl. load s | OneShot incl. load s |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -19,7 +35,7 @@ The primary comparison restarts Python for every inference, with persistent Trit
 | NYC living room | 64 | 18.04 | 3.46 | 3.17 | 5.70× | 27.71 | 12.89 |
 | Hypersim ai_031_008 | 64 | 4.72 | 4.28 | 4.19 | 1.13× | 14.82 | 15.67 |
 
-Summing medians gives 85.73 → 40.10 s (2.14×) or 146.46 → 102.95 s (1.42×) with startup. The no-fusion sum is 50.17 s, giving fusion an incremental 1.25× on this workload. The three full scenes in the film give 55.58 → 25.14 s (2.21×), or 86.05 → 56.94 s (1.51×) with startup. Four rows use evenly spaced subsets of the same 96-view scene, including the complete selection. These six tests target different sizes and cannot establish a universal view-count threshold.
+Summing medians gives 85.73 → 40.10 s (2.14×) or 146.46 → 102.95 s (1.42×) with startup. The no-fusion sum is 50.17 s, giving fusion an incremental 1.25× on this workload. Four rows use evenly spaced subsets of the same 96-view scene, including the complete selection. These six tests target different sizes and cannot establish a universal view-count threshold.
 
 [Scores for all three paths](results/oneshot-quality.json) were matched by prediction hashes. At 32 views in Berlin, the OneShot runs used six passes versus 32 upstream. Fused AUC@3 rose 0.052 points while sparse depth AbsRel rose 0.104 percentage points. At 64 views in Berlin, all three ran 32 passes.
 

@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="blog.css">
   <link rel="stylesheet" href="figures.css">
   <link rel="stylesheet" href="orbit.css">
+  <link rel="stylesheet" href="scale.css">
+  <script defer src="scale-data.js"></script>
+  <script defer src="scale.js"></script>
   <script defer src="article-data.js"></script>
   <script defer src="blog.js"></script>
   <script defer src="figures.js"></script>
@@ -22,9 +25,10 @@
       Faster LoopMap
     </a>
     <div class="links">
-      <a href="index.html#oneshot">Benchmarks</a>
+      <a href="index.html#scale">Benchmarks</a>
       <a class="source" href="https://github.com/KevinXu02/faster-loopmap">Code</a>
       <details class="toc"><summary>Contents</summary><nav aria-label="Article sections">
+        <a href="#scaling">Speedup by view count</a>
         <a href="#film">Side-by-side video</a>
         <a href="#loop">How LoopMap works</a>
         <a href="#selection">Which views matter?</a>
@@ -48,7 +52,7 @@
       <div class="kicker">3D reconstruction · Field notes</div>
       <h1>Making<br class="break"> LoopMap <em>faster</em></h1>
       <p class="lead">Give a model a roomful of photos. How much of each photo does it need to revisit before the room fits together?</p>
-      <div class="credit"><a href="#film">Watch the comparison</a><span>·</span><a href="#startup">Try the timing lab</a></div>
+      <div class="credit"><a href="#scaling">See the speedup curve</a><span>·</span><a href="#film">Watch the comparison</a></div>
     </div>
     <figure class="illustration">
       <div id="orbit"></div>
@@ -56,17 +60,31 @@
     </figure>
   </div></div>
   <article>
+    <section class="scaling-intro" id="scaling" aria-label="OneShot versus LoopMap">
+      <div class="prose">
+        <div class="phase">245 paired reconstructions · H200</div>
+        <h2>How does speed change with more photos?</h2>
+        <p>We tested the same 35 scenes at seven input sizes. Each method runs once per scene and size in a fresh Python process on the same GPU. We call our combined method OneShot because it targets that first reconstruction. Neither method gets a warmup run.</p>
+      </div>
+      <figure class="wide" data-scale></figure>
+      <div class="prose">
+        <p id="scale-finding"></p>
+        <p>Why does the blue line dip at 64 views? At 50 views the original averaged 26.0 passes and OneShot used 18.8. At 64 views the gap narrowed to 24.6 versus 20.1. The stopping rule responds to the particular photographs it sees.</p>
+        <p>Try the TartanAir filter at 64 views. Both methods used all 32 passes on every scene. OneShot cut mean inference time from 42.29 seconds to 22.33, a <strong>1.89×</strong> speedup. The work inside each pass mattered. Mean depth error rose from 2.875% to 2.919% on these five inputs.</p>
+        <p class="fine">Each scene starts with 100 distinct images sampled by MapAnything. We take evenly spaced subsets in the same order. The first line starts after model loading. Both curves use cached Triton kernels and exclude reading images and saving output. Loading weights from shared storage occasionally took over a minute. We kept every run. Select a dataset to see its own curve.</p>
+      </div>
+    </section>
     <figure class="film" id="film">
       <video playsinline muted controls preload="metadata" poster="poster.jpg" aria-label="LoopMap and Faster LoopMap reconstructions with matching camera paths" aria-describedby="video-note">
         <source src="teaser.mp4" type="video/mp4">
         <a href="teaser.mp4">Download the comparison video</a>
       </video>
-      <figcaption class="caption" id="video-note"><span>LoopMap on the left, our combined method on the right. Both fly through the same scene along the same path. The color sweep shows depth. Playback speed is independent of inference time.</span><a download href="teaser.mp4">Download MP4</a></figcaption>
+      <figcaption class="caption" id="video-note"><span>Three visual examples. LoopMap on the left, OneShot on the right. Both fly through the same scene along the same path. The color sweep shows depth. Playback speed is independent of inference time.</span><a download href="teaser.mp4">Download MP4</a></figcaption>
     </figure>
     <div class="prose">
       <p>Take a photo of a desk, walk around it and take another. A corner of the desk moves against the bookcase behind it. That shift tells us something about distance. It also depends on where we moved the camera. Recovering both from the photos is the puzzle behind <strong>structure from motion</strong>.</p>
       <p><a href="https://facebookresearch.github.io/loopmap/">LoopMap</a> gives itself more than one chance to solve the puzzle. That extra work can rescue a difficult room. It can also mean repeatedly comparing thousands of patches after the camera positions have barely moved.</p>
-      <p>We kept the released weights and changed the inference code. On the three scenes in the film, the first reconstruction in a fresh process took <strong>25.14 seconds instead of 55.58</strong> in total on an H200. That is a 2.21× speedup with a saved kernel cache. Counting Python startup and model loading brings it to 1.51×. The <a href="#startup">timing lab</a> lets you change what the clock includes.</p>
+      <p>We kept the released weights and changed the inference code. The three rooms above let you inspect what those changes look like. The speed curve comes from a separate experiment across 35 scenes. The <a href="#startup">timing lab</a> isolates the effects of caching and fusion.</p>
     </div>
 
     <section class="chapter" id="loop">
@@ -218,7 +236,7 @@
       </figure>
       <div class="prose">
         <p>Each cached bar is the median of three fresh Python processes. Each process reconstructs just one input. The empty-cache measurement is a separate first run. We used evenly spaced subsets of the 96 Berlin photos for the shorter tests, so the geometry changes with the view count.</p>
-        <p><strong>Does the cache survive a restart?</strong> Yes on all six inputs. We saw two initial kernel compilations per empty cache. Across 18 same-input restarts and six more restarts that changed both the view count and the resolution, all 48 kernel lookups hit the cache. This was the same H200 environment throughout. A new GPU architecture, different kernel code or an incompatible software version can require a new binary.</p>
+        <p><strong>Does the cache survive a restart?</strong> Yes on all six inputs. We saw two initial kernel compilations per empty cache. Across 18 same-input restarts and six more restarts that changed both the view count and the resolution, all 48 kernel lookups hit the cache. On the separate speed curve, all 490 lookups across 245 OneShot processes hit the cache too. This was the same H200 environment throughout. A new GPU architecture, different kernel code or an incompatible software version can require a new binary.</p>
         <p>Across the six inputs, the original model took 85.73 seconds, OneShot without fusion took 50.17 and cached fusion took 40.10. Fusion itself saved about one fifth of the unfused time. The larger gain came from the rest of the method. At 32 views, the unfused version was faster. On the 16-view study, even the original model beat a first run that had to compile the kernels.</p>
         <p>Including imports and weights, 146.46 seconds fell to 102.95, or <strong>1.42×</strong>. The fountain court took slightly longer overall despite faster inference. At 32 views in Berlin, OneShot stopped after six passes while LoopMap used all 32. The speed came with a depth penalty, from 1.161% to 1.265% AbsRel. Four of these six inputs come from the same room, so the sum describes this workload only.</p>
       </div>
@@ -241,6 +259,7 @@
       <div class="prose">
         <p>The OneShot runs took 201.41 seconds against 431.35 over 103 timed calls, or 2.14×. At 16 views the speedup was 1.91×. The nine timed hard inputs at 64 views ran 2.25× faster. The 2.14× ratio happens to match our six-input first-call ratio after rounding. The two experiments use different scenes and clocks.</p>
         <div class="callout caution"><strong>Watch for a bad outlier.</strong> The TartanAir numbers hide opposite outcomes. On one OldScandinavia input both models reached 32 passes. Pose AUC@5 fell from 93.30 to 86.98 and depth error rose from 6.34% to 9.27%. An improvement on Supermarket was large enough to mask that failure in the dataset average.</div>
+        <p>The speed curve has a similar warning. On the 24-view OldScandinavia input, local depth error rose from 21.73% to 31.89% despite both methods running all 32 passes. These local diagnostics use one scale fitted to the camera trajectory. The table above uses MapAnything’s point-cloud scale, so the absolute errors belong to separate evaluations.</p>
         <p>For a precision-sensitive job, try the dense camera gate with fusion disabled and check a few wide-baseline pairs. For a strict time budget, the single-call path is a good candidate to measure on your own inputs. Keep full LoopMap available as a reference.</p>
       </div>
     </section>
@@ -259,7 +278,7 @@ faster-loopmap --method oneshot &#92;
     <aside class="prose notes">
       <h3>Sources and measurement notes</h3>
       <p>We built on the <a href="https://arxiv.org/abs/2612.10865">LoopMap paper</a> and <a href="https://github.com/facebookresearch/loopmap/tree/c9000a8307def5920f118fdb3dc70438f164d3f6">released implementation</a>. The attention experiments adapt ideas from the papers linked above. The diagrams explain mechanisms schematically. Labels identify real probes and measured stopping traces.</p>
-      <p>Our paired tests use the released <a href="https://github.com/facebookresearch/map-anything/tree/b9e220cd778b8559e8a868a553bc6890e684ae94/benchmarking/dense_n_view">MapAnything dense N-view evaluator</a>. Its scale normalization uses the reconstructed point cloud. The authors’ frozen 23-dataset TDX selections were unavailable. See the <a href="https://github.com/KevinXu02/faster-loopmap/tree/main/benchmarks">reproduction guide</a> for sampler offsets, timing boundaries and dataset revisions.</p>
+      <p>The accuracy table uses the released <a href="https://github.com/facebookresearch/map-anything/tree/b9e220cd778b8559e8a868a553bc6890e684ae94/benchmarking/dense_n_view">MapAnything dense N-view evaluator</a>. Its scale normalization uses the reconstructed point cloud. The first-call curve uses a separate subset of 30 ScanNet++ v2 scenes and five TartanAir v2 WB scenes with 100 distinct views each. ETH3D lacks 100 unique images per scene. The authors’ frozen 23-dataset TDX selections were unavailable. See the <a href="https://github.com/KevinXu02/faster-loopmap/tree/main/benchmarks">reproduction guide</a> for sampler offsets, timing boundaries and dataset revisions.</p>
       <p>The film uses <a href="https://smerf-3d.github.io/#data">SMERF</a> and <a href="https://github.com/apple/ml-hypersim">Hypersim</a>. We aligned both reconstructions by the camera centers and applied the same viewing path and display filters. Camera errors are median relative rotation and translation-direction errors in degrees. SMERF depth uses sparse COLMAP observations. Hypersim has dense reference depth. The cover cuts away near walls and the ceiling for visibility.</p>
       <p>We chose the three examples for their appearance before measuring the combined method. They overlap earlier experiments. The video shows what happened on those inputs. The table covers different datasets and uses a separate timing protocol.</p>
     </aside>

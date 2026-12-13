@@ -1,6 +1,7 @@
 """Film titles, timed charts and measured summary, in output pixels."""
 
 from functools import lru_cache
+from math import ceil, floor
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -164,73 +165,125 @@ def overlay(frame, record, elapsed, wipe):
             text(draw, x + 251, y + 26, "far", 19, color=FG)
 
 
-def ending(summary):
-    frame = Image.new("RGB", (WIDTH, HEIGHT), BG)
-    draw = ImageDraw.Draw(frame)
-    text(draw, 800, 143, "FASTER LOOPMAP", 28, "mono", ACCENT, "ms")
-    text(
-        draw,
-        800,
-        264,
-        "Three examples · one H200 per run",
-        60,
-        "bold",
-        FG,
-        "ms",
+SERIES = (
+    ("speedup", ACCENT, "First inference after model load"),
+    ("total_speedup", "#75cbff", "Including imports and model loading"),
+)
+
+
+def _marker(draw, x, y, key, color):
+    box = (x - 10, y - 10, x + 10, y + 10)
+    shape = draw.ellipse if key == "speedup" else draw.rectangle
+    shape(box, fill=color, outline=BG, width=3)
+
+
+def _ticks(points):
+    values = [p[key] for p in points for key, *_ in SERIES]
+    low, high = min(1.0, *values), max(1.0, *values)
+    step = next(
+        s
+        for s in (
+            0.1,
+            0.2,
+            0.25,
+            0.5,
+            1,
+            2,
+            2.5,
+            5,
+            10,
+            max(20, ceil(high / 5)),
+        )
+        if 5 * s >= high - low
     )
-    text(
-        draw, 800, 454, f"{summary['speedup']:.2f}×", 164, "bold", ACCENT, "ms"
-    )
-    text(
-        draw,
-        800,
-        525,
-        "speedup on first inference"
-        if summary["first_call"]
-        else "speedup on warm inference",
-        34,
-        color=FG,
-        anchor="ms",
-    )
-    times = summary["sum_median_seconds"]
-    for i, (method, label) in enumerate(zip(METHODS, LABELS, strict=True)):
-        y = 629 + i * 75
-        text(draw, 236, y, label, 30, "bold", ACCENT if i else FG)
-        draw.line((551, y - 10, 1168, y - 10), LINE, width=14)
-        end = 551 + round(617 * times[method] / max(times.values()))
-        draw.line((551, y - 10, end, y - 10), ACCENT if i else FG, width=14)
+    start = min(-1, floor((low - 1) / step))
+    end = max(1, ceil((high - 1) / step))
+    return [max(0.0, 1 + i * step) for i in range(start, end + 1)]
+
+
+def ending(curve):
+    """Return three stages so the encoder can animate the measured lines."""
+    points = curve["points"]
+    axes = Image.new("RGB", (WIDTH, HEIGHT), BG)
+    draw = ImageDraw.Draw(axes)
+    text(draw, 54, 76, "Speedup by number of views", 52, "bold")
+    text(draw, 1546, 69, curve["label"], 24, "mono", ACCENT, "rs")
+    text(draw, 56, 126, curve["sample"], 29, color=MUTED)
+    draw.line((54, 154, 1546, 154), LINE, width=2)
+    for x, (key, color, title) in zip((148, 843), SERIES, strict=True):
+        draw.line((x - 30, 198, x + 30, 198), color, width=5)
+        _marker(draw, x, 198, key, color)
+        text(draw, x + 49, 208, title, 30, "bold", color)
+
+    # Linear spacing preserves the uneven sampling between 16 and 100 views.
+    left, right, top, bottom = 150, 1480, 269, 650
+    ticks = _ticks(points)
+
+    def height(value):
+        fraction = (value - ticks[0]) / (ticks[-1] - ticks[0])
+        return round(bottom - fraction * (bottom - top))
+
+    xs = []
+    lo, hi = points[0]["views"], points[-1]["views"]
+    for p in points:
+        x = round(left + (p["views"] - lo) * (right - left) / (hi - lo))
+        xs.append(x)
+        draw.line((x, top, x, bottom), "#252f39", width=1)
+        text(draw, x, 735, str(p["views"]), 28, "bold", FG, "ms")
+    text(draw, 815, 778, "Input views", 26, color=MUTED, anchor="ms")
+    for tick in ticks:
+        y = height(tick)
+        is_base = tick == 1
+        line = "#7a8794" if is_base else LINE
+        draw.line(
+            (left - 22, y, right + 27, y), line, width=3 if is_base else 1
+        )
         text(
             draw,
-            1364,
-            y,
-            f"{times[method]:.2f} s",
-            31,
-            "bold",
-            ACCENT if i else FG,
+            105,
+            y + 9,
+            f"{tick:g}×",
+            24,
+            "mono",
+            FG if is_base else MUTED,
             "rs",
         )
+
+    draw.line((54, 803, 1546, 803), LINE, width=2)
+    text(draw, 54, 859, "Mean LoopMap time ÷ mean Faster LoopMap time", 24)
     text(
         draw,
-        800,
-        811,
-        "First inference after model load   /   cached Triton   /   32-pass cap"
-        if summary["first_call"]
-        else "Sum of warmed median inference times   /   32-pass cap per scene",
-        24,
+        1546,
+        859,
+        "Same H200 per pair   /   fresh processes   /   cached Triton",
+        23,
         color=MUTED,
-        anchor="ms",
+        anchor="rs",
     )
-    if summary["first_call"]:
-        text(
-            draw,
-            800,
-            757,
-            f"After warm-up the speedup is {summary['warm_speedup']:.2f}×.",
-            24,
-            color=FG,
-            anchor="ms",
-        )
-    return frame
+
+    lines = axes.copy()
+    draw = ImageDraw.Draw(lines)
+    for key, color, _ in SERIES:
+        xy = [(x, height(p[key])) for x, p in zip(xs, points, strict=True)]
+        draw.line(xy, color, width=6, joint="curve")
+        for x, y in xy:
+            _marker(draw, x, y, key, color)
+    labeled = lines.copy()
+    draw = ImageDraw.Draw(labeled)
+    for x, p in zip(xs, points, strict=True):
+        order = sorted(SERIES, key=lambda s: p[s[0]], reverse=True)
+        for offset, (key, color, _) in zip((-21, 39), order, strict=True):
+            y = height(p[key]) + offset
+            draw.text(
+                (x, y),
+                f"{p[key]:.2f}×",
+                fill=color,
+                font=font(26, "bold"),
+                anchor="ms",
+                stroke_width=4,
+                stroke_fill=BG,
+            )
+    return axes, lines, labeled
 
 
 def wipe_width(t):
