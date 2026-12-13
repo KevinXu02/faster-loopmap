@@ -39,11 +39,11 @@ def validate(row, method, pair):
         raise ValueError(
             f"Invalid input or output for {method} on {pair['scene']}"
         )
-    if method in FIXED + SEARCH and row["passes"] != (
-        8 if method.endswith("8") else 4
-    ):
+    fixed = method in FIXED + SEARCH or method.endswith("+full")
+    if fixed and row["passes"] != (8 if method.endswith("8") else 4):
         raise ValueError("Pass count changed in fixed-budget experiment")
-    if not 1 <= row["passes"] <= (32 if method in ADAPTIVE else 8):
+    limit = 32 if method in ADAPTIVE or method == "late" else 8
+    if not 1 <= row["passes"] <= limit:
         raise ValueError("Invalid number of passes")
     events = row["events"]
     if bool(events) != (method in KERNELS) or not all(hit for _, hit in events):

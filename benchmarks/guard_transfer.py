@@ -59,7 +59,7 @@ def run(args):
 POLICIES = ("oneshot", "no_absolute_cap")
 
 
-def read_shard(root, index, variant):
+def read_shard(root, index, variant, *, late=False):
     from .exit_report import paired_records
     from .report import load, read_run
 
@@ -67,6 +67,8 @@ def read_shard(root, index, variant):
     expected = gate_transfer_eval.cohort()[index :: gate_transfer_eval.SHARDS]
     meta, rows, _ = read_run(path, 64, expected, 1, "oneshot", 32)
     audit = load(path / "audit.json")
+    if audit.get("camera_iterations") != ([5, 31] if late else None):
+        raise ValueError(f"Unexpected camera window in {path}")
     if load(path / "run.json")["seed_offset"] != 0 or audit.get(
         "no_absolute_cap_sha256"
     ) != (variant_hash() if variant else None):
@@ -87,7 +89,7 @@ def read_shard(root, index, variant):
             or (
                 reason == "camera"
                 and not (
-                    6 <= steps <= 9
+                    6 <= steps <= (32 if late else 9)
                     and 0 <= signals[-2] <= 1.1 * signals[-3]
                     and (variant or signals[-2] <= 0.8)
                 )
@@ -133,11 +135,11 @@ def audit_sources(original, variant):
     return "Only the disabled hash_rgb=False logging hook was added."
 
 
-def summary(scenes):
+def summary(scenes, policies=POLICIES):
     from .gate_transfer import average, paired
 
     methods = {}
-    for method in POLICIES:
+    for method in policies:
         samples = [s["methods"][method] for s in scenes]
         methods[method] = dict(
             **average(samples), total_passes=sum(r["passes"] for r in samples)
@@ -146,19 +148,22 @@ def summary(scenes):
         count=len(scenes),
         changed=sum(s["passes_saved"] > 0 for s in scenes),
         methods=methods,
-        no_absolute_cap_minus_oneshot=paired(scenes, *reversed(POLICIES)),
+        **{policies[1] + "_minus_oneshot": paired(scenes, *reversed(policies))},
     )
 
 
-def build(original, variant):
+def build(original, variant, *, late=False):
     from .report import NAMES, identifiers
 
+    policies = ("oneshot", "extended") if late else POLICIES
     scene_rows = {}
     metadata = {}
     for index in range(gate_transfer_eval.SHARDS):
         rows = []
-        for key, root in zip(POLICIES, (original, variant), strict=True):
-            info, items = read_shard(root, index, key == POLICIES[1])
+        for key, root in zip(policies, (original, variant), strict=True):
+            info, items = read_shard(
+                root, index, key == POLICIES[1], late=key == "extended"
+            )
             if metadata.setdefault(key, info) != info:
                 raise ValueError(f"Inconsistent shard metadata in {root}")
             rows.append(items)
@@ -178,7 +183,9 @@ def build(original, variant):
                     f"Input or shared sparse trajectory mismatch for {label}"
                 )
             if saved:
-                if alt["exit_reason"] != "camera" or alt["signals"][-2] <= 0.8:
+                if alt["exit_reason"] != "camera" or (
+                    n < 10 if late else alt["signals"][-2] <= 0.8
+                ):
                     raise ValueError(f"Unexplained change for {label}")
             elif (
                 base["signals"] != alt["signals"]
@@ -191,14 +198,12 @@ def build(original, variant):
                 size_hw=base["size_hw"],
                 rgb_sha256=base["rgb_sha256"],
                 passes_saved=saved,
-                methods=dict(
-                    oneshot=base["values"], no_absolute_cap=alt["values"]
-                ),
+                methods={"oneshot": base["values"], policies[1]: alt["values"]},
             )
     if sorted(scene_rows) != gate_transfer_eval.cohort():
         raise ValueError("Wrong cohort")
     codes = {k: m.pop("code_sha256") for k, m in metadata.items()}
-    if metadata["oneshot"] != metadata["no_absolute_cap"]:
+    if metadata["oneshot"] != metadata[policies[1]]:
         raise ValueError("Different checkpoint, stack, evaluator or hardware")
     keys = sorted(scene_rows)
     all_rows = [scene_rows[k] for k in keys]
@@ -206,15 +211,17 @@ def build(original, variant):
     datasets = {}
     for key in gate_transfer_eval.DATASETS:
         rows = [scene_rows[k] for k in keys if k.startswith(key + "/")]
-        datasets[key] = dict(**summary(rows), scenes=rows)
+        datasets[key] = dict(**summary(rows, policies), scenes=rows)
     return dict(
         metadata=dict(
             **metadata["oneshot"],
             code_sha256=codes,
-            no_absolute_cap_sha256=variant_hash(),
+            **({} if late else {"no_absolute_cap_sha256": variant_hash()}),
             adapter_comparison=audit_sources(*codes.values()),
             policy=(
-                "Remove the absolute 0.8 limit. Keep the 1.1 ratio and "
+                "Extend 5–8 to 5–31 while keeping both feature checks."
+                if late
+                else "Remove the absolute 0.8 limit. Keep the 1.1 ratio and "
                 "three stable cameras on passes 5–8, then one dense pass."
             ),
             aggregation=(
@@ -235,18 +242,26 @@ def build(original, variant):
             identical_shared_sparse_signals=True,
             identical_same_stop_depth_and_metrics=True,
         ),
-        **summary(all_rows),
-        changed_only=summary(changed) if changed else None,
+        **summary(all_rows, policies),
+        changed_only=summary(changed, policies) if changed else None,
         changed_scenes=[k for k in keys if scene_rows[k]["passes_saved"]],
         datasets=datasets,
     )
 
 
 def report_result(args):
-    result = build(args.original, args.variant)
+    name = "late-exit" if args.late else "guard-transfer"
+    result = build(
+        args.original, args.variant or Path("runs") / name, late=args.late
+    )
+    args.output = args.output or Path("results") / (name + ".json")
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     print(result["methods"])
-    print(result["no_absolute_cap_minus_oneshot"])
+    print(
+        result[
+            ("extended" if args.late else "no_absolute_cap") + "_minus_oneshot"
+        ]
+    )
 
 
 if __name__ == "__main__":
@@ -264,14 +279,15 @@ if __name__ == "__main__":
     command.add_argument("--workers", type=int, default=2)
     report = commands.add_parser("report")
     report.add_argument(
+        "--late",
+        action="store_true",
+        help="Test the longer camera window with the 0.8 limit intact",
+    )
+    report.add_argument(
         "--original", type=Path, default=Path("runs/gate-transfer")
     )
-    report.add_argument(
-        "--variant", type=Path, default=Path("runs/guard-transfer")
-    )
-    report.add_argument(
-        "--output", type=Path, default=Path("results/guard-transfer.json")
-    )
+    report.add_argument("--variant", type=Path)
+    report.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.action == "run":
         run(args)

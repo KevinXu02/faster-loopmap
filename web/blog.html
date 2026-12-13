@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How to accelerate LoopMap’s recurrent attention and decide when to stop.">
   <title>Making LoopMap faster</title>
-  <link rel="stylesheet" href="blog.css?v=prelim">
+  <link rel="stylesheet" href="blog.css?v=refine">
   <link rel="stylesheet" href="figures.css?v=iteration">
   <link rel="stylesheet" href="orbit.css">
   <link rel="stylesheet" href="gallery.css?v=reading">
@@ -18,7 +18,9 @@
   <script defer src="article-data.js?v=full"></script>
   <script defer src="quality.js?v=public32"></script>
   <script defer src="blog.js?v=maps"></script>
-  <script defer src="comparisons.js?v=intuition"></script>
+  <script defer src="refinement-data.js?v=refine"></script>
+  <script defer src="refinement.js?v=refine"></script>
+  <script defer src="comparisons.js?v=refine"></script>
   <script defer src="figures.js?v=intuition"></script>
   <script defer src="orbit-data.js"></script>
   <script defer src="orbit.js"></script>
@@ -39,7 +41,7 @@
         <a href="#loop">LoopMap preliminaries</a>
         <a href="#sampling">Sampling by attention head</a>
         <a href="#attention">Explore attention maps</a>
-        <a href="#hybrid">Taking different paths by layer</a>
+        <a href="#hybrid">Can another iteration fix a missed match?</a>
         <a href="#fusion">Fusing GPU operations</a>
         <a href="#cameras">Averaging cameras</a>
         <a href="#stopping">Knowing when to stop</a>
@@ -227,15 +229,50 @@
 
     <section class="chapter" id="hybrid">
       <div class="prose">
-        <h2>Can one full iteration recover missed matches?</h2>
-        <p>A detail that looks unimportant early on can resolve a match once the cameras are better placed. If the model gets one last look at every patch, can it correct mistakes made while sampling?</p>
-        <p>We tested this with <strong>Hybrid</strong>, a sampler that varies by layer. Early layers keep fine detail in the current photo and group similar patches across views, following <a href="https://arxiv.org/abs/2610.37000">GPA-VGGT</a>. Four middle layers keep every patch for precise matching. The rest sample a grid that shifts between photos so different details survive.</p>
+        <h2>Can another iteration fix a missed match?</h2>
+        <p>Think of two nearly identical windows. Once the cameras are better placed, a small detail like a latch may tell them apart. But if every iteration skips the patch with the latch, the model never gets that clue.</p>
+        <p>The simplest baseline is a fixed grid. We adapted the basic recipe from <a href="https://arxiv.org/html/2512.02541v2">AVGGT</a>. Early layers compare patches within each photo. Later layers search across photos, keeping the first photo intact and sampling every second column (<strong>Grid ½</strong>) or every second row and column (<strong>Grid ¼</strong>) in the others.</p>
+        <p>We tried two ways to preserve fine matches. The <strong>by-head</strong> sampler above keeps a full search for focused heads. <strong>Hybrid</strong> chooses by layer. It groups similar patches in early layers using an idea from <a href="https://arxiv.org/abs/2610.37000">GPA-VGGT</a>, keeps every patch in four middle layers and shifts the grid between photos in the remaining layers.</p>
       </div>
       <figure class="wide" data-figure="hybrid"></figure>
       <div class="prose">
-        <p>We held the budget at four iterations. Replacing the fourth Hybrid iteration with full attention recovered <strong>1.66 AUC@3 points</strong> for 0.32 extra seconds. We took this idea of a <strong>dense finish</strong> and paired it with the head-based sampler above.</p>
+        <h3 id="iterations">Does every iteration help?</h3>
+        <p>We ran each sampler for eight iterations on 35 scenes with 64 photos each. We measured cameras and depth at every iteration, with no early stopping, averaging or switch to a full search.</p>
+        <p>Hybrid’s mean camera score rose at every step, from <strong>78.38 to 86.29</strong>. Yet <strong>none of the 35 scenes</strong> improved at every step. From iteration seven to eight, only 16 improved. Mean depth error stayed near 2.80% from iteration four onward.</p>
       </div>
-      <figure class="wide comparison" data-comparison></figure>
+      <figure id="refinement" class="wide" aria-label="Accuracy over eight iterations">
+        <div class="rf-tools">
+          <div class="case-segment" role="group" aria-label="Metric">
+            <button type="button" value="auc3" aria-pressed="true">Camera AUC@3 ↑</button>
+            <button type="button" value="depth_pct" aria-pressed="false">Depth error ↓</button>
+          </div>
+          <select aria-label="Dataset for iteration curves">
+            <option value="all">All scenes (35)</option>
+            <option value="scannetppv2">ScanNet++ (30)</option>
+            <option value="tav2_wb">TartanAir (5)</option>
+          </select>
+        </div>
+        <div class="rf-plot" role="slider" tabindex="0" aria-label="Iteration" aria-valuemin="1" aria-valuemax="8" aria-valuenow="4"></div>
+        <figcaption>
+          <div class="rf-reading"><strong class="rf-step"></strong><span class="rf-change"></span></div>
+          <div class="rf-scores" aria-live="polite"></div>
+        </figcaption>
+      </figure>
+      <div class="prose">
+        <h3>What if we look at every patch once more?</h3>
+        <p>Running Hybrid for eight iterations instead of four gained 0.70 camera points on average. We tried keeping the budget at four and replacing the fourth iteration with a full search. That recovered <strong>1.66 points</strong> for 0.32 extra seconds.</p>
+      </div>
+      <details class="wide experiment">
+        <summary>Compare Hybrid with and without a full fourth iteration</summary>
+        <figure class="wide comparison" data-comparison></figure>
+      </details>
+      <div class="prose">
+        <p>We then gave every sampler the same full fourth iteration. The table names the search used in the first three. We timed fresh reconstructions again, decoding cameras and depth once at the end.</p>
+      </div>
+      <figure class="wide comparison" data-samplers aria-label="Four iterations with a full search at the end"></figure>
+      <div class="prose">
+        <p id="grid-result">Grid ½ saved about 0.1 seconds over sampling by head, but lost 1.04 camera points. The difference was largest on TartanAir. Both took about 4.38 seconds, yet sampling by head scored <strong>82.20 versus 77.44</strong> and cut depth error from <strong>4.18% to 3.00%</strong>. We kept the full final iteration from the Hybrid experiment and chose the by-head sampler for the middle iterations.</p>
+      </div>
     </section>
 
     <section class="chapter" id="fusion">
@@ -269,9 +306,12 @@
     <section class="chapter" id="stopping">
       <div class="prose">
         <h2>When can we stop?</h2>
-        <p>A steady camera path is a reason to consider stopping. It can also be misleading. The cameras may barely move while the model is still working out which surfaces line up.</p>
-        <p>We keep <a href="#loop">LoopMap’s original stopping rule</a> and add a second way to stop in iterations 5–8. The camera estimates must agree twice in a row. The feature change must also be at most 0.8 and no more than 10% larger than in the previous iteration.</p>
-        <p>Why keep the 0.8 limit? <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/RESULTS.md#why-keep-the-08-residual-limit">Removing just that limit</a> let 16 of 35 scenes finish earlier at 64 views. <strong>15 of those 16 lost camera accuracy.</strong></p>
+        <p>A steady camera path can hide mistakes in the surfaces being reconstructed. We keep <a href="#loop">LoopMap’s feature check</a> throughout the loop. A change below 0.2 can trigger the final full search <strong>even after iteration eight</strong>.</p>
+        <p>We also give scenes that settle quickly a second way to finish. We start reading cameras at iteration three. Two stable updates, 3 → 4 and 4 → 5, make five the earliest decision. We check at <strong>5, 6, 7 and 8</strong>, then run one full iteration if the check succeeds.</p>
+        <p>The feature change must stay at or below 0.8 and grow by no more than 10% over the previous iteration. <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/RESULTS.md#why-keep-the-08-residual-limit">Removing the 0.8 limit</a> let 16 of 35 scenes finish earlier, but <strong>15 of those 16 lost camera accuracy</strong>.</p>
+        <h3>Why end the camera check at eight?</h3>
+        <p>We chose eight conservatively using 173 indoor camera traces. Extending the check through iteration 31 cut mean first-call time from <strong>9.84 to 9.11 seconds</strong> (1.08×) on 35 inputs with 64 views. All five scenes that finished earlier lost camera accuracy, by up to 0.43 AUC@3 points. We kept the shorter window for the main benchmark.</p>
+        <p>On a separate MapAnything draw from the same 35 scenes, five of the 17 scenes that had reached 32 iterations finished in 11–23. Four lost camera accuracy. Across all 35, AUC@5 fell by 0.006 points and depth error rose by 0.0004 percentage points.</p>
       </div>
       <figure class="wide" data-figure="gate"></figure>
       <div class="prose">
@@ -431,6 +471,9 @@ faster-loopmap --method oneshot &#92;
       <p>The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/components.json">method comparisons</a> rerun the 64-view inputs in randomized method order on one GPU per scene. Each row uses the ratio of the baseline mean to its own mean. Pose AUC@3 integrates the fraction of relative camera pairs within angular thresholds up to 3°. Depth AbsRel uses one scale fitted to camera centers. The separate 64-view MapAnything table reports pose AUC@5 and point-cloud scaling.</p>
       <p>Our <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/view-transfer.json">view selection test</a> gives equal weight to 30 ScanNet++ v2 scenes, five TartanAir v2 WB scenes and 48 SpatialVID-HQ clips. We sample two patch queries per image in five global blocks on each of four dense iterations. We sum attention over all keys in selected views, including special tokens. The head test adds 11 ETH3D scenes for 350 input sets in total. It scores the top fifth of 128-patch blocks by their share of patch attention, averaged over sampled queries and iterations. Across all 350 inputs, 18,748 head measurements exceeded 65%. Of these, 17,055 came from the 55 heads on the fixed list. The outdoor clips have no accuracy scores here.</p>
       <p>The <a href="#attention">attention maps</a> use the original LoopMap weights with 16 photos and eight iterations. We recorded global layer 15, counting from zero. We computed attention over every patch, camera and register token in all 16 photos, then averaged the probabilities for the all-head view. The close-up shows only the patches in photo 2. High attention suggests a possible match but cannot confirm that two patches show the same 3D point. The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/attention.json">measurement record</a> gives frame choices and per-head averages.</p>
+      <p>We first explored seven layer schedules in three Berlin rooms. The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/iteration-ablation.json">iteration study</a> compares seven policies on the 35 timing inputs. The chart shows five. Two extra grid controls change how many early layers stay within each photo. In the AVGGT adaptation we use within-photo attention in the global patch layers before index nine, keep all camera and register tokens and leave LoopMap’s five register-only layers intact. We omit the optional diagonal sample and the mean of dropped tokens.</p>
+      <p>We also ran 13 four-iteration variants with the GPU warmed up. We report fresh-process timings in the article. Hybrid groups patches using parallel sums, so repeated predictions can vary. Between the fourth iteration of the trace and a separate four-iteration decode, Hybrid’s mean AUC@3 differed by 0.015 points, with a maximum difference of 0.401 for one scene. The other six policies reproduced the same cameras and depth byte for byte.</p>
+      <p>The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/late-exit.json">longer camera window</a> changes only the last eligible iteration. The 35 native 64-view MapAnything draws differ from the 35 timing inputs. We compare each pair on identical ordered images and report their metrics separately.</p>
       <p>For a camera exit, two consecutive changes must each stay below 0.15° RMS rotation, 0.005 normalized center motion and 0.005 change in log focal length. The latent residual must be at most 0.8 and cannot grow by more than 10% in an iteration.</p>
       <p>The six-input cache test reports medians of three new processes per method. Empty-cache mode replaces the fused time with a single run that compiles both kernels. Changing GPUs, software or kernel code may require recompilation.</p>
       <p>We built on the <a href="https://arxiv.org/abs/2612.10865">LoopMap paper</a> and <a href="https://github.com/facebookresearch/loopmap/tree/c9000a8307def5920f118fdb3dc70438f164d3f6">released implementation</a>. The attention experiments adapt ideas from the papers linked above. The diagrams illustrate the mechanisms. The accompanying measurements come from separate probes and reconstruction runs.</p>

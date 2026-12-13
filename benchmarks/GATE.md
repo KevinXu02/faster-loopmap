@@ -44,3 +44,58 @@ The report builder audits raw shard data, including ordered image IDs, RGB and
 depth hashes, and dense stopping decisions. Run
 `python -m pytest -q tests/test_gate_transfer.py` to check the released report
 and the audit's mismatch handling without the source datasets.
+
+## How long should we check the cameras?
+
+The [extended-window report](../results/late-exit.json) repeats the combined
+policy above with the last eligible camera check moved from iteration 8 to 31.
+The first eligible check stays at 5, after the camera estimates at 3, 4 and 5.
+The feature cutoff of 0.2 applies throughout the loop. A decision at iteration
+*k* triggers a full search at *k* + 1. At 31 the final iteration would run
+anyway. To reproduce after the original six `oneshot` shards, run
+
+```bash
+for i in 0 1 2 3 4 5; do
+  python -m benchmarks.late_exit --checkpoint "$CKPT" --data-root "$DATA" \
+    --output runs/late-exit --index "$i" --workers 2
+done
+python -m benchmarks.guard_transfer report --late
+```
+
+## Eight-iteration curves and first calls
+
+The [sampler report](../results/iteration-ablation.json) uses the timing
+study's 100-image files and its evenly spaced 64-image subsets. Use the
+same H200, checkpoint and persistent Triton cache setup as the component
+study. Run from the repository root with the original reports in `results/`.
+The trace job can run as 12 disjoint shards with indices 0 through 11 by
+changing `--shards` and `--index`. Each first-call job launches a fresh
+process per variant in randomized order on one GPU. The two adaptive
+methods use the normal 32-iteration limit. The other five use exactly four
+iterations, with full attention in the last.
+
+```bash
+python -m benchmarks.grid_trajectory --input runs/scale-inputs \
+  --output runs/grid-trajectory --checkpoint "$CKPT" --index 0 --shards 1
+for i in {0..34}; do
+  python -m benchmarks.components --input runs/scale-inputs \
+    --output runs/stage --checkpoint "$CKPT" --index "$i" \
+    --methods oneshot late fused4 avg2+full avg4+full head+full finish
+done
+python -m benchmarks.refinement_report
+```
+
+The seven trace methods use one policy for all eight iterations. The controls
+`grid` and `grid2` retain every second row and column with zero or two initial
+within-view layers. The AVGGT adaptations `avg2` and `avg4` use a layer cutoff
+of nine and strides of 1 × 2 and 2 × 2 respectively. All grids keep the first
+view, all special tokens, every query and the original register-only layers.
+The [paper](https://arxiv.org/html/2512.02541v2) also describes optional
+sampling refinements that we did not implement.
+
+After tracing, the same process runs a separate four-iteration comparison,
+with a single final camera and depth decode. It covers all seven methods
+plus six variants that switch to dense attention for iteration four.
+`warm` contains only these calls. `first` contains only fresh processes.
+The two reports use different image draws and metrics. Do not combine
+their camera or depth deltas.

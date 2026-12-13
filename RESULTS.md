@@ -52,6 +52,40 @@ The 1.85× speedup comes from cheaper iterations. On the original model, route R
 
 These are our measurements. Iterations were decoded in separate replays with matching prediction hashes and stopping signals. Route error is measured in 3D after one similarity alignment per iteration. Depth uses the same scale on 18,434,946 pixels with projected laser measurements. This one drive is separate from the seven-size speed curve and from the MapAnything averages.
 
+## Can cameras trigger a later exit?
+
+The default policy checks feature change after every sampled iteration.
+Its supplementary camera rule starts at iteration 5 because estimates at 3, 4 and 5 provide two consecutive changes. We chose the original window using 173 SMERF camera traces. There is no known optimal cutoff. We moved the last camera check from 8 to 31, keeping the 0.8 residual limit, the 1.1 ratio and the stability criteria. Both methods run one final full search after a decision.
+
+| Paired test at 64 views | Mean iterations | Mean time | Mean camera change | Mean depth change |
+|---|---:|---:|---:|---:|
+| [35 MapAnything draws](results/late-exit.json) | 18.66 → 16.54 | Excluded | −0.006 AUC@5 | +0.0004 pp |
+| [35 timing inputs](results/iteration-ablation.json) | 20.14 → 18.06 | 9.84 → 9.11 s | −0.027 AUC@3 | +0.0011 pp |
+
+The same 35 scenes have different ordered images in the two tests. Each row weights scenes equally. On the native MapAnything draws, 5 of 17 inputs that had reached 32 finished at 11, 14, 17, 21 and 23 iterations. All five were ScanNet++ inputs. Four lost camera accuracy, at most 0.119 AUC@5 points. We checked RGB hashes, the shared trajectory and same-stop outputs. Hashing adds transfers, so those calls are excluded from timings.
+
+On the separately timed first calls, five inputs finished earlier and all five lost camera accuracy, at most 0.429 AUC@3 points. Extending the window gave a 1.08× speedup over the default on this subset. It remains an experimental option. The published full benchmark still uses 5–8.
+
+## How much does each iteration help?
+
+[Traces, timings and per-scene results](results/iteration-ablation.json) · [Reproduction](benchmarks/GATE.md#eight-iteration-curves-and-first-calls)
+
+An initial screen compared seven Hybrid schedules in three 96-view Berlin rooms. The follow-up uses 35 scenes with 64 views each, seven policies decoded at every iteration from 1 to 8, and 13 warmed four-iteration controls. We also repeated five final-search strategies in fresh processes on each scene. These local camera scores use continuous AUC@3 with signed translation directions. Depth AbsRel uses a scale fitted to the camera centers.
+
+Hybrid mean AUC@3 increased at every step from 78.38 to 86.29. The counts of scenes improving from the previous iteration were 35, 31, 18, 25, 25, 20 and 16. Fourteen scenes improved at every step through iteration four and none did so through eight. From four to eight, 27 scenes gained camera accuracy and 15 reduced depth error. Mean depth error rose by 0.0065 percentage points.
+
+| Search for iterations 1–3, full at 4 | First call | AUC@3 ↑ | Depth AbsRel ↓ |
+|---|---:|---:|---:|
+| Full | 4.06 s | 87.417 | 2.510% |
+| By head | 3.03 s | 87.363 | 2.518% |
+| Hybrid | 3.21 s | 87.252 | 2.545% |
+| AVGGT adaptation, 1 × 2 grid | 2.93 s | 86.326 | 2.708% |
+| AVGGT adaptation, 2 × 2 grid | 2.67 s | 85.193 | 2.903% |
+
+The basic [AVGGT](https://arxiv.org/html/2512.02541v2) adaptations omit optional diagonal sampling and dropped-token summaries. With the 1 × 2 grid, mean AUC@3 was 0.416 below the by-head sampler on ScanNet++ and 4.764 below on TartanAir. The combined method uses a full first iteration, selective heads in the middle and a full last iteration. This fixed-budget test isolates the sampler choice.
+
+Hybrid can vary between calls. Its fourth-iteration trace matched the independent warm four-iteration decode byte for byte on 23 of 35 inputs. Mean AUC@3 differed by 0.015 and the largest individual difference was 0.401. For each of the other six policies all 35 camera and depth predictions matched.
+
 ## Why keep the 0.8 residual limit?
 
 We removed only the upper bound on feature change during iterations 5–8. We retained the two consecutive stable camera transitions, the 10% growth limit and the final dense iteration in the combined method. In the [35-scene MapAnything comparison at 64 views](results/guard-transfer.json), 16 scenes finished earlier. Of those, 15 lost camera accuracy. Across all 35, mean AUC@5 fell by 0.067 points, while depth and point errors rose by 0.004 and 0.009 percentage points. Mean iterations fell from 18.66 to 8.37. This experiment measured quality and iteration counts only.

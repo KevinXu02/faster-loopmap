@@ -7,6 +7,7 @@
     shared:'Shared 25', near:'Nearest 25', merge:'Merge patches',
     flash4:'Separate programs', fused4:'Full search, fused',
     unprotected:'Sample all heads', unweighted:'No weight correction', head:'Selective sampling',
+    'head+full':'By head','avg2+full':'Grid ½','avg4+full':'Grid ¼',
     hybrid:'Hybrid throughout', finish:'Hybrid + dense finish',
     all8:'Average iterations 3–8', stable8:'Stable average',
     last:'Camera exit, last pose', stable:'Camera exit + average',
@@ -25,9 +26,10 @@
   function mount(figure) {
     const section=figure.closest('section');
     const final=section.id==='total';
-    const keys=tables[section.id];
+    const sampler=figure.hasAttribute('data-samplers');
+    const keys=sampler?Object.keys(REFINEMENT.all.methods):tables[section.id];
     const varying=['stopping','loop','solvers','together','startup'].includes(section.id);
-    const name=section.querySelector('h2,h3').textContent;
+    const name=figure.getAttribute('aria-label')||section.querySelector('h2,h3').textContent;
     const filter=document.createElement('select');
     filter.setAttribute('aria-label','Choose dataset for '+name);
     for (const [key,label] of Object.entries(titles)) {
@@ -55,7 +57,7 @@
         )).join('');
         return;
       }
-      const m=groups[ds].methods, base=m[keys[0]];
+      const m=(sampler?REFINEMENT:groups)[ds].methods, base=m[keys[0]];
       const mark=delta?'Δ ':'';
       const passes='<span class="long-label">Iterations</span><abbr class="short-label" title="Mean iterations">K</abbr>';
       const ratio='<span class="long-label">Speedup</span><span class="short-label">Speed</span>';
@@ -70,7 +72,8 @@
           const value=delta?(diff?signed(d):'—'):r[key].toFixed(3)+(key==='depth_pct'?'%':'');
           return cell(value,diff&&Math.abs(d)>=.0005?(direction*d>0?'better':'worse'):'');
         };
-        return row(labels[k],(varying?cell(count(r.passes)):'')+
+        const label=sampler?({fused4:'Full search',finish:'Hybrid'}[k]||labels[k]):labels[k];
+        return row(label,(varying?cell(count(r.passes)):'')+
           cell(fixed(r.first_s)+'s')+speedCell(base.first_s/r.first_s)+
           compare('auc3',1)+compare('depth_pct',-1));
       }).join('');
@@ -79,5 +82,5 @@
     toggle.addEventListener('click',()=>{delta=!delta; draw();});
     draw();
   }
-  document.querySelectorAll('[data-comparison]').forEach(mount);
+  document.querySelectorAll('[data-comparison],[data-samplers]').forEach(mount);
 })();

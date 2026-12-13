@@ -31,7 +31,9 @@ ADAPTIVE = ("adaptive", "last", "stable", "stack", "native", "oneshot")
 SEARCH = ("shared", "near", "merge")
 SOLVERS = ("adaptive8", "aitken", "anderson", "broyden")
 METHODS = FIXED + ADAPTIVE + SEARCH + SOLVERS
+EXTRA = ("late", "avg2+full", "avg4+full", "head+full")
 KERNELS = {
+    *EXTRA,
     "fused4",
     "head",
     "unweighted",
@@ -58,6 +60,13 @@ def predict(mapper, images, method):
         return infer(mapper, images, method, max_steps=8)
     if method == "adaptive":
         return mapper.loop(images, max_steps=32)
+    if method == "late":
+        from faster_loopmap import stack
+
+        from .late_exit import extended
+
+        with patch.object(stack, "may_exit", extended):
+            return stack.reconstruct_oneshot(mapper, images, max_steps=32)
     if method in ("stack", "oneshot", "native"):
         from faster_loopmap.stack import reconstruct_oneshot, reconstruct_stack
 
@@ -90,6 +99,10 @@ def predict(mapper, images, method):
             SDPBackend.MATH,
         ]
     ):
+        if method.endswith("+full"):
+            from .grid_trajectory import predict as grid_predict
+
+            return grid_predict(mapper, images, method, trace=False)
         if method == "flash4":
             return four()
         from faster_loopmap import head
@@ -262,8 +275,10 @@ if __name__ == "__main__":
     p.add_argument("--output", type=Path)
     p.add_argument("--checkpoint", type=Path, required=True)
     p.add_argument("--index", type=int, choices=range(35))
-    p.add_argument("--method", choices=METHODS)
-    p.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
+    p.add_argument("--method", choices=METHODS + EXTRA)
+    p.add_argument(
+        "--methods", nargs="+", choices=METHODS + EXTRA, default=METHODS
+    )
     args = p.parse_args()
     if args.method:
         worker(args)
