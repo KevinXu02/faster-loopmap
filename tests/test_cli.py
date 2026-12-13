@@ -50,7 +50,7 @@ def test_camera_cli(tmp_path, tiny_model, monkeypatch, window):
 
 
 @pytest.mark.parametrize(
-    ("method", "native"), [("stack", False), ("oneshot", True)]
+    ("method", "native"), [("stack", False), ("oneshot", True), (None, False)]
 )
 def test_combined_cli(tmp_path, tiny_model, monkeypatch, method, native):
     folder = tmp_path / "images"
@@ -63,11 +63,13 @@ def test_combined_cli(tmp_path, tiny_model, monkeypatch, method, native):
     mapper = LoopMapper(tiny_model, device="cpu")
     monkeypatch.setattr(LoopMapper, "from_checkpoint", lambda *a: mapper)
 
+    expected = method or "oneshot"
+
     def mock(m, images, *, max_steps, fused):
         assert m is mapper and max_steps == 4 and fused is not native
         return m.loop(images, max_steps=4, adaptive_stopping=False)
 
-    monkeypatch.setattr(cli, "reconstruct_" + method, mock)
+    monkeypatch.setattr(cli, "reconstruct_" + expected, mock)
     options = [
         "--images",
         str(folder),
@@ -75,17 +77,17 @@ def test_combined_cli(tmp_path, tiny_model, monkeypatch, method, native):
         str(dest),
         "--checkpoint",
         str(weights),
-        "--method",
-        method,
         "--max-steps",
         "4",
         "--long-side",
         "48",
     ]
+    if method is not None:
+        options.extend(["--method", method])
     if native:
         options.append("--no-fuse")
     cli.main(options)
     with np.load(dest, allow_pickle=False) as z:
         assert bool(z["fused"]) is not native
-        assert z["method"] == method and z["window"] == "stable"
+        assert z["method"] == expected and z["window"] == "stable"
         assert bool(z["early_exit"]) and z["refinement_steps"] == 4

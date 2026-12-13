@@ -149,3 +149,15 @@ def test_native_qkv_matches_standard_attention():
         a, torch.nn.functional.scaled_dot_product_attention, {}, qkv, **kwargs
     )
     torch.testing.assert_close(result, expected, rtol=0, atol=0)
+
+
+def test_public_default_uses_combined_by_head_method(monkeypatch):
+    from faster_loopmap import reconstruct
+
+    def call(mapper, images, *, max_steps, fused=True):
+        assert fused
+        return max_steps
+
+    monkeypatch.setattr(stack, "reconstruct_oneshot", call)
+    assert reconstruct(None, None) == 32
+    assert reconstruct(None, None, method="oneshot", max_steps=8) == 8

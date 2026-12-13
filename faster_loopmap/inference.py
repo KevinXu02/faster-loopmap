@@ -52,15 +52,16 @@ def camera_change(previous, current):
 
 HEAD = "resparse.head+fused@pose"
 HYBRID = "hybrid+fused/dense+fused@pose.fast"
-METHODS = ("dense", HEAD, HYBRID)
+METHODS = ("oneshot", "dense", HEAD, HYBRID)
 
 
 @torch.inference_mode()
-def reconstruct(mapper, images, *, method=HYBRID, max_steps=None):
+def reconstruct(mapper, images, *, method="oneshot", max_steps=None):
     """Reconstruct one RGB sequence, including any dense finish in the cap.
 
-    The accelerated methods require an exclusive, single-GPU LoopMapper in
-    eval mode. They return the upstream LoopResult with camera diagnostics.
+    The default uses the combined by-head method with full attention on
+    the first and final iterations. It requires at least three iterations.
+    Use a single-GPU LoopMapper in eval mode in an exclusive process.
     """
     if method not in METHODS:
         raise ValueError(f"Choose one of {METHODS}")
@@ -70,6 +71,12 @@ def reconstruct(mapper, images, *, method=HYBRID, max_steps=None):
         raise ValueError("max_steps must be a positive integer")
     if method == "dense":
         return mapper.loop(images, max_steps=max_steps)
+    if method == "oneshot":
+        from .stack import reconstruct_oneshot
+
+        return reconstruct_oneshot(
+            mapper, images, max_steps=32 if max_steps is None else max_steps
+        )
     config = AdaptiveStoppingConfig()
     limit = config.max_steps if max_steps is None else max_steps
     model = mapper.model

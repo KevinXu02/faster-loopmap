@@ -34,14 +34,17 @@ Mean first-call latency dropped from 7.75 to 3.54 seconds at 32 views, 20.48 to 
 
 The same 35 scenes contribute at every size. Each method runs once in a fresh process on the same H200 per pair, with Triton kernels cached on disk. [Explore each dataset](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#scale) or [inspect all 245 pairs](results/scale-pairs.json).
 
-## Choosing a configuration
+## Default method
 
-- For **one scene per process**, try `--method oneshot`. Keep Triton's cache on persistent storage. This path avoids cuDNN attention plan setup for many different head layouts. Other cuDNN operations remain available. Try `--no-fuse` for short runs or machines without a reusable Triton cache. The number of views alone does not predict where the fastest method changes.
-- For **repeated calls**, `--method stack` uses normal PyTorch attention dispatch. Its full first and last iterations surround sparse iterations. Different attention kernels can change predictions and stopping times.
-- For adaptive inference with full attention, try `--method camera --max-steps 32 --early-exit`. The camera check runs from iteration 5 through 31 with stable averaging.
-- For a tight latency budget on long room sequences, use eight iterations and a camera ensemble. The fused version ran 4.80× faster than upstream adaptive on the three 96-view Berlin rooms. Sparse depth AbsRel increased from 1.016% to 1.106%.
-- For uncertain geometry, start with `--method camera --max-steps 32 --window stable`. This preserves the original stopping criterion. Leave fusion off when depth is critical. We observed a large depth regression on one OldScandinavia sample even at 32 fused iterations.
-- For a four-iteration budget in the original full sweep, `head` delivered 2.47× and `hybrid` 1.89× over the dense baseline across 3,840 paired MapAnything inputs. The respective AUC@5 costs were 0.52 and 0.39 points. See [results and caveats](RESULTS.md).
+Use the combined method for a single reconstruction. The first and last
+iterations use full attention. During every middle iteration, 55 focused
+heads keep every patch and the remaining 249 sample approximately one patch
+in eight per photo. The method uses fused GPU operations, checks camera
+stability from iteration 5 through 31, averages recent camera predictions
+that agree and decodes depth once. It uses no early pooling or Hybrid grid.
+
+Keep Triton’s cache on persistent storage. For the controlled comparisons,
+the CLI also exposes the individual methods listed below.
 
 ## Install
 
@@ -75,20 +78,16 @@ Supply an image folder or a video. Video sampling defaults to every tenth frame.
 ```python
 from pathlib import Path
 from loopmap import LoopMapper, load_images
-from faster_loopmap import HEAD, reconstruct
-from faster_loopmap.ensemble import reconstruct_ensemble
+from faster_loopmap import reconstruct
 
 mapper = LoopMapper.from_checkpoint(Path("model.safetensors"))
 images = load_images(sorted(Path("photos").glob("*.jpg")), long_side=512)
-out = reconstruct_ensemble(
-    mapper, images, steps=32, adaptive=True, window="stable"
-).primary
-fast = reconstruct(mapper, images, method=HEAD, max_steps=4).primary
+out = reconstruct(mapper, images).primary
 ```
 
-The CLI defaults to `hybrid`. Choose the method explicitly for comparisons. Use a single eval-mode mapper per worker. The sparse and fused paths temporarily override methods on that mapper. They require standard BF16 LoopMap blocks with 16 heads of width 64. Sequence parallelism, offloading and concurrent calls on a shared mapper are unsupported.
+The CLI and `reconstruct()` default to `oneshot`. Choose the method explicitly for comparisons. Use a single eval-mode mapper per worker. The sparse and fused paths temporarily override methods on that mapper. They require standard BF16 LoopMap blocks with 16 heads of width 64. Sequence parallelism, offloading and concurrent calls on a shared mapper are unsupported.
 
-## Methods
+## Methods for comparison
 
 | CLI | Inference |
 |---|---|

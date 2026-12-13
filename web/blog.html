@@ -41,7 +41,6 @@
         <a href="#loop">LoopMap preliminaries</a>
         <a href="#sampling">Speeding up cross-view attention</a>
         <a href="#attention">Explore attention maps</a>
-        <a href="#hybrid">Can another iteration fix a missed match?</a>
         <a href="#fusion">Fusing GPU operations</a>
         <a href="#cameras">Averaging cameras</a>
         <a href="#stopping">Knowing when to stop</a>
@@ -232,54 +231,6 @@
       <figure class="wide comparison" data-comparison></figure>
     </section>
 
-    <section class="chapter" id="hybrid">
-      <div class="prose">
-        <h2>Can another iteration fix a missed match?</h2>
-        <p>Think of two nearly identical windows. Once the cameras are better placed, a small detail like a latch may tell them apart. But if every iteration skips the patch with the latch, the model never gets that clue.</p>
-        <p>The simplest baseline is a fixed grid. We adapted the basic recipe from <a href="https://arxiv.org/html/2512.02541v2">AVGGT</a>. Early layers compare patches within each photo. Later layers search across photos, keeping the first photo intact and sampling every second column (<strong>Grid ½</strong>) or every second row and column (<strong>Grid ¼</strong>) in the others.</p>
-        <p>We tried two ways to preserve fine matches. The <strong>by-head</strong> sampler above keeps a full search for focused heads. <strong>Hybrid</strong> chooses by layer. It groups similar patches in early layers using an idea from <a href="https://arxiv.org/abs/2610.37000">GPA-VGGT</a>, keeps every patch in four middle layers and shifts the grid between photos in the remaining layers.</p>
-      </div>
-      <figure class="wide" data-figure="hybrid"></figure>
-      <div class="prose">
-        <h3 id="iterations">Does every iteration help?</h3>
-        <p>We ran each sampler for eight iterations on 35 scenes with 64 photos each. We measured cameras and depth at every iteration, with no early stopping, averaging or switch to a full search.</p>
-        <p>Hybrid’s mean camera score rose at every step, from <strong>78.38 to 86.29</strong>. Yet <strong>none of the 35 scenes</strong> improved at every step. From iteration seven to eight, only 16 improved. Mean depth error stayed near 2.80% from iteration four onward.</p>
-      </div>
-      <figure id="refinement" class="wide" aria-label="Accuracy over eight iterations">
-        <div class="rf-tools">
-          <div class="case-segment" role="group" aria-label="Metric">
-            <button type="button" value="auc3" aria-pressed="true">Camera AUC@3 ↑</button>
-            <button type="button" value="depth_pct" aria-pressed="false">Depth error ↓</button>
-          </div>
-          <select aria-label="Dataset for iteration curves">
-            <option value="all">All scenes (35)</option>
-            <option value="scannetppv2">ScanNet++ (30)</option>
-            <option value="tav2_wb">TartanAir (5)</option>
-          </select>
-        </div>
-        <div class="rf-plot" role="slider" tabindex="0" aria-label="Iteration" aria-valuemin="1" aria-valuemax="8" aria-valuenow="4"></div>
-        <figcaption>
-          <div class="rf-reading"><strong class="rf-step"></strong><span class="rf-change"></span></div>
-          <div class="rf-scores" aria-live="polite"></div>
-        </figcaption>
-      </figure>
-      <div class="prose">
-        <h3>What if we look at every patch once more?</h3>
-        <p>Running Hybrid for eight iterations instead of four gained 0.70 camera points on average. We tried keeping the budget at four and replacing the fourth iteration with a full search. That recovered <strong>1.66 points</strong> for 0.32 extra seconds.</p>
-      </div>
-      <details class="wide experiment">
-        <summary>Compare Hybrid with and without a full fourth iteration</summary>
-        <figure class="wide comparison" data-comparison></figure>
-      </details>
-      <div class="prose">
-        <p>We then gave every sampler the same full fourth iteration. The table names the search used in the first three. We timed fresh reconstructions again, decoding cameras and depth once at the end.</p>
-      </div>
-      <figure class="wide comparison" data-samplers aria-label="Four iterations with a full search at the end"></figure>
-      <div class="prose">
-        <p id="grid-result">Grid ½ saved about 0.1 seconds over sampling by head, but lost 1.04 camera points. The difference was largest on TartanAir. Both took about 4.38 seconds, yet sampling by head scored <strong>82.20 versus 77.44</strong> and cut depth error from <strong>4.18% to 3.00%</strong>. We kept the full final iteration from the Hybrid experiment and chose the by-head sampler for the middle iterations.</p>
-      </div>
-    </section>
-
     <section class="chapter" id="fusion">
       <div class="prose">
         <h2>Why does moving data take so much time?</h2>
@@ -312,13 +263,13 @@
       <div class="prose">
         <h2>When can we stop?</h2>
         <p>Once the camera positions and orientations barely move, another iteration may add little. We look for two consecutive small changes in camera position, rotation and focal length.</p>
-        <p>We first read the cameras at iteration three. The updates from 3 → 4 and 4 → 5 give us the first chance to check stability. From there we check <strong>every iteration from 5 through 31</strong>. With patch sampling, we reserve the next iteration for one final comparison using all patches. That keeps us within the limit of 32 iterations. With full attention throughout, we can stop immediately.</p>
-        <p>Stable cameras can hide errors in the surfaces. We also require the change in internal features to stay at or below 0.8 and grow by no more than 10% over the previous iteration. <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/RESULTS.md#why-keep-the-08-residual-limit">Removing the 0.8 limit</a> let 18 of 35 scenes finish earlier, but <strong>16 of those 18 lost camera accuracy</strong>.</p>
+        <p>We start reading cameras at iteration three, so we can check the last two updates at every iteration from 5 through 31. Once the estimates settle, we use one final iteration with all patches.</p>
+        <p>A steady camera path can still hide changes in the reconstructed surfaces. We require the change in internal features to stay at or below 0.8 and grow by no more than 10% since the previous iteration.</p>
         <p><a href="#loop">LoopMap’s original rule</a> stays active throughout. If feature change falls below 0.2, we can finish even if the cameras have yet to settle.</p>
       </div>
       <figure class="wide" data-figure="gate"></figure>
       <div class="prose">
-        <p>To isolate the stopping rule, we kept full attention throughout. At 64 views, the number of scenes that needed all 32 iterations fell from <strong>24 to 12 out of 35</strong>.</p>
+        <p>To isolate the stopping rule, we used full attention throughout and stopped as soon as the checks succeeded. At 64 views, the number of scenes that needed all 32 iterations fell from <strong>24 to 12 out of 35</strong>.</p>
         <div class="callout"><strong>Does averaging help with this stopping rule?</strong> On the same 64-view inputs, we fixed the stopping rule and changed only how we combined the cameras. The stable average changed AUC@5 by +0.194 points on ScanNet++ and +0.014 on TartanAir. AUC@5 uses a 5° tolerance.</div>
         <p>Both variants stopped on the same iteration and produced identical raw depth maps in all 35 scenes. The evaluator estimates scale from the 3D points, so moving the cameras can still change the reported depth error slightly.</p>
       </div>
@@ -329,28 +280,16 @@
     <section class="chapter" id="together">
       <div class="prose">
         <h2>How the pieces fit together</h2>
-        <p><strong>Full attention → by-head sampling → full attention.</strong> The first iteration looks for matches across all patches. The last gives every patch a chance to recover a missed match. We borrowed that final step from the Hybrid experiment.</p>
-        <p>In every middle iteration, we choose what to keep <strong>by head</strong>. The 55 focused heads see every patch. For the other 249 heads, each patch compares itself with one in eight patches per photo. We multiply each sampled patch’s weight by eight. Hybrid’s pooling and shifted grids are separate experiments.</p>
+        <p>A window latch might be the only detail that distinguishes two similar windows. If we skip that patch every time, the model never sees the clue. We start with <strong>full attention</strong> to establish matches and restore it in the last iteration so the model can revisit every detail with better camera estimates.</p>
+        <p>To save time between those two iterations, the 55 focused heads keep every candidate and the other 249 sample one patch in eight per photo. We multiply each sampled patch’s weight by eight.</p>
         <p>We use fused GPU kernels throughout. We start reading cameras at iteration three and checking stability at five. Either stopping rule can trigger the final full iteration. We then average the recent camera estimates that agree and decode depth once.</p>
       </div>
       <figure class="wide" data-figure="stack"></figure>
       <div class="prose">
         <p>In this example, the cameras settle at iteration five, so the sixth is a full search. Across the <a href="#results">16–100 view benchmark</a>, we finished before iteration 32 on 86% of inputs, compared with 62% for LoopMap. In the four opening scenes, both methods used all 32 iterations. There, we saved time by comparing fewer patches.</p>
-        <p>Why keep checking after iteration eight? On 230 of the 2,400 inputs, the cameras settled later. Compared with ending the checks at eight, we saved 15.1 iterations on average on those inputs. The camera score fell on 119 of them, by up to 2.32 AUC@5 points.</p>
         <p>Sampling can change when the cameras settle, so multiplying the individual speedups would be misleading. We timed the complete method on the same 35 inputs at 64 views. Mean time fell from <strong>20.54 to 9.05 seconds</strong>, a <strong>2.27× speedup</strong>. The independent timing sweep at the top measured 2.24× at this size.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
-      <details class="wide experiment" id="head-mix">
-        <summary>What if the other 249 heads use Hybrid?</summary>
-        <div class="prose">
-          <p>Hybrid already looks at every patch in four layers. Those layers contain 37 of the 55 focused heads. We kept all patches for the remaining 18 as well, then let Hybrid choose the candidates for the other 249 heads. The table calls this <strong>Full + Hybrid</strong>.</p>
-          <p>We also tried two simpler changes. <strong>Early pooling</strong> uses Hybrid’s patch groups in the early layers, then switches back to our by-head sampler. The <strong>grid</strong> variants keep all 55 focused heads intact and sample a quarter or an eighth of the patches on a grid that shifts across photos and layers.</p>
-          <p>We reran all six methods on the same 35 scenes with 64 photos each. Protecting the focused heads improved Hybrid’s AUC@3 by 0.35 points. But Hybrid still compares every patch in four layers and keeps a denser grid in later layers. It took <strong>10.35 seconds</strong> with the extra protection, versus <strong>9.22 seconds</strong> for by-head sampling, and scored 0.51 points lower.</p>
-          <p>Early pooling cut mean time to <strong>8.65 seconds</strong> and ran faster on 29 of 35 scenes. Its mean gain of 0.08 camera points came from one scene. On the other 34, both methods ran the same number of iterations. Early pooling was 1.04× faster and changed the score by −0.01 points.</p>
-          <p>Switch to <strong>100 views · TartanAir</strong> to see why we kept the original by-head sampler. With the same iteration counts on all five scenes, early pooling was 1.06× faster, but it lost 0.32 camera points and increased depth error by 0.14 percentage points. The table uses the by-head run from this experiment as its baseline.</p>
-        </div>
-        <figure class="wide comparison" data-head-mix aria-label="Alternative samplers for the middle iterations"></figure>
-      </details>
     </section>
     <section class="chapter" id="startup">
       <div class="prose">
@@ -439,6 +378,68 @@
     </section>
     <div id="omitted">
       <div class="prose"><h2>What we left out</h2></div>
+      <section id="hybrid">
+        <div class="prose">
+          <h3>Could we use the same sampling rule for a whole layer?</h3>
+          <p>A regular grid is cheap to read, but the gap between two samples can hide a detail. We tried moving the grid across photos and keeping every patch in the four layers with the most focused heads. We called this combination <strong>Hybrid</strong>.</p>
+          <p>Even after protecting all 55 focused heads, Hybrid took <strong>10.35 seconds</strong> per scene at 64 views, compared with <strong>9.22 seconds</strong> for sampling by head. It also lost 0.51 AUC@3 points.</p>
+        </div>
+        <details class="wide experiment">
+          <summary>Compare fixed grids, Hybrid and sampling by head over eight iterations</summary>
+          <div class="prose">
+            <p>As a simple baseline, we adapted <a href="https://arxiv.org/html/2512.02541v2">AVGGT</a>. Early layers look only within each photo. Later layers keep every patch in the first photo and sample every second column (Grid ½) or every second row and column (Grid ¼) in the others.</p>
+            <p>Hybrid groups similar patches in its first seven cross-view layers, following an idea from <a href="https://arxiv.org/abs/2610.37000">GPA-VGGT</a>. It keeps all patches in four middle layers and shifts the sampling grid between photos in the rest.</p>
+          </div>
+          <figure class="wide" data-figure="hybrid"></figure>
+          <div class="prose">
+            <h4 id="iterations">Does every iteration help?</h4>
+            <p>We ran each sampler for eight iterations on 35 scenes with 64 photos each. We measured cameras and depth at every iteration, with no early stopping, averaging or switch to a full search.</p>
+            <p>Hybrid’s mean camera score rose at every step, from <strong>78.38 to 86.29</strong>. Yet <strong>none of the 35 scenes</strong> improved at every step. From iteration seven to eight, only 16 improved. Mean depth error stayed near 2.80% from iteration four onward.</p>
+          </div>
+          <figure id="refinement" class="wide" aria-label="Accuracy over eight iterations">
+            <div class="rf-tools">
+              <div class="case-segment" role="group" aria-label="Metric">
+                <button type="button" value="auc3" aria-pressed="true">Camera AUC@3 ↑</button>
+                <button type="button" value="depth_pct" aria-pressed="false">Depth error ↓</button>
+              </div>
+              <select aria-label="Dataset for iteration curves">
+                <option value="all">All scenes (35)</option>
+                <option value="scannetppv2">ScanNet++ (30)</option>
+                <option value="tav2_wb">TartanAir (5)</option>
+              </select>
+            </div>
+            <div class="rf-plot" role="slider" tabindex="0" aria-label="Iteration" aria-valuemin="1" aria-valuemax="8" aria-valuenow="4"></div>
+            <figcaption>
+              <div class="rf-reading"><strong class="rf-step"></strong><span class="rf-change"></span></div>
+              <div class="rf-scores" aria-live="polite"></div>
+            </figcaption>
+          </figure>
+          <div class="prose">
+            <h4>What if we look at every patch once more?</h4>
+            <p>Running Hybrid for eight iterations instead of four gained 0.70 camera points on average. We tried keeping the budget at four and replacing the fourth iteration with a full search. That recovered <strong>1.66 points</strong> for 0.32 extra seconds.</p>
+          </div>
+          <details class="wide experiment">
+            <summary>Compare Hybrid with and without a full fourth iteration</summary>
+            <figure class="wide comparison" data-comparison></figure>
+          </details>
+          <div class="prose">
+            <p>We then gave every sampler the same full fourth iteration. The table names the search used in the first three. We timed fresh reconstructions again, decoding cameras and depth once at the end.</p>
+          </div>
+          <figure class="wide comparison" data-samplers aria-label="Four iterations with a full search at the end"></figure>
+          <div class="prose">
+            <p id="grid-result">Grid ½ saved about 0.1 seconds over sampling by head, but lost 1.04 camera points. The difference was largest on TartanAir. Both took about 4.38 seconds, yet sampling by head scored <strong>82.20 versus 77.44</strong> and cut depth error from <strong>4.18% to 3.00%</strong>. This is why we keep all candidates for the focused heads.</p>
+          </div>
+        </details>
+        <details class="wide experiment" id="head-mix">
+          <summary>What if the other 249 heads use Hybrid?</summary>
+          <div class="prose">
+            <p>The four layers that Hybrid keeps intact contain 37 of the 55 focused heads. To see if we could recover the missing matches, we protected the remaining 18 heads too. The table calls this <strong>Full + Hybrid</strong>.</p>
+            <p>We also tested pooling in seven early layers followed by sampling by head. The two grid variants keep all 55 focused heads intact and sample a quarter or an eighth of the other candidates on a grid that shifts across photos and layers.</p>
+            <p>Pooling seven layers saved time, but at 100 views on TartanAir it lost 0.32 camera points and raised depth error by 0.14 percentage points. All five scenes used the same number of iterations in both runs.</p>
+          </div>
+          <figure class="wide comparison" data-head-mix aria-label="Alternative samplers for the middle iterations"></figure>
+        </details>
+      </section>
       <section id="selection">
         <div class="prose">
           <h3>Can a patch find its match in just 25 photos?</h3>

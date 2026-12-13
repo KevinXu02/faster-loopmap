@@ -25,7 +25,8 @@ def main(argv=None):
     p.add_argument(
         "--method",
         choices=("dense", "camera", "stack", "oneshot", *ALIASES, HEAD, HYBRID),
-        default="hybrid",
+        default="oneshot",
+        help="Default: oneshot with by-head sampling",
     )
     p.add_argument("--long-side", type=patch_multiple, default=512)
     p.add_argument("--video-every", type=positive_int, default=10)
@@ -68,7 +69,7 @@ def main(argv=None):
     if args.no_fuse and not stack:
         p.error("--no-fuse applies to stack or oneshot only")
     if stack and args.max_steps and args.max_steps < 3:
-        p.error("Stack requires at least three passes")
+        p.error("Stack requires at least three iterations")
     if camera and (
         (args.max_steps and args.steps)
         or (args.max_steps or args.steps or 8) < 3
@@ -141,7 +142,9 @@ def main(argv=None):
                 getattr(result, "camera_changes", None) or []
             ).reshape(-1, 3),
         )
-    print(f"{len(paths)} views, {result.executed_steps} passes, {args.output}")
+    print(
+        f"{len(paths)} views, {result.executed_steps} iterations, {args.output}"
+    )
 
 
 if __name__ == "__main__":

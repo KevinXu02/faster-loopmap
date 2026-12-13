@@ -13,7 +13,7 @@
     last:'Camera exit, last pose', stable:'Camera exit + average',
     adaptive8:'LoopMap, up to 8', aitken:'Aitken', anderson:'Anderson', broyden:'Broyden',
     'hybrid-only':'Hybrid', 'focus-hybrid':'Full + Hybrid',
-    'focus-pool':'Early pooling', 'focus-grid4':'Full + grid ¼',
+    'focus-pool':'Pool 7 layers', 'focus-grid4':'Full + grid ¼',
     'focus-grid8':'Full + grid ⅛',
     native:'Ours, no fusion', oneshot:'Ours', stack:'Default GPU setup'
   };
@@ -33,7 +33,7 @@
     const mix=figure.hasAttribute('data-head-mix');
     const source=mix?MEASURED.headMix:sampler?REFINEMENT:groups;
     const keys=mix||sampler?Object.keys(source.all.methods):tables[section.id];
-    const varying=['stopping','loop','solvers','together','startup'].includes(section.id);
+    const varying=mix||['stopping','loop','solvers','together','startup'].includes(section.id);
     const name=figure.getAttribute('aria-label')||section.querySelector('h2,h3').textContent;
     const filter=document.createElement('select');
     filter.setAttribute('aria-label','Choose dataset for '+name);
