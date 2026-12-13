@@ -39,7 +39,7 @@ The two walks have camera references only in this evaluation. Depth comes from p
 
 ## Replaying the KITTI 00 drive
 
-[Compare each iteration](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-all#passes) · [Trajectories and scores](results/kitti.json) · [Timing and scoring](benchmarks/teaser/README.md)
+[Compare each iteration](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-only#gallery) · [Trajectories and scores](results/kitti.json) · [Timing and scoring](benchmarks/teaser/README.md)
 
 Both methods used the same 1,024 photos as the [LoopMap viewer](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). We timed one fresh first inference per method on the same H200 after loading the model, with persistent Triton binaries and no warmup. The input is 512 × 160 CPU RGB. Timing includes final camera and depth decoding and point unprojection. Both used all 32 iterations. Our method kept only its last camera estimate because the recent ones did not agree.
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How to accelerate LoopMap’s recurrent attention and decide when to stop.">
   <title>Making LoopMap faster</title>
-  <link rel="stylesheet" href="blog.css?v=overview">
+  <link rel="stylesheet" href="blog.css?v=prelim">
   <link rel="stylesheet" href="figures.css?v=iteration">
   <link rel="stylesheet" href="orbit.css">
   <link rel="stylesheet" href="gallery.css?v=reading">
@@ -17,8 +17,6 @@
   <script defer src="scale.js?v=maps"></script>
   <script defer src="article-data.js?v=full"></script>
   <script defer src="quality.js?v=public32"></script>
-  <script defer src="route-data.js"></script>
-  <script defer src="passes.js?v=overview"></script>
   <script defer src="blog.js?v=maps"></script>
   <script defer src="comparisons.js?v=intuition"></script>
   <script defer src="figures.js?v=intuition"></script>
@@ -37,9 +35,8 @@
       <a class="source" href="https://github.com/KevinXu02/faster-loopmap">Code</a>
       <details class="toc"><summary>Contents</summary><nav aria-label="Article sections">
         <a href="#gallery">3D reconstructions</a>
-        <a href="#passes">Inspect the drive</a>
         <a href="#scaling">Speedup by view count</a>
-        <a href="#loop">What goes around the loop</a>
+        <a href="#loop">LoopMap preliminaries</a>
         <a href="#sampling">Sampling by attention head</a>
         <a href="#attention">Explore attention maps</a>
         <a href="#hybrid">Taking different paths by layer</a>
@@ -133,40 +130,6 @@
       <div class="prose">
         <p>Drag to rotate both views. Gray cameras show reference poses. Green marks the faster time. Higher scores and lower errors are better.</p>
       </div>
-      <details class="wide experiment" id="passes">
-        <summary>Inspect the 3.7 km KITTI drive from above</summary>
-        <div class="prose">
-          <p>Look for gaps between the estimated route and the real one. Compare iteration 1 with iteration 3 to see how quickly the streets line up.</p>
-        </div>
-        <figure class="film">
-          <div id="inspector">
-            <div class="inspect-tools">
-              <select id="inspect-scene" aria-label="Reconstruction"></select>
-              <span id="reference-key">White shows where the car drove. Color shows the prediction.</span>
-              <button type="button" id="inspect-zoom" aria-pressed="false">2× detail</button>
-            </div>
-            <div id="inspect-panels"></div>
-            <div class="inspect-tools inspector-controls">
-              <button type="button" id="inspect-play">Play iterations</button>
-              <div class="inspect-track">
-                <button type="button" id="inspect-prev" aria-label="Previous iteration">−</button>
-                <input type="range" id="inspect-pass" aria-label="Iteration number" min="1" max="32" step="1" value="1">
-                <button type="button" id="inspect-next" aria-label="Next iteration">+</button>
-              </div>
-              <output for="inspect-pass"></output>
-            </div>
-            <div id="inspect-jumps" role="group" aria-label="Jump to an iteration"></div>
-            <p id="inspect-hint"></p>
-          </div>
-        </figure>
-        <div class="prose drive-summary">
-          <p id="drive-finding"></p>
-          <table aria-label="Final estimates on the KITTI drive">
-            <thead><tr><th scope="col">KITTI 00</th><th scope="col">Time ↓</th><th scope="col">Route error ↓</th><th scope="col">Camera score ↑</th><th scope="col">Depth error ↓</th></tr></thead>
-            <tbody id="drive-final"></tbody>
-          </table>
-        </div>
-      </details>
     </section>
     <section class="scaling-intro" id="scaling" aria-label="Ours versus LoopMap">
       <div class="prose">
@@ -182,16 +145,18 @@
     </section>
     <section class="chapter" id="loop">
       <div class="prose">
-        <h2>What changes with each iteration?</h2>
-        <p>Two photos show rows of identical windows. To place the cameras, LoopMap needs to know which windows match. To tell the windows apart, it helps to know where the cameras were. Each iteration gives the model another chance to resolve that ambiguity.</p>
-        <p>LoopMap represents each square patch of a photo with a vector of features. Each view also gets a camera token to track its viewpoint and 16 register tokens to share information. An iteration runs 24 pairs of layers. Each pair first exchanges information within a photo, then across photos. In 19 of those pairs, patches can look for matches across views. In the other five, only camera and register tokens communicate across views.</p>
-        <p>The key to the loop is what survives an iteration. LoopMap mixes the updated features <em>z</em> with the original image and camera features <em>x</em>₀ and feeds them back through the same layers. A patch can reconsider its match in light of the rest of the scene while keeping the evidence from the original photo.</p>
+        <h2>LoopMap preliminaries</h2>
+        <p>Given overlapping photos, <a href="https://arxiv.org/abs/2612.10865">LoopMap</a> estimates where each camera was, which way it faced and how far away each surface was. The difficulty is that matching the same window across photos helps place the cameras, while knowing the camera positions helps distinguish one window from the next.</p>
+        <p>LoopMap revisits those matches by running the same network several times. It encodes each photo once into a set of patch features, with a camera token for the viewpoint and 16 register tokens for sharing information. Together these form the initial state <em>x</em>₀.</p>
+        <p>Each <strong>iteration</strong> runs 24 pairs of attention layers. Each pair exchanges information within photos and then across views. In 19 pairs, patches can look for matches in every photo. In the other five, only camera and register tokens communicate across views.</p>
+        <p>After iteration <em>k</em>, the updated features form the state <em>z</em>ₖ. A learned linear layer combines <em>z</em>ₖ with <em>x</em>₀ to start the next iteration. This lets the model reconsider a match using both the original image evidence and what it has learned about the scene.</p>
       </div>
       <figure class="wide" data-figure="loop"></figure>
       <div class="prose">
-        <p>Camera poses and depth maps are two separate predictions from those features. This lets us check the cameras as the loop runs and wait until the end to estimate depth at every pixel.</p>
-        <p>Simply cutting the loop short risks leaving ambiguous matches unresolved. The first comparison shows what happens when we give every scene four or eight iterations, or let LoopMap decide when to stop.</p>
-        <p>The method tables compare first calls on the same 35 scenes with 64 photos each. Speedups are relative to the first row. <strong>Higher AUC@3 is better</strong> for cameras. It rewards camera pairs with smaller angular errors up to 3°. <strong>Lower depth error is better</strong> and means the predicted distances are closer to the reference. Select <strong>Show changes</strong> for differences in percentage points.</p>
+        <p>From the second iteration onward, LoopMap adds the mean change in camera features to the mean change in patch features. It stops when the sum falls below 0.2 or it reaches 32 iterations. Separate prediction heads then read out cameras and depth from the final iteration.</p>
+        <h3>How much do later iterations help?</h3>
+        <p>A fixed budget saves time but can leave difficult matches unresolved. We compared four iterations, eight iterations and LoopMap’s default stopping rule on the same 35 scenes with 64 photos each.</p>
+        <p>Each method table reports first-call time and speedup relative to its first row. <strong>Higher AUC@3 is better.</strong> It rewards camera pairs with smaller angular errors up to 3°. <strong>Lower depth error is better.</strong> Select <strong>Show changes</strong> to see differences in percentage points.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
@@ -305,8 +270,7 @@
       <div class="prose">
         <h2>When can we stop?</h2>
         <p>A steady camera path is a reason to consider stopping. It can also be misleading. The cameras may barely move while the model is still working out which surfaces line up.</p>
-        <p>LoopMap measures how much the camera and patch features change between iterations and adds the two changes. It stops when the sum falls below 0.2 or the loop reaches 32 iterations.</p>
-        <p>We keep that rule and add a second way to stop in iterations 5–8. The camera estimates must agree twice in a row. The feature change must also be at most 0.8 and no more than 10% larger than in the previous iteration.</p>
+        <p>We keep <a href="#loop">LoopMap’s original stopping rule</a> and add a second way to stop in iterations 5–8. The camera estimates must agree twice in a row. The feature change must also be at most 0.8 and no more than 10% larger than in the previous iteration.</p>
         <p>Why keep the 0.8 limit? <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/RESULTS.md#why-keep-the-08-residual-limit">Removing just that limit</a> let 16 of 35 scenes finish earlier at 64 views. <strong>15 of those 16 lost camera accuracy.</strong></p>
       </div>
       <figure class="wide" data-figure="gate"></figure>

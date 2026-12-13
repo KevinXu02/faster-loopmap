@@ -20,7 +20,7 @@ We matched [1,920 original photographs](results/gallery-frames.json) to the firs
 
 ## Watch the loop converge
 
-[Inspect every iteration](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-all#passes) · [Download the earlier film](web/teaser.mp4) · [Reproduce the drive](benchmarks/teaser/README.md)
+[Inspect every iteration](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-only#gallery) · [Download the earlier film](web/teaser.mp4) · [Reproduce the drive](benchmarks/teaser/README.md)
 
 We ran both methods on the 1,024 images used in the [LoopMap KITTI 00 demo](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). Switch from iteration 1 to iteration 3 to see the predicted streets line up with the measured route. LoopMap’s route error fell from 80.53 to 3.75 metres. Both methods kept running for all 32 iterations. Our method took 418.98 seconds versus 775.54 for LoopMap (1.85×) on the same H200. [Compare the final accuracy](RESULTS.md#replaying-the-kitti-00-drive).
 
