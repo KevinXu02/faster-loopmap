@@ -6,7 +6,7 @@ For noncommercial research under the [FAIR license](LICENSE).
 
 [Open the private interactive benchmark](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site) or open [web/index.html](web/index.html) from a local checkout. Switch datasets, compare changes against the baseline, inspect the worst scenes and export CSV.
 
-[Read the illustrated guide](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html) · [Speed by view count](results/scale.json) · [Fusion and cache trials](results/oneshot-startup.json) · [Full MapAnything benchmark](results/full.json)
+[Read the illustrated guide](https://kevinxu02.github.io/blog/faster-loopmap/) · [Speed by view count](results/scale.json) · [Fusion and cache trials](results/oneshot-startup.json) · [Full MapAnything benchmark](results/full.json)
 
 ## Full MapAnything evaluation
 
