@@ -6,7 +6,7 @@
     dense4:'LoopMap, 4 iterations', last8:'LoopMap, 8 iterations', adaptive:'LoopMap, up to 32',
     shared:'Shared 25', near:'Nearest 25', merge:'Merge patches',
     flash4:'Separate programs', fused4:'Full search, fused',
-    unprotected:'Sample all heads', unweighted:'Skip weight correction', head:'Both safeguards',
+    unprotected:'Sample all heads', unweighted:'No weight correction', head:'Selective sampling',
     hybrid:'Hybrid throughout', finish:'Hybrid + dense finish',
     all8:'Average iterations 3–8', stable8:'Stable average',
     last:'Camera exit, last pose', stable:'Camera exit + average',

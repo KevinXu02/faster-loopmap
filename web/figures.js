@@ -73,7 +73,7 @@
 
       panel(12,163,193,66,test || stop,state) +
       text(108.5,181,'Change in camera slots',ink,14) +
-      text(108.5,198,'+ change in tiles',ink,14) +
+      text(108.5,198,'+ change in patches',ink,14) +
       text(108.5,219,'Sum &lt; 0.2   or   k = 32',test || stop ? state : ink,15,650) +
       wire('M206 207H254',259,207,0,stop,state) +
       text(232,198,'Stop',stop ? state : grey,13.5,600) +
@@ -94,10 +94,10 @@
         root.querySelector('[data-sweep]').setAttribute('transform',`translate(${pair*6} 0)`);
       },
       steps:[
-        ['First iteration','LoopMap turns each small image tile (a patch) into a list of numbers (a token). It builds the input x₀ once. In the first iteration (k = 1), each of 24 pairs of layers looks for matches within a photo, then across photos.'],
-        ['Next iteration','The letter k counts iterations. After iteration k, the last layer to compare photos returns its working memory, zₖ. The model mixes those numbers with the original x₀ and runs the same 24 pairs of layers again.'],
-        ['Check progress','Starting with iteration 2, measure how much the numbers in each token changed (root mean square error, RMSE). Add the averages for camera tokens, which describe viewpoints, and patch tokens. Skip the spare memory slots (registers).'],
-        ['Read the result','When the total change falls below 0.2 or k reaches 32, the loop stops. LoopMap uses the features saved in the final iteration to estimate where each camera was, which way it faced and the depth at each pixel.']
+        ['First iteration','LoopMap builds features x₀ once. Each of the 24 pairs of layers exchanges information within each photo, then across photos. A window seen from several angles can help place the cameras.'],
+        ['Next iteration','A better estimate of the scene can resolve an ambiguous match. After iteration k, LoopMap mixes the latest features zₖ with the original x₀ and runs the same layers again.'],
+        ['Check progress','How much is the scene still changing? Starting at iteration 2, LoopMap adds the mean change in camera features to the mean change in patch features. It measures each token’s change by its root mean square difference.'],
+        ['Read the result','When the change drops below 0.2 or the loop reaches iteration 32, LoopMap uses the final features to estimate camera poses and depth at every pixel.']
       ]
     }
   };
@@ -107,15 +107,15 @@
   figures.head = {
     name:'Sampling patches by attention head',
     steps:[
-      ['Cross-view matches','A patch in one view can attend to the same feature in another. The lines show candidate matches for a single query patch.'],
-      ['Focused heads','The strongest matches may occupy only a few patches. We keep every patch for the 55 heads with the most concentrated attention in our calibration scene.'],
-      ['Broad heads','For heads with more diffuse attention, we sample one patch in eight from each image. Every patch still has access to the camera token and all 16 register tokens per image.'],
-      ['Weight correction','With equal scores, sampling 8 of 64 patches reduces their combined attention from 79% to 32%. Scaling each sampled weight by eight before normalization restores the original share.'],
-      ['Other scenes','Across 83 scenes, blue shows how many of the 55 heads still exceeded the concentration threshold on average. Orange shows how many other heads also exceeded it.']
+      ['Cross-view matches','The patch on the left updates its features using a weighted average of candidates on the right. Which candidates could we skip without changing that average much?'],
+      ['Focused heads','The dark patches carry most of the weight. Skipping even one can change the update, so we keep every candidate for the 55 heads that concentrate their attention most.'],
+      ['Broad heads','When many patches contribute similar information, a sample can approximate the average. We take one candidate from each group of eight in every photo. All patches still get an update.'],
+      ['Weight correction','Here all scores are equal. Keeping 8 of 64 patches gives the 17 camera and register tokens much more influence. Multiplying each sampled patch weight by eight before normalization restores the original 79% share.'],
+      ['Other scenes','For a fair comparison across view counts, this chart uses the 83 scenes and clips available at all four sizes. Blue counts focused heads on the fixed list. Orange counts focused heads we still sample. Both are averages per input.']
     ],
     draw(i) {
       if (i===4) return text(200,26,'How many heads meet the threshold?',ink,16,650) +
-        text(26,54,'Photos',grey,13,600,'start') + text(127,54,'Kept from 55',blue,13,600) +
+        text(26,54,'Photos',grey,13,600,'start') + text(127,54,'On list of 55',blue,13,600) +
         text(336,54,'Outside list',orange,13,600) +
         all(MEASURED.overlap.length,j=>{
           const [n,hit,miss]=MEASURED.overlap[j], y=83+42*j;
@@ -151,23 +151,23 @@
   };
 
   figures.selection = {
-    name:'How to pick fewer photos or group similar image tiles',
+    name:'How to pick fewer photos or group similar image patches',
     steps:[
-      ['One shared set','Similar photos sit close together here. Pick 25 blue dots spread across the diagram. Use that set for every search. Bars show the attention each selection captures on average across 83 scenes of 96 photos each.'],
+      ['One shared set','Photos that look alike sit close together. A spread of 25 photos gives every view the same references. The bars show how much attention each choice captures across 83 scenes of 96 photos each.'],
       ['Similar photos','The orange ring marks the photo looking for matches. “Nearest” keeps it and its 24 most similar photos. “Shared + self” swaps it into the shared 25 if missing. All three methods get 25 photos.'],
-      ['Group tiles','Imagine four tiles showing the same blank wall. We can search once for the group and send the same update back to all four tiles. Each keeps its own starting description.'],
+      ['Group patches','Four patches of the same blank wall may need similar updates. We can run one search for the group and give each patch the same update while keeping its original features.'],
       ['All 83 scenes','Each bar compares two sets of 25 photos for one scene. A gain of 10 means the nearest photos received 10 percentage points more of the model’s attention. The shared set won in just one scene.']
     ],
     draw(i) {
       if (i===2) {
         const colors = [blue,orange,teal];
-        return text(200,28,'Twelve tiles can share three searches',ink,16,650) +
+        return text(200,28,'Twelve patches can share three searches',ink,16,650) +
           all(12,j=>{
             const group = [0,1,0,0,2,1,1,2,0,1,2,2][j], y=53+j*12, y2=65+51*group;
             return path(`M72 ${y}C130 ${y} 131 ${y2} 172 ${y2} M228 ${y2}C269 ${y2} 270 ${y} 328 ${y}`,colors[group],1.25,wave(j)) +
               rect(53,y-4,19,8,colors[group]) + rect(328,y-4,19,8,colors[group]);
           }) + all(3,k=>rect(172,48+k*51,56,34,colors[k],4)+text(200,70+k*51,'× 4',white)) +
-          text(61,222,'12 tiles') + text(200,222,'3 groups') + text(339,222,'12 updates');
+          text(61,222,'12 patches') + text(200,222,'3 groups') + text(339,222,'12 updates');
       }
       if (i===3) {
         const gains = MEASURED.gains;
@@ -212,15 +212,15 @@
   };
 
   figures.hybrid = {
-    name:'How the hybrid method chooses which tiles to compare',
+    name:'How the hybrid method chooses which patches to compare',
     steps:[
-      ['Group tiles','Early layers keep every tile in the photo looking for matches. Green dots summarize similar tiles from each photo, including that one. Larger groups have more influence. Orange camera and memory slots stay separate.'],
-      ['Shift the grid','Keep every tile in the first photo. In the others, keep a 3 × 3 square in each 4 × 4 region before layer 18, then in each 5 × 5 region. Shift the square between photos so different details survive.'],
-      ['Keep detail','The four blue marks show where we keep every tile to protect fine matches. These are layers 12, 13, 15 and 16, counting from zero. The five orange layers only exchange camera and memory information.'],
-      ['Final check','Once the model is ready to stop, give it one more iteration. All 19 layers that compare image tiles across photos can check every tile again. This last iteration counts toward the limit.']
+      ['Group patches','Nearby patches may show the same surface. The early layers keep the current photo in detail and group similar patches in each photo. Larger groups of patches have more weight. Orange marks camera and register tokens.'],
+      ['Shift the grid','Sampling the same grid in every view could repeatedly miss a detail. Keep the first photo intact. In other views shift a 3 × 3 sample within each 4 × 4 region before layer 18 and each 5 × 5 region later.'],
+      ['Keep detail','To preserve fine matches, four layers in blue keep every patch. These are layers 12, 13, 15 and 16, counting from zero. The five orange layers only exchange camera and register information across photos.'],
+      ['Final check','A missed detail may be easier to match now that the cameras have settled. We restore all candidates in all 19 layers that compare patches across photos. This final iteration counts toward the limit.']
     ],
     draw(i) {
-      const titles = ['Keep the detail in one photo','Shift the sample across photos','Protect four layers from sampling','Final iteration · check every tile'];
+      const titles = ['Keep the detail in one photo','Shift the sample across photos','Protect four layers from sampling','Final iteration · check every patch'];
       return text(200,25,titles[i],ink,16,650) +
         all(3,f=>{
           const x=20+125*f, exact = i>=2 || (i===0 ? f===1 : f===0);
@@ -237,20 +237,20 @@
           const full = [12,13,15,16].includes(j) || i===3;
           return rect(21+15*j,195,12,9,special ? orange : full ? blue : line,1);
         }) : '') +
-        text(200,226,['Green dots group similar image tiles','Keep 3 × 3 tiles out of each 5 × 5 region',
-                      'Four full searches · five skip image tiles','All 19 layers can search every tile'][i],grey,14);
+        text(200,226,['Green dots group similar image patches','Keep 3 × 3 patches out of each 5 × 5 region',
+                      'Four full searches · five skip image patches','All 19 layers can search every patch'][i],grey,14);
     }
   };
 
   figures.fusion = {
     name:'How combining GPU programs saves trips to memory',
     steps:[
-      ['Two programs','A small program on the GPU is called a kernel. Here the first puts search requests and candidate descriptions on a common scale. The second reads those numbers back from GPU memory to add position information.'],
-      ['Join the steps','One program does both jobs. It rescales the numbers, then rotates pairs of them as needed to record where each tile sits. It uses 32-bit arithmetic (FP32) and stores the results in 16 bits (BF16).'],
-      ['Scale and add','A layer suggests an update to the current numbers. One GPU program multiplies the update by a scale and adds it to the old numbers. Small rounding differences can grow with each iteration.'],
-      ['Skip a copy','Five layers compare only camera and memory slots across photos. We send the orange dots directly to those layers. The blue image tiles stay in place, so we avoid copying the whole grid.'],
+      ['Two programs','The first GPU kernel normalizes the features used for matching. The second immediately needs them to encode position. Running them separately adds a write to GPU memory and a read back.'],
+      ['Join the steps','One kernel normalizes the features and rotates pairs of values to encode the patch position. It computes in 32 bits (FP32) and stores the result in 16 bits (BF16).'],
+      ['Scale and add','An update has to be scaled before it can be added to the old features. Doing both in one kernel saves another trip to memory. Small rounding differences can grow across iterations.'],
+      ['Skip a copy','Five layers only exchange information between camera and register tokens across views. We send just those orange dots to the layers and leave the blue patches in place.'],
       ['Reuse code','Preparing GPU code takes time. We tell the program the input size when it runs, so it can handle several image sizes without rebuilding. The --no-fuse option runs separate PyTorch operations.'],
-      ['First run','Each blue bar is a head, one independent search for matches. Different group sizes can make the GPU library cuDNN plan each search separately. We skip this setup and use FlashAttention when available.']
+      ['First run','Some layers have more heads doing a full search than others. Preparing a cuDNN plan for each size can slow down the first reconstruction. We use FlashAttention where available.']
     ],
     draw(i) {
       if (i===5) return text(200,27,'One scene, several search sizes',ink,16,650) +
@@ -272,7 +272,7 @@
                    all(6,k=>dot(30+271*j+k*13,90,4.6,orange,wave(k+j)))) +
         flow('M103 90H146 M254 90H293',orange) + arrow(294,90,0,orange) +
         box(146,70,108,40,'Attention',clay,'#973f1d') +
-        flow('M103 142H293') + arrow(294,142) + text(200,165,'Tiles stay unchanged',grey,13) +
+        flow('M103 142H293') + arrow(294,142) + text(200,165,'Patches stay unchanged',grey,13) +
         text(64,202,'Input') + text(334,202,'Output');
       if (i===2) return text(200,29,'Scale and add in one operation',ink,16,650) +
         box(20,61,100,41,'Old numbers',ash,ink) + box(20,127,100,41,'Update',sky) +
@@ -306,9 +306,9 @@
   figures.ensemble = {
     name:'Camera averaging and a single depth prediction',
     steps:[
-      ['Track cameras','Each curve shows one guess at the camera path, with a dot for each photo. The camera head is the part of LoopMap that makes these guesses. Here we run it in iterations 3 through 8.'],
-      ['Line them up','Two paths can describe the same walk at different sizes and angles. Use the first camera to align directions. Center the paths and match their sizes. Average the cameras, then restore the scale of the final path.'],
-      ['Check agreement','Start at iteration 8 and walk backward until camera position, direction or zoom changes too much. Here iterations 6–8 agree. If 7 and 8 disagree, use 8 alone.'],
+      ['Track cameras','Each curve estimates the same route, with one dot per photo. To see whether the route is still changing, we read out the cameras at iterations 3 through 8. Depth can wait until the end.'],
+      ['Line them up','Two estimates of the same route can differ in scale and orientation. Use the first camera to align the axes, center the paths and match their scales. After averaging, restore the last path’s scale.'],
+      ['Check agreement','Earlier estimates can pull a good route off course. Start at iteration 8 and work backward until position, direction or zoom changes too much. Here iterations 6–8 agree. If 7 and 8 disagree, use 8 alone.'],
       ['Depth once','Only iteration 8 estimates depth at every pixel. The camera tells us which way to look, and depth tells us how far into the scene to go. Changing the camera can move a 3D point even when depth stays the same.']
     ],
     draw(i) {
@@ -342,10 +342,10 @@
   figures.gate = {
     name:'Stopping rules on 35 scenes with 64 views each',
     steps:[
-      ['LoopMap','Each bar tracks one of 35 scenes, with 64 photos per scene. Its height shows how many iterations LoopMap ran (K). Bars that reach 32 used the full budget. Follow the same bars across the next steps.'],
-      ['Camera check','In iterations 5–8 we can also stop if the cameras barely move twice in a row and the internal numbers change little enough. Gray shows iterations saved. Here we use only the last camera estimate.'],
+      ['LoopMap','Some scenes settle quickly. Others use the full budget. Each of the 35 bars shows the iteration count for one scene at 64 views. Follow the same scene across the next steps.'],
+      ['Camera check','A steady camera path can hide changes elsewhere. In iterations 5–8 we check both the last two camera updates and the change in internal features. Gray shows iterations saved using the last camera prediction alone.'],
       ['Average','Stop at the same iteration and average the final camera estimates that agree. AUC@5 rewards camera pairs with small angular errors, measured up to 5°. Blue shows gains over the last estimate alone. Orange shows losses.'],
-      ['Ours','We search fewer tiles in the middle iterations and check all tiles again at the end. Gray shows iterations saved compared with LoopMap. Orange shows extra iterations. Two bars of equal height can still take different times.']
+      ['Ours','We search fewer patches in the middle iterations and check all patches again at the end. Gray shows iterations saved compared with LoopMap. Orange shows extra iterations. Two bars of equal height can still take different times.']
     ],
     draw(i) {
       const rows = MEASURED.gates, changes = i===2;
@@ -372,10 +372,10 @@
   figures.stack = {
     name:'An example of finishing after six iterations',
     steps:[
-      ['Full search','Each column shows one iteration. White squares show the tiles available for matching. Start with all tiles so the model can find the same window in distant photos. We combine GPU operations in every iteration.'],
-      ['Sample tiles','In iterations 2–5, heads that rely on a few precise matches still search every tile. The others search a sample and give each sampled tile extra weight. We start estimating cameras in iteration 3.'],
-      ['Request a stop','Here the cameras settle by iteration 5. A change below 0.2 in the model’s internal numbers can also trigger the final iteration. If neither test succeeds, we reserve iteration 32 for that final check.'],
-      ['Final check','In iteration 6 every tile can look for matches everywhere again. Estimate depth just once. Average the final camera estimates that agree. If the cameras jump in the last iteration, use only the newest estimate.']
+      ['Full search','With no previous estimate, even a distant photo may contain a crucial match. We begin with every candidate available. Each column is one iteration. White squares show the candidates used for matching.'],
+      ['Sample patches','In iterations 2–5, the 55 focused heads still search every patch. The other heads sample candidates and increase their weights. We start tracking cameras in iteration 3.'],
+      ['Request a stop','Here the cameras settle by iteration 5. An internal feature change below 0.2 can also trigger the final iteration. If neither test succeeds, we reserve iteration 32 for the final check.'],
+      ['Final check','Iteration 6 gives each patch one last chance to find a missing match. We decode depth once and average recent cameras that agree. If the final estimate jumps, we use it alone.']
     ],
     draw(i) {
       const through = [1,4,5,6][i], x = j=>119+47*j;
@@ -390,22 +390,22 @@
               return rect(x(j)-14+(k%4)*7.5,73+(k>>2)*7.5,5.5,5.5,!on ? line : full || k===5+j||k===12 ? white:'#638ff1',.5);
             });
         }) +
-        ['Tile search','Camera','Depth'].map((t,k)=>text(16,[93,137,172][k],t,grey,14,550,'start')).join('') +
+        ['Matching','Camera','Depth'].map((t,k)=>text(16,[93,137,172][k],t,grey,14,550,'start')).join('') +
         all(6,j=> j>=2 && j<through ? camera(x(j),141,0,blue,.93) : path(`M${x(j)-4} 132h8`,line)) +
         all(6,j=>j===5 && i===3 ? rect(x(j)-12,155,24,22,orange,2,'none',pulse) : path(`M${x(j)-4} 166h8`,line)) +
         (i===2 ? rect(x(4)-22,43,44,102,'none',5,orange,'stroke-width="2"') : '') +
-        rect(16,190,359,32,pale,4) + text(195,211,['All tiles','Sample some tiles','Cameras settle','Check all tiles'][i]+' · combined GPU steps',blue,14,600);
+        rect(16,190,359,32,pale,4) + text(195,211,['All patches','Sample some patches','Cameras settle','Check all patches'][i]+' · combined GPU steps',blue,14,600);
     }
   };
 
   figures.shortcuts = {
     name:'Four ways to change the path to a fixed point',
     steps:[
-      ['Usual step','Imagine two numbers hold everything the model knows. They set the position of a dot. Each iteration shrinks them at different rates. At the green ring the next iteration leaves the dot still. That is a fixed point.'],
+      ['Usual step','If each correction is smaller than the last, could we jump to the end? Here two coordinates represent the model’s features. The green ring marks a fixed point where another iteration leaves the dot in place.'],
       ['Aitken','Watch how the last two moves changed in size and direction. Aitken uses them to estimate how much farther to go along the latest direction. A longer step may help one coordinate more than the other.'],
       ['Anderson','Anderson mixes recent results to find a point that would barely move in the next iteration. Three results are enough to reach the ring in this simple example. A real model can miss.'],
       ['Broyden','Broyden watches how the model’s suggested move changes after one step. It uses that change to work backward from the goal and predict a better next move.'],
-      ['Average states','The orange dot averages the first three positions and falls behind the latest one. Here each position stands for the model’s internal numbers, or latent state. Our camera average uses the predicted cameras.']
+      ['Average states','Averaging the first three states leaves the orange dot behind the most recent estimate. The combined method averages only camera predictions that agree and feeds the latest features back into the loop.']
     ],
     draw(i) {
       // F(x,y)=(.66x,.38y), starting at (1,1). Aitken and Broyden

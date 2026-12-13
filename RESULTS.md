@@ -65,8 +65,22 @@ In the separate [173-input camera replay](results/guard-ablation.json), 15 input
 We ran 840 fresh first calls at 64 views. Each scene used a random method order on the same H200. The full combination ran 2.09× faster than adaptive LoopMap (20.51 → 9.82 s). Mean local camera AUC@3 went from 87.900 to 88.201 and depth AbsRel from 2.494% to 2.498%. The same inputs and outputs in the independent timing sweep below gave 2.04×. The timings are separate measurements.
 
 - Choosing the nearest 25 views captured more attention than one shared selection on 82 of 83 inputs at 96 views. Restricting actual attention to the neighbors hurt AUC@3 on all 35 reconstruction inputs at 64 views.
-- At four iterations, protecting the focused attention heads and correcting the sampled weights cut mean time from 4.06 to 2.64 seconds (1.54×). AUC@3 fell 0.39 points. On 36 outdoor clips at 96 views, an average of 49.5 out of 55 protected heads met the original criterion again. This measures attention patterns only.
+- At four iterations, protecting the focused attention heads and correcting the sampled weights cut mean time from 4.06 to 2.64 seconds (1.54×). AUC@3 fell 0.39 points. Across 350 inputs from 94 other scenes and clips, 17,055 of the 18,748 measurements above the concentration threshold came from heads on the fixed list (91.0%). Per input, an average of 48.7 of the 55 listed heads and 4.8 unlisted heads met the threshold. This measures attention patterns only.
 - On a [separate native 64-view draw](benchmarks/GATE.md), adding stable camera averaging to the dense early exit gained 0.168 AUC@5 points on ScanNet++ and 0.014 on TartanAir. Both variants used identical raw depth and stopped on the same iterations. Our full method gained 0.202 AUC@5 points over original LoopMap on ScanNet++ and lost 0.151 on TartanAir. Mean point error on TartanAir rose 0.397 percentage points.
+
+## Choosing the patch sampling rate
+
+When many patches contribute similar features, a sample can approximate their weighted average. The 55 heads with the most concentrated attention still compare every patch. For a sampling fraction *f* on the other 249 heads, the share of global patch-to-patch comparisons is (55 + 249 × *f*) / 304. This count excludes camera and register tokens, within-image layers and decoding.
+
+We compared rates on the same 96 views of each of three Berlin rooms at 512 × 288, including the room used to select the 55 heads. Each configuration ran four fixed iterations with fused kernels and weight correction on one H200. Times are means of per-room medians from three synchronized runs after one warmup. The accuracy columns are means over rooms.
+
+| Sample per photo | Patch comparisons left | Seconds ↓ | AUC@3 ↑ | Depth AbsRel % ↓ |
+|---|---:|---:|---:|---:|
+| 1/4 | 38.6% | 2.272 | 89.522 | 1.133 |
+| 1/8 | 28.3% | 1.958 | 89.119 | 1.136 |
+| 1/16 | 23.2% | 1.802 | 88.892 | 1.135 |
+
+Moving from 1/4 to 1/8 saved 0.31 seconds for a loss of 0.40 AUC@3 points. Moving to 1/16 saved a further 0.16 seconds and cost another 0.23 points. We chose 1/8 as a compromise. The larger first-call comparison above tests the effect of head selection and weight correction at that rate. Finding the best rate across datasets would require a separate sweep.
 
 ## Speed by input size
 
