@@ -21,6 +21,7 @@ for method in loopmap faster; do
   python -m benchmarks.teaser.drive --output "$br" --checkpoint "$CHECKPOINT" --method "$method" --replay
 done
 python -m benchmarks.teaser.drive_report --root "$br" --output results/kitti.json
+cp results/kitti.json runs/kitti/route.json
 python -m web.drive
 ```
 
@@ -65,4 +66,4 @@ We replay the hidden states to decode early camera and depth predictions outside
 
 For the rooms, each iteration is aligned by camera centers and unprojected onto a common viewing path. The inspector keeps its viewpoint fixed across iterations. The same spatial cuts and display filters apply on both sides. Rotation and translation-direction errors are medians over noncoincident ordered pairs in degrees. Depth AbsRel uses a scale fitted to camera centers. SMERF has sparse COLMAP observations and Hypersim has dense depth. All errors are measured before display filtering.
 
-The closing chart shows the ratio of mean times on 35 scenes at each size. Its second line includes Python startup, imports and model loading. Neither series includes rendering, scoring or the four film examples.
+The closing chart compares mean first-call times on 35 scenes at each size. The timer starts with the model loaded and excludes rendering and scoring. The four film examples are separate from that benchmark.

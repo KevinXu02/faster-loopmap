@@ -178,6 +178,7 @@ def build(root):
         metadata=settings,
         views=64,
         max_steps=32,
+        camera_check_iterations_inclusive=[5, 31],
         sets_per_scene=1,
         seed_offset=0,
         count=len(inputs),

@@ -45,21 +45,24 @@ depth hashes, and dense stopping decisions. Run
 `python -m pytest -q tests/test_gate_transfer.py` to check the released report
 and the audit's mismatch handling without the source datasets.
 
-## How long should we check the cameras?
+## Camera stopping rule
 
-The [extended-window report](../results/late-exit.json) repeats the combined
-policy above with the last eligible camera check moved from iteration 8 to 31.
+The default camera rule checks every iteration from 5 through 31.
 The first eligible check stays at 5, after the camera estimates at 3, 4 and 5.
-The feature cutoff of 0.2 applies throughout the loop. A decision at iteration
-*k* triggers a full search at *k* + 1. At 31 the final iteration would run
-anyway. To reproduce after the original six `oneshot` shards, run
+The feature cutoff of 0.2 applies throughout the loop. With full attention,
+the camera check can end the run immediately. With sparse intermediate
+iterations, a decision at *k* triggers one full iteration at *k* + 1. A
+decision at 31 therefore uses the entire budget. To isolate the window length, use the following optional paired
+control. The shorter window is confined to this comparison.
 
 ```bash
 for i in 0 1 2 3 4 5; do
+  python -m benchmarks.late_exit --short-window --checkpoint "$CKPT" --data-root "$DATA" \
+    --output runs/short-exit --index "$i" --workers 2
   python -m benchmarks.late_exit --checkpoint "$CKPT" --data-root "$DATA" \
     --output runs/late-exit --index "$i" --workers 2
 done
-python -m benchmarks.guard_transfer report --late
+python -m benchmarks.guard_transfer report --late --original runs/short-exit
 ```
 
 ## Eight-iteration curves and first calls
@@ -71,7 +74,9 @@ study. Run from the repository root with the original reports in `results/`.
 The trace job can run as 12 disjoint shards with indices 0 through 11 by
 changing `--shards` and `--index`. Each first-call job launches a fresh
 process per variant in randomized order on one GPU. The two adaptive
-methods use the normal 32-iteration limit. The other five use exactly four
+methods use the normal 32-iteration limit. When both are requested, the
+`oneshot` control in this paired test ends camera checks at 8 and `late` uses
+the production default. The other five use exactly four
 iterations, with full attention in the last.
 
 ```bash

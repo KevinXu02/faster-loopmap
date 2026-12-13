@@ -10,35 +10,35 @@ For noncommercial research under the [FAIR license](LICENSE).
 
 ## Full MapAnything evaluation
 
-Across 3,840 paired inputs, the camera score changed by +0.010 points, relative depth error by −0.067 percentage points and 3D point error by −0.207 percentage points. Reconstruction ran **2.34× faster** on the 3,710 matched inputs timed after warmup. With 16–100 views the speedup was **2.37×**. The [dataset breakdown](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-all#results) shows where point accuracy fell even as camera accuracy rose. See the [complete dashboard](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/index.html?v=gallery-all#full) for individual scenes.
+Across 3,840 paired inputs, the camera score changed by +0.011 points, relative depth error by −0.068 percentage points and 3D point error by −0.211 percentage points. Reconstruction ran **2.60× faster** on 3,710 paired inputs timed after warmup. With 16–100 views the speedup was **2.64×**. See the [dataset breakdown](https://kevinxu02.github.io/blog/faster-loopmap/#results).
 
 ## Interactive 3D reconstructions
 
-[Compare by iteration or elapsed time](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-all#gallery) · [Explore attention](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-all#attention) · [Reproduce the four scenes](benchmarks/teaser/GALLERY.md)
+[Compare by iteration or elapsed time](https://kevinxu02.github.io/blog/faster-loopmap/#gallery) · [Explore attention](https://kevinxu02.github.io/blog/faster-loopmap/#attention) · [Reproduce the four scenes](benchmarks/teaser/GALLERY.md)
 
 We matched [1,920 original photographs](results/gallery-frames.json) to the first four scenes on the [LoopMap project page](https://facebookresearch.github.io/loopmap/#recon-intro). The gallery replays both first inferences on a shared clock. Orbit, pan and zoom both reconstructions together, or switch to the same iteration. [See the four speedups and accuracy changes](RESULTS.md#four-interactive-reconstructions). The separate attention viewer shows measured weights in the unmodified model.
 
 ## Watch the loop converge
 
-[Inspect every iteration](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-only#gallery) · [Download the earlier film](web/teaser.mp4) · [Reproduce the drive](benchmarks/teaser/README.md)
+[Inspect every iteration](https://kevinxu02.github.io/blog/faster-loopmap/#gallery) · [Download the comparison film](web/teaser.mp4) · [Reproduce the drive](benchmarks/teaser/README.md)
 
-We ran both methods on the 1,024 images used in the [LoopMap KITTI 00 demo](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). Switch from iteration 1 to iteration 3 to see the predicted streets line up with the measured route. LoopMap’s route error fell from 80.53 to 3.75 metres. Both methods kept running for all 32 iterations. Our method took 418.98 seconds versus 775.54 for LoopMap (1.85×) on the same H200. [Compare the final accuracy](RESULTS.md#replaying-the-kitti-00-drive).
+We reran both methods on all 1,024 images from the [LoopMap KITTI 00 demo](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). Both used 32 iterations. Our method took 426.70 seconds versus 794.38 for LoopMap (1.86×) on one H200. [See clocks and scores](results/gallery.json).
 
-[Per-method comparisons](results/components.json) cover 24 variants on 35 scenes with 64 views each. The full combination reduced mean first-call time from 20.51 to 9.82 seconds (2.09×). A separate [MapAnything test](benchmarks/GATE.md) checks whether the camera and depth results transfer to a different draw of 64 views.
+[Method comparisons](results/components.json) cover 24 variants on 35 scenes with 64 views each. The full combination reduced mean first-call time from 20.54 to 9.05 seconds (2.27×). A [separate test](benchmarks/GATE.md) evaluates another draw of 64 views.
 
 ## First-call speed by view count
 
 [![First-reconstruction speedup over LoopMap for 16 to 100 images on the same 35 scenes](results/scale.svg)](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html#scaling)
 
-Mean first-call latency dropped from 7.78 to 4.02 seconds at 32 views, 20.48 to 10.05 at 64 and 42.56 to 18.74 at 100. Across all seven sizes the speedup was **2.16×**. The timer starts with the model loaded.
+Mean first-call latency dropped from 7.75 to 3.54 seconds at 32 views, 20.48 to 9.14 at 64 and 42.35 to 17.24 at 100. Across all seven sizes the speedup was **2.38×**. The timer starts with the model loaded.
 
 The same 35 scenes contribute at every size. Each method runs once in a fresh process on the same H200 per pair, with Triton kernels cached on disk. [Explore each dataset](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#scale) or [inspect all 245 pairs](results/scale-pairs.json).
 
 ## Choosing a configuration
 
 - For **one scene per process**, try `--method oneshot`. Keep Triton's cache on persistent storage. This path avoids cuDNN attention plan setup for many different head layouts. Other cuDNN operations remain available. Try `--no-fuse` for short runs or machines without a reusable Triton cache. The number of views alone does not predict where the fastest method changes.
-- For **repeated calls**, `--method stack` uses normal PyTorch attention dispatch. Its dense first and last iterations surround sparse iterations. The original 108-input study, including the camera ablation, used commit [c535fe1](https://github.com/KevinXu02/faster-loopmap/tree/c535fe1). Our final test uses the same 108 ordered inputs. The two paths can return different predictions and stop on different iterations.
-- To keep the adaptive budget available while cutting compute, try `--method camera --max-steps 32 --early-exit`. This selects stable averaging by default. On new 16-view samples the speedups were 1.41× on ScanNet++ v2, 1.17× on ETH3D and 1.03× on TartanAir v2 WB.
+- For **repeated calls**, `--method stack` uses normal PyTorch attention dispatch. Its full first and last iterations surround sparse iterations. Different attention kernels can change predictions and stopping times.
+- For adaptive inference with full attention, try `--method camera --max-steps 32 --early-exit`. The camera check runs from iteration 5 through 31 with stable averaging.
 - For a tight latency budget on long room sequences, use eight iterations and a camera ensemble. The fused version ran 4.80× faster than upstream adaptive on the three 96-view Berlin rooms. Sparse depth AbsRel increased from 1.016% to 1.106%.
 - For uncertain geometry, start with `--method camera --max-steps 32 --window stable`. This preserves the original stopping criterion. Leave fusion off when depth is critical. We observed a large depth regression on one OldScandinavia sample even at 32 fused iterations.
 - For a four-iteration budget in the original full sweep, `head` delivered 2.47× and `hybrid` 1.89× over the dense baseline across 3,840 paired MapAnything inputs. The respective AUC@5 costs were 0.52 and 0.39 points. See [results and caveats](RESULTS.md).
@@ -93,7 +93,7 @@ The CLI defaults to `hybrid`. Choose the method explicitly for comparisons. Use 
 | CLI | Inference |
 |---|---|
 | `oneshot` | **Ours**. Combined stack with scoped FlashAttention, memory-efficient and math backends. Avoids cuDNN attention plan creation on the first call. |
-| `stack` | Full first iteration, head-aware sparse middle iterations and one full final correction. Uses stable camera averaging and decodes depth once. Both combined paths take `--max-steps` (default 32, minimum 3). Both enable fusion unless `--no-fuse` is set. |
+| `stack` | Full first iteration, head-aware sparse middle iterations and one full final correction. Uses stable camera averaging and decodes depth once. Both check the last three cameras at every iteration from 5 through 31. Both take `--max-steps` (default 32, minimum 3). Both enable fusion unless `--no-fuse` is set. |
 | `dense` | Upstream adaptive inference. Default upper limit of 32 iterations. |
 | `head` | `resparse.head+fused@pose`. Preserve concentrated heads and special queries. Sample roughly one eighth of patch keys on other heads and correct the mass of sampled keys. |
 | `hybrid` | `hybrid+fused/dense+fused@pose.fast`. Use local and pooled context early, protect matching layers, then thin patch keys. Reserve one full-attention iteration for the finish. |
@@ -103,14 +103,14 @@ The original Head and Hybrid paths use the upstream latent cutoff and can also s
 
 Camera predictions use view 0 axes, mean-centered trajectories and RMS scale normalization. The rotation mean is projected onto SO(3), intrinsics are averaged and translations are expressed in final-iteration units. Depth is untouched. Points are recomputed using the selected cameras. There is no latent averaging.
 
-- `--window last` returns the upstream final camera and point decoder directly. With early exit, intermediate camera probes stop after iteration 8.
+- `--window last` returns the upstream final camera and point decoder directly. With early exit, intermediate camera probes continue through iteration 31 or until a stopping rule fires.
 - `--window all` uses all camera predictions from iteration 3.
 - `--window last3` uses up to three trailing predictions.
 - `--window stable` uses the longest trailing run with consecutive changes below 0.15° RMS rotation, 0.005 RMS normalized center displacement and 0.005 RMS log focal change. It falls back to the final prediction on an unstable last transition. This changes the averaging window only.
 
 If the latent cutoff fires before iteration 3, only the final camera is used. Without `--early-exit`, adaptive camera inference uses the stock stopping criterion. Fused floating-point changes can move the stopping time.
 
-With `--early-exit`, the stock latent rule always has priority. At iterations 5 through 8 only, a second rule can terminate if the last two camera transitions meet all three stability thresholds, the latent residual is at most 0.8 and it has risen by at most 10% since the last iteration. If these conditions fail, the original rule and cap remain in force. The output records `exit_reason` (latent, camera or cap) and `averaged_cameras`. Python callers set `steps=32, adaptive=True, window="stable", early_exit=True`. The extra decision uses only the observed predictions, without reference cameras or intermediate depth decoding.
+With `--early-exit`, the stock latent rule always has priority. At each iteration from 5 through 31, a second rule can terminate if the last two camera transitions meet all three stability thresholds, the latent residual is at most 0.8 and it has risen by at most 10% since the last iteration. If these conditions fail, the original rule and cap remain in force. The output records `exit_reason` (latent, camera or cap) and `averaged_cameras`. Python callers set `steps=32, adaptive=True, window="stable", early_exit=True`. The extra decision uses only the observed predictions, without reference cameras or intermediate depth decoding.
 
 In the combined paths, a camera or latent exit requests one final dense correction inside the cap. The output includes this iteration. An exit reason describes the decision on the previous iteration. On a sparse-to-dense jump the stable suffix can shrink to one camera. The combined paths use no latent extrapolation, caching of scene features or retraining.
 

@@ -15,7 +15,7 @@ ERRORS = {"rotation_median_deg", "translation_median_deg", "depth_abs_rel"}
 # Input views, playback rate, early exit reason and cameras averaged.
 SHOTS = {
     "nyc_living_room": (64, 2, "camera", 1),
-    "study": (96, 3, "cap", 30),
+    "study": (96, 3, "camera", 18),
     "ai_031_008": (64, 1, "latent", 3),
 }
 

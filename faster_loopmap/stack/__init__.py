@@ -49,7 +49,7 @@ def reconstruct_stack(mapper, images, *, max_steps=32, fused=True):
     """Optionally fuse kernels and sample patch keys on interior passes.
 
     Establish correspondences at full resolution on pass one. The original
-    latent threshold or the camera gate on passes 5–8 can end the sparse
+    latent threshold or the camera gate on iterations 5–31 can end the sparse
     phase. Always spend one pass *inside* the budget on full attention,
     decode depth there and keep only the stable suffix of camera predictions.
 

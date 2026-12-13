@@ -213,7 +213,7 @@
     if (window.LOOP_CLOUDS?.[id]) return Promise.resolve(window.LOOP_CLOUDS[id]);
     if (!cache.has(id)) {
       const script=document.createElement("script");
-      script.src="cloud-"+id+".js?v=sky4";
+      script.src="cloud-"+id+".js?v=window31";
       const pending=new Promise((resolve,reject)=>{
         script.onload=()=>{
           script.remove();

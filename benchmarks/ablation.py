@@ -36,7 +36,7 @@ def check_pair(ref, stable, last, stack):
     if stable["signals"] != ref["signals"][: k - 1] or k > ref["passes"]:
         raise ValueError("Unexpected dense trajectory")
     if stable["exit_reason"] == "camera":
-        if not 5 <= k <= 8 or stable["averaged_cameras"] < 3:
+        if not 5 <= k <= 31 or stable["averaged_cameras"] < 3:
             raise ValueError("Bad early exit")
     elif k != ref["passes"]:
         raise ValueError("Changed fallback budget")
@@ -48,7 +48,7 @@ def check_pair(ref, stable, last, stack):
             or len(row["signals"]) != row["passes"] - 1
         ):
             raise ValueError("Invalid exit records")
-    if stack["exit_reason"] == "camera" and not 6 <= stack["passes"] <= 9:
+    if stack["exit_reason"] == "camera" and not 6 <= stack["passes"] <= 32:
         raise ValueError("Missing dense finish")
 
 
@@ -143,7 +143,7 @@ def compare(root, hard=False, previous=None, *, oneshot=False):
                 row = rows["oneshot"][i]
                 if (
                     row["exit_reason"] == "camera"
-                    and not 6 <= row["passes"] <= 9
+                    and not 6 <= row["passes"] <= 32
                     or not 1 <= row["averaged_cameras"] <= row["passes"] - 2
                     or len(row["signals"]) != row["passes"] - 1
                 ):

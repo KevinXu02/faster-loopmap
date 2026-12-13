@@ -6,7 +6,7 @@ from statistics import fmean
 
 import pytest
 
-from benchmarks.late_exit import extended
+from benchmarks.late_exit import short_window
 from benchmarks.refinement_report import summarize, web_data
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,13 +19,13 @@ def test_camera_window(monkeypatch):
 
     monkeypatch.setattr(ensemble, "suffix_length", lambda *_: 3)
     cameras = [torch.zeros(1)] * 3
-    for step in range(3, 32):
+    for step in range(3, 34):
         signals = [0.7] * (step - 1)
-        assert ensemble.may_exit(cameras, (), signals) == (5 <= step <= 8)
-        assert extended(cameras, (), signals) == (step >= 5)
-    assert not extended(cameras, (), [0.81] * 12)
-    assert not extended(cameras, (), [0.5] * 11 + [0.56])
-    assert not extended(cameras[:2], (), [0.5] * 12)
+        assert short_window(cameras, (), signals) == (5 <= step <= 8)
+        assert ensemble.may_exit(cameras, (), signals) == (5 <= step <= 31)
+    assert not ensemble.may_exit(cameras, (), [0.81] * 12)
+    assert not ensemble.may_exit(cameras, (), [0.5] * 11 + [0.56])
+    assert not ensemble.may_exit(cameras[:2], (), [0.5] * 12)
 
 
 def test_refinement_data():

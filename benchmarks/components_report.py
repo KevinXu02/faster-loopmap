@@ -25,7 +25,7 @@ TABLES = {
 }
 
 
-def validate(row, method, pair):
+def validate(row, method, pair, *, short_control=False):
     if (
         row["method"] != method
         or row["gpu"] != "NVIDIA H200"
@@ -48,7 +48,7 @@ def validate(row, method, pair):
     events = row["events"]
     if bool(events) != (method in KERNELS) or not all(hit for _, hit in events):
         raise ValueError("Unexpected cache state")
-    if method in ("adaptive", "oneshot"):
+    if method in ("adaptive", "oneshot") and not short_control:
         old = pair["methods"]["adaptive" if method == "adaptive" else "fused"]
         if row["sha256"] != old["sha256"] or row["passes"] != old["passes"]:
             raise ValueError(f"{method} differs from original scaling study")
@@ -134,6 +134,7 @@ def build(source, pairs):
             fixed_eight=[m for m in FIXED if m.endswith("8")],
             adaptive_eight=SOLVERS,
             adaptive_32=ADAPTIVE,
+            camera_check_iterations_inclusive=[5, 31],
         ),
         tables=TABLES,
         groups=groups,

@@ -329,7 +329,7 @@ def reference_data(scene, source, runs):
                 or replay["sha256"] != trace["sha256"]
                 or trace["matched_camera_arrays"] != trace["passes"]
             ):
-                raise ValueError(f"KITTI replay differs from the film for {m}")
+                raise ValueError(f"KITTI replay disagrees with timing for {m}")
             scores[m] = [
                 dict(row, scale=scale)
                 for row, scale in zip(

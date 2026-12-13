@@ -42,6 +42,27 @@ def record(ds, scene, n, seed, method):
     return row
 
 
+@pytest.mark.parametrize("decision", [5, 9, 30, 31])
+def test_camera_exit_reserves_last_dense_iteration(decision):
+    row = record("eth3d", "a", 16, 0, "oneshot")
+    row.update(passes=decision + 1, signals=[0.4] * (decision - 1) + [0.1])
+    assert report.check_iteration(row, "oneshot", "test") == "camera"
+
+
+@pytest.mark.parametrize(
+    ("decision", "previous", "current"),
+    [(4, 0.5, 0.4), (32, 0.5, 0.4), (9, 0.9, 0.81), (31, 0.3, 0.34)],
+)
+def test_camera_exit_rejects_invalid_window_or_residual(
+    decision, previous, current
+):
+    row = record("eth3d", "a", 16, 0, "oneshot")
+    signals = [0.4] * (decision - 3) + [previous, current, 0.1]
+    row.update(passes=decision + 1, signals=signals)
+    with pytest.raises(ValueError, match="Impossible camera stop"):
+        report.check_iteration(row, "oneshot", "test")
+
+
 def build(root, n, method, selected):
     path = root / report.sweep.run_name(n, method, 0)
     raw = path / "raw"

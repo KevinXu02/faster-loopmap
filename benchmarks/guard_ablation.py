@@ -66,7 +66,7 @@ def room(root, row):
     path = root / row["city"] / f"{row['sample']:03d}.npz"
     with np.load(path) as data:
         size = tuple(data["hw"].tolist())
-        cams = torch.from_numpy(data["encoded"][2:8])
+        cams = torch.from_numpy(data["encoded"][2:31])
         residuals = data["signals"].reshape(-1)
         key = row["city"], tuple(data["indices"].tolist())
     scores = row["scores"]
@@ -79,7 +79,9 @@ def room(root, row):
     enc = list(cams.split(1))
     raw, stable = transitions([camera_state(c, size) for c in enc])
     ext, intr = encoding_to_camera(cams.float(), size)
-    poses = closed_form_inverse_se3(ext.flatten(0, 1)).reshape(6, -1, 4, 4)
+    poses = closed_form_inverse_se3(ext.flatten(0, 1)).reshape(
+        len(cams), -1, 4, 4
+    )
     poses = torch.linalg.inv(poses[:, :1]) @ poses
     decoded, flags = transitions(
         [decoded_state(p, k) for p, k in zip(poses, intr, strict=True)]
@@ -87,7 +89,7 @@ def room(root, row):
     if flags != stable:
         raise ValueError(f"Decoded transition decisions differ for {key}")
     candidates = []
-    for k in range(5, min(9, end)):
+    for k in range(5, min(32, end)):
         stable_now = suffix_length(cams[k - 5 : k - 2], size, "stable") == 3
         if stable_now != stable[k - 5]:
             raise ValueError("Unexpected camera stability test")
@@ -150,7 +152,7 @@ def gallery(root, scene):
         raise ValueError("Expected the four full-length recordings")
     signals = timed["signals"]
     states = []
-    for k in range(3, 17):
+    for k in range(3, 32):
         with np.load(path / f"{k:02d}.npz") as data:
             pose = data["c2w" if scene == "kitti" else "poses"]
             states.append(
@@ -161,19 +163,19 @@ def gallery(root, scene):
     changes, stable = transitions(states)
     candidates = [
         (k, signals[k - 2], signals[k - 3])
-        for k in range(5, 17)
+        for k in range(5, 32)
         if stable[k - 5]
     ]
     return dict(
-        residuals_5_to_16=signals[3:15],
-        camera_changes_4_to_16=changes.tolist(),
+        residuals_5_to_31=signals[3:30],
+        camera_changes_4_to_31=changes.tolist(),
         stable_pairs=[k for k, _, _ in candidates],
         **{
             f"through_{last}": {
                 name: decide([c for c in candidates if c[0] <= last], *rule)
                 for name, rule in POLICIES.items()
             }
-            for last in (8, 16)
+            for last in (8, 16, 31)
         },
     )
 
@@ -238,7 +240,7 @@ def report(root, include_gallery):
                 "Dense 32-iteration camera-only traces. No depth or timing."
             ),
             exit=(
-                "First eligible iteration 5–8 strictly before the original "
+                "First eligible iteration 5–31 strictly before the original "
                 "latent endpoint. Keep the same stable camera average. No "
                 "extra dense finishing iteration."
             ),
@@ -262,7 +264,7 @@ def report(root, include_gallery):
             gallery=(
                 "Accelerated replays. Candidate stop decisions only, before "
                 "the extra dense final iteration. No counterfactual quality "
-                "inferred. through_16 is exploratory."
+                "inferred. The active window ends at 31."
             ),
         ),
         max_decode_discrepancy=np.max(

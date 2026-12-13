@@ -58,7 +58,12 @@ def read_scene(args, pair, reference):
     fresh = {}
     for m in FIRST:
         record = load(args.first / scene / (m + ".json"))
-        validate(record, m, pair)
+        validate(record, m, pair, short_control=m == "oneshot")
+        if (
+            m == "late"
+            and record["sha256"] != pair["methods"]["fused"]["sha256"]
+        ):
+            raise ValueError(f"Long-window output changed on {scene}")
         if (
             m in FINISH
             and m != "finish"

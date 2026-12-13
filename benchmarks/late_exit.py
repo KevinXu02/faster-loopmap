@@ -1,4 +1,4 @@
-"""Test camera exits after iteration eight on paired 64-view inputs."""
+"""Compare the default camera window with the original 5–8 control."""
 
 import argparse
 import json
@@ -8,20 +8,21 @@ from unittest.mock import patch
 from . import gate_transfer_eval
 
 
-def extended(cameras, size_hw, signals):
+def short_window(cameras, size_hw, signals):
     from faster_loopmap.ensemble import may_exit
 
-    # may_exit uses the length to enforce k=5..8 and tests the last two
-    # residuals. Keep those values unchanged and remove just the upper bound.
-    return may_exit(cameras, size_hw, signals[-7:])
+    return len(signals) + 1 <= 8 and may_exit(cameras, size_hw, signals)
 
 
 def run(args):
     from faster_loopmap import stack
 
     args.method = "oneshot"
-    with patch.object(stack, "may_exit", extended):
-        gate_transfer_eval.run(args)
+    if args.short_window:
+        with patch.object(stack, "may_exit", short_window):
+            gate_transfer_eval.run(args)
+        return
+    gate_transfer_eval.run(args)
     p = args.output / "audit.json"
     info = json.loads(p.read_text())
     info["camera_iterations"] = [5, 31]
@@ -39,4 +40,5 @@ if __name__ == "__main__":
         required=True,
     )
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--short-window", action="store_true")
     run(p.parse_args())

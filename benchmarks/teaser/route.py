@@ -213,7 +213,8 @@ def _panel(image, draw, index, row, k, t, slow, panel):
         xx = x + 34 + round(length * time / slow)
         draw.line((xx, y - 6, xx, y + 6), color, 2)
     draw.ellipse((edge - 6, y - 6, edge + 6, y + 6), color)
-    _clock(draw, x, elapsed, color)
+    clock_color = "#ff9085" if row["seconds"][-1] == slow else ACCENT
+    _clock(draw, x, elapsed, clock_color)
     text(draw, x + 212, 848, "Minutes and seconds", 21, "regular", MUTED, "ms")
     scores = row["scores"][k - 1] if k else {}
     for dx, key, name, suffix, arrow, hint in (

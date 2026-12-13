@@ -15,7 +15,7 @@ from faster_loopmap.ensemble.window import WINDOWS, suffix_length
 
 from .pose import PoseScore
 
-STEPS = (1, 3, 5, 6, 7, 8, 12, 16, 24, 32)
+STEPS = (1, 3, *range(5, 33))
 
 
 def stop_step(signals):

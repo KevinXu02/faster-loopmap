@@ -31,7 +31,7 @@ def scene_report(scene, runs, web):
         root = runs / "kitti/viewer"
         drive = load(runs / "kitti/trace/loopmap/timed.json")
         digest = drive["rgb_sha256"]
-        scores = load(Path("results/kitti.json"))["methods"]
+        scores = load(runs / "kitti/route.json")["methods"]
         scores = {
             m: [
                 dict(r, scale=scale)

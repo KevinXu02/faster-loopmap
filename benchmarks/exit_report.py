@@ -108,7 +108,7 @@ def compare(root, prior, hard=False):
                 if policy == "adaptive-gate":
                     reason[row["exit_reason"]] += 1
                     if row["exit_reason"] == "camera":
-                        if not 5 <= k <= 8 or not k <= baseline["passes"]:
+                        if not 5 <= k <= 31 or not k <= baseline["passes"]:
                             raise ValueError("Bad camera exit")
                         if row["averaged_cameras"] < 3:
                             raise ValueError(

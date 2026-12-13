@@ -32,6 +32,7 @@ PINNED = ("dataset_revision", "benchmark_sha256", "checkpoint_sha256")
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = {
     "methods": {BASE: "LoopMap", OURS: "Ours"},
+    "camera_check_iterations_inclusive": [5, 31],
     "inputs": (
         "Epoch 0, seed offsets 0–9. sets_with_repeats counts inputs with "
         "repeated views. repeated_inputs counts additional seeds with the "
@@ -173,7 +174,7 @@ def check_iteration(r, method, path):
     reason = "latent" if tested[-1] < 0.2 else "cap"
     if method == OURS and r["exit_reason"] == "camera":
         if (
-            not 6 <= k <= 9
+            not 6 <= k <= CAP
             or reason == "latent"
             or tested[-1] > min(0.8, 1.1 * tested[-2])
         ):

@@ -14,24 +14,24 @@
       "images_sha256": "a9bdcd8b1bf294d85e60b0a7b7267dbf427b6d884e93dc4f89cd688eab3ef490",
       "methods": {
         "dense": {
-          "median_s": 46.75149114895612,
+          "median_s": 47.167146880179644,
           "runs": [
             {
-              "seconds": 46.72836727462709,
+              "seconds": 47.167146880179644,
               "peak_gib": 10.430007934570312,
               "passes": 32,
               "exit_reason": "cap",
               "averaged_cameras": 1
             },
             {
-              "seconds": 46.75149114895612,
+              "seconds": 46.892847074894235,
               "peak_gib": 10.430007934570312,
               "passes": 32,
               "exit_reason": "cap",
               "averaged_cameras": 1
             },
             {
-              "seconds": 46.75150821823627,
+              "seconds": 47.20631707995199,
               "peak_gib": 10.430007934570312,
               "passes": 32,
               "exit_reason": "cap",
@@ -60,24 +60,24 @@
           }
         },
         "stack": {
-          "median_s": 22.221349862404168,
+          "median_s": 22.308538008015603,
           "runs": [
             {
-              "seconds": 22.182691015303135,
+              "seconds": 22.395371140912175,
               "peak_gib": 9.831324577331543,
               "passes": 32,
               "exit_reason": "cap",
               "averaged_cameras": 11
             },
             {
-              "seconds": 22.231281655840576,
+              "seconds": 22.308538008015603,
               "peak_gib": 9.831324577331543,
               "passes": 32,
               "exit_reason": "cap",
               "averaged_cameras": 11
             },
             {
-              "seconds": 22.221349862404168,
+              "seconds": 22.30369544099085,
               "peak_gib": 9.831324577331543,
               "passes": 32,
               "exit_reason": "cap",
@@ -106,7 +106,7 @@
           }
         }
       },
-      "speedup": 2.1038996927929197
+      "speedup": 2.1143091879545035
     },
     "nyc_chain": {
       "views": 128,
@@ -114,24 +114,24 @@
       "images_sha256": "a059e14ba3e54f4e8c7862085299ec8e2d6b9595e485ab951896b888ec4f1599",
       "methods": {
         "dense": {
-          "median_s": 9.023342919070274,
+          "median_s": 9.067799920216203,
           "runs": [
             {
-              "seconds": 9.02354038786143,
+              "seconds": 9.05934282578528,
               "peak_gib": 10.4299955368042,
               "passes": 6,
               "exit_reason": "latent",
               "averaged_cameras": 1
             },
             {
-              "seconds": 9.023342919070274,
+              "seconds": 9.069853611290455,
               "peak_gib": 10.4299955368042,
               "passes": 6,
               "exit_reason": "latent",
               "averaged_cameras": 1
             },
             {
-              "seconds": 9.017929506953806,
+              "seconds": 9.067799920216203,
               "peak_gib": 10.4299955368042,
               "passes": 6,
               "exit_reason": "latent",
@@ -160,24 +160,24 @@
           }
         },
         "stack": {
-          "median_s": 5.318134562112391,
+          "median_s": 5.354034583084285,
           "runs": [
             {
-              "seconds": 5.309249217854813,
+              "seconds": 5.342783556319773,
               "peak_gib": 9.831212997436523,
               "passes": 6,
               "exit_reason": "camera",
               "averaged_cameras": 4
             },
             {
-              "seconds": 5.319137268001214,
+              "seconds": 5.354034583084285,
               "peak_gib": 9.831212997436523,
               "passes": 6,
               "exit_reason": "camera",
               "averaged_cameras": 4
             },
             {
-              "seconds": 5.318134562112391,
+              "seconds": 5.356673128902912,
               "peak_gib": 9.831212997436523,
               "passes": 6,
               "exit_reason": "camera",
@@ -206,7 +206,7 @@
           }
         }
       },
-      "speedup": 1.696712035711664
+      "speedup": 1.6936386531505252
     },
     "living_room": {
       "views": 369,
@@ -214,24 +214,24 @@
       "images_sha256": "049eb48e4f793172c5878a29059fa50c602e9ef36b0e95e5646d54f382b0c239",
       "methods": {
         "dense": {
-          "median_s": 41.982505990890786,
+          "median_s": 42.02460240665823,
           "runs": [
             {
-              "seconds": 41.993972406955436,
+              "seconds": 42.01445687003434,
               "peak_gib": 21.953765869140625,
               "passes": 4,
               "exit_reason": "cap",
               "averaged_cameras": 1
             },
             {
-              "seconds": 41.982505990890786,
+              "seconds": 42.02460240665823,
               "peak_gib": 21.953765869140625,
               "passes": 4,
               "exit_reason": "cap",
               "averaged_cameras": 1
             },
             {
-              "seconds": 41.9784688600339,
+              "seconds": 42.07156669534743,
               "peak_gib": 21.953765869140625,
               "passes": 4,
               "exit_reason": "cap",
@@ -255,24 +255,24 @@
           }
         },
         "stack": {
-          "median_s": 28.092884571989998,
+          "median_s": 28.117478135041893,
           "runs": [
             {
-              "seconds": 28.097636475926265,
+              "seconds": 28.22588034812361,
               "peak_gib": 20.229880809783936,
               "passes": 4,
               "exit_reason": "cap",
               "averaged_cameras": 2
             },
             {
-              "seconds": 28.09112640004605,
+              "seconds": 28.117478135041893,
               "peak_gib": 20.229880809783936,
               "passes": 4,
               "exit_reason": "cap",
               "averaged_cameras": 2
             },
             {
-              "seconds": 28.092884571989998,
+              "seconds": 28.1132219331339,
               "peak_gib": 20.229880809783936,
               "passes": 4,
               "exit_reason": "cap",
@@ -296,7 +296,7 @@
           }
         }
       },
-      "speedup": 1.4944177727035346
+      "speedup": 1.4946078095917268
     },
     "study": {
       "views": 214,
@@ -304,24 +304,24 @@
       "images_sha256": "fa93eae4b3a2a5976d976e41c77246cbf154a112fd7e9470021e7b0db7367c5a",
       "methods": {
         "dense": {
-          "median_s": 15.72166239307262,
+          "median_s": 15.653496710117906,
           "runs": [
             {
-              "seconds": 15.72166239307262,
+              "seconds": 15.653376950882375,
               "peak_gib": 14.54420280456543,
               "passes": 4,
               "exit_reason": "cap",
               "averaged_cameras": 1
             },
             {
-              "seconds": 15.707324285060167,
+              "seconds": 15.653496710117906,
               "peak_gib": 14.54420280456543,
               "passes": 4,
               "exit_reason": "cap",
               "averaged_cameras": 1
             },
             {
-              "seconds": 15.744019489968196,
+              "seconds": 15.663517553824931,
               "peak_gib": 14.54420280456543,
               "passes": 4,
               "exit_reason": "cap",
@@ -345,24 +345,24 @@
           }
         },
         "stack": {
-          "median_s": 10.405479739885777,
+          "median_s": 10.34604160906747,
           "runs": [
             {
-              "seconds": 10.40463638305664,
+              "seconds": 10.34604160906747,
               "peak_gib": 13.542981147766113,
               "passes": 4,
               "exit_reason": "cap",
               "averaged_cameras": 2
             },
             {
-              "seconds": 10.405479739885777,
+              "seconds": 10.360978042241186,
               "peak_gib": 13.542981147766113,
               "passes": 4,
               "exit_reason": "cap",
               "averaged_cameras": 2
             },
             {
-              "seconds": 10.410857463954017,
+              "seconds": 10.324543606955558,
               "peak_gib": 13.542981147766113,
               "passes": 4,
               "exit_reason": "cap",
@@ -386,7 +386,7 @@
           }
         }
       },
-      "speedup": 1.5109022155710046
+      "speedup": 1.512993790436613
     },
     "nyc_kitchen_dining": {
       "views": 222,
@@ -394,24 +394,24 @@
       "images_sha256": "e4b34f91c1e5121c777bbeb566e4257fa6acd14670cbf05f5e063bd8dae32932",
       "methods": {
         "dense": {
-          "median_s": 16.704523327061906,
+          "median_s": 16.876511111855507,
           "runs": [
             {
-              "seconds": 16.709231193875894,
+              "seconds": 16.871137196198106,
               "peak_gib": 14.922292709350586,
               "passes": 4,
               "exit_reason": "cap",
               "averaged_cameras": 1
             },
             {
-              "seconds": 16.704523327061906,
+              "seconds": 16.879628227092326,
               "peak_gib": 14.922292709350586,
               "passes": 4,
               "exit_reason": "cap",
               "averaged_cameras": 1
             },
             {
-              "seconds": 16.70428100787103,
+              "seconds": 16.876511111855507,
               "peak_gib": 14.922292709350586,
               "passes": 4,
               "exit_reason": "cap",
@@ -435,24 +435,24 @@
           }
         },
         "stack": {
-          "median_s": 11.068702235119417,
+          "median_s": 11.186245331540704,
           "runs": [
             {
-              "seconds": 11.068702235119417,
+              "seconds": 11.177953799255192,
               "peak_gib": 13.88398790359497,
               "passes": 4,
               "exit_reason": "cap",
               "averaged_cameras": 2
             },
             {
-              "seconds": 11.065272032981738,
+              "seconds": 11.193250121548772,
               "peak_gib": 13.88398790359497,
               "passes": 4,
               "exit_reason": "cap",
               "averaged_cameras": 2
             },
             {
-              "seconds": 11.077254401985556,
+              "seconds": 11.186245331540704,
               "peak_gib": 13.88398790359497,
               "passes": 4,
               "exit_reason": "cap",
@@ -476,7 +476,7 @@
           }
         }
       },
-      "speedup": 1.5091672873863053
+      "speedup": 1.5086841573437109
     }
   }
 }

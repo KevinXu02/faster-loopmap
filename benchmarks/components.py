@@ -61,12 +61,8 @@ def predict(mapper, images, method):
     if method == "adaptive":
         return mapper.loop(images, max_steps=32)
     if method == "late":
-        from faster_loopmap import stack
-
-        from .late_exit import extended
-
-        with patch.object(stack, "may_exit", extended):
-            return stack.reconstruct_oneshot(mapper, images, max_steps=32)
+        # This label identifies the long window in the historical pair.
+        method = "oneshot"
     if method in ("stack", "oneshot", "native"):
         from faster_loopmap.stack import reconstruct_oneshot, reconstruct_stack
 
@@ -163,7 +159,15 @@ def worker(args):
         triton.knobs.compilation.listener = record
     torch.cuda.synchronize()
     start = time.perf_counter()
-    result = predict(mapper, images, args.method)
+    if args.short_window:
+        from faster_loopmap import stack
+
+        from .late_exit import short_window
+
+        with patch.object(stack, "may_exit", short_window):
+            result = predict(mapper, images, args.method)
+    else:
+        result = predict(mapper, images, args.method)
     torch.cuda.synchronize()
     elapsed = time.perf_counter() - start
     out = result.primary
@@ -230,6 +234,9 @@ def launch(args):
                 "--method",
                 method,
             ]
+            # Only the paired 5–8 vs 5–31 experiment needs the old control.
+            if method == "oneshot" and "late" in methods:
+                cmd.append("--short-window")
             for trial in range(2):
                 rec = subprocess.run(cmd, stdout=subprocess.PIPE, text=True)
                 if rec.returncode:
@@ -278,6 +285,9 @@ if __name__ == "__main__":
     p.add_argument("--method", choices=METHODS + EXTRA)
     p.add_argument(
         "--methods", nargs="+", choices=METHODS + EXTRA, default=METHODS
+    )
+    p.add_argument(
+        "--short-window", action="store_true", help=argparse.SUPPRESS
     )
     args = p.parse_args()
     if args.method:

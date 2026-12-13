@@ -3,13 +3,17 @@
     "benchmark_sha256": "2cbd21102de80a2af948879fc8a5fc051732db4eac21c4635d45cdf2b81a085e",
     "checkpoint_sha256": "7ac34169981e2846142595f1a4080a22134b68b6a9e8f41e391d103ed3621e57",
     "dataset_revision": "4e93cd6969ccf2a8836c2d256df5aaf2ffa91936",
-    "code_sha256": "dad355bde34b6c31050cc352937d0d8c90cee650ffaaecbffead7a5e70eb38e0",
+    "code_sha256": "e0ab31662d2c228b7c180933b2f198345e1fecc3e948a3a1ff3e87f9f1939126",
     "torch": "2.11.0+cu128",
     "device": "NVIDIA H200",
-    "gate_transfer_sha256": "c731a2d85d97d6577e62616799ce4a13cb9d5d7afe67616fca6c0a321b52427d"
+    "gate_transfer_sha256": "eea1b8c3a4621b2f62f8db84a4729549a1750a5eb4eaa8d86b6e0d7fcc2e7e7d"
   },
   "views": 64,
   "max_steps": 32,
+  "camera_check_iterations_inclusive": [
+    5,
+    31
+  ],
   "sets_per_scene": 1,
   "seed_offset": 0,
   "count": 35,
@@ -43,94 +47,94 @@
           "ray_dirs_err_deg": 0.09636174961924553
         },
         "adaptive-gate-last": {
-          "passes": 17.566666666666666,
+          "passes": 14.933333333333334,
           "exit_counts": {
-            "camera": 9,
-            "cap": 14,
+            "camera": 14,
+            "cap": 9,
             "latent": 7
           },
           "averaged_cameras": 1.0,
           "averaged": 0,
-          "pointmaps_abs_rel": 0.020675805242111284,
-          "pointmaps_inlier_thres_103": 0.9479190170764923,
-          "pose_ate_rmse": 0.003538571153978365,
-          "pose_auc_5": 97.78075396825396,
-          "z_depth_abs_rel": 0.023476589160660904,
-          "z_depth_inlier_thres_103": 0.9155931731065114,
-          "ray_dirs_err_deg": 0.0961287759244442
+          "pointmaps_abs_rel": 0.020693743694573642,
+          "pointmaps_inlier_thres_103": 0.9479347248872121,
+          "pose_ate_rmse": 0.003549980365358183,
+          "pose_auc_5": 97.75132275132275,
+          "z_depth_abs_rel": 0.023481914028525352,
+          "z_depth_inlier_thres_103": 0.9156863331794739,
+          "ray_dirs_err_deg": 0.09654887194434801
         },
         "adaptive-gate": {
-          "passes": 17.566666666666666,
+          "passes": 14.933333333333334,
           "exit_counts": {
-            "camera": 9,
-            "cap": 14,
+            "camera": 14,
+            "cap": 9,
             "latent": 7
           },
-          "averaged_cameras": 15.566666666666666,
+          "averaged_cameras": 12.933333333333334,
           "averaged": 30,
-          "pointmaps_abs_rel": 0.020611682223776975,
-          "pointmaps_inlier_thres_103": 0.9479442516962687,
-          "pose_ate_rmse": 0.003490932442677566,
-          "pose_auc_5": 97.9487433862434,
-          "z_depth_abs_rel": 0.023468806687742472,
-          "z_depth_inlier_thres_103": 0.9156337936719259,
-          "ray_dirs_err_deg": 0.09502307573954265
+          "pointmaps_abs_rel": 0.020603671049078304,
+          "pointmaps_inlier_thres_103": 0.9479650795459748,
+          "pose_ate_rmse": 0.0034986023845410214,
+          "pose_auc_5": 97.94543650793652,
+          "z_depth_abs_rel": 0.023468338636060557,
+          "z_depth_inlier_thres_103": 0.9157144745190938,
+          "ray_dirs_err_deg": 0.09493886878093084
         },
         "oneshot": {
-          "passes": 18.133333333333333,
+          "passes": 15.666666666666666,
           "exit_counts": {
-            "camera": 10,
-            "cap": 14,
+            "camera": 15,
+            "cap": 9,
             "latent": 6
           },
-          "averaged_cameras": 16.133333333333333,
+          "averaged_cameras": 13.666666666666666,
           "averaged": 30,
-          "pointmaps_abs_rel": 0.020665549362699192,
-          "pointmaps_inlier_thres_103": 0.947932767868042,
-          "pose_ate_rmse": 0.0034990510257608557,
-          "pose_auc_5": 97.98247354497354,
-          "z_depth_abs_rel": 0.02343262337769071,
-          "z_depth_inlier_thres_103": 0.915576579173406,
-          "ray_dirs_err_deg": 0.09508482838670412
+          "pointmaps_abs_rel": 0.020663972136874993,
+          "pointmaps_inlier_thres_103": 0.947949246565501,
+          "pose_ate_rmse": 0.003502908063575699,
+          "pose_auc_5": 97.97552910052909,
+          "z_depth_abs_rel": 0.02343711561212937,
+          "z_depth_inlier_thres_103": 0.9156437238057454,
+          "ray_dirs_err_deg": 0.09501119131843248
         }
       },
       "paired": {
         "last_minus_adaptive": {
           "n": 30,
-          "wins": 4,
-          "losses": 5,
-          "ties": 21,
+          "wins": 8,
+          "losses": 6,
+          "ties": 16,
           "averaged": 0,
-          "delta_auc5": 0.0006613756613778795,
-          "delta_depth_pp": -0.0021277647465467453,
-          "delta_xyz_pp": -0.0028259741763273873,
+          "delta_auc5": -0.028769841269838517,
+          "delta_depth_pp": -0.0015952779601017635,
+          "delta_xyz_pp": -0.001032128930091858,
           "worst_auc5": {
-            "scene": "696317583f",
+            "scene": "cba701332a",
             "averaged": 1,
-            "passes_saved": 27,
-            "auc5": -0.1984126984126533,
-            "depth_pp": -0.0005994923412799835,
-            "xyz_pp": -0.03501083701848984
+            "passes_saved": 10,
+            "auc5": -1.4087301587301653,
+            "depth_pp": 0.01985263079404831,
+            "xyz_pp": -0.03233179450035095
           },
           "best_auc5": {
-            "scene": "cec8312f4e",
+            "scene": "b0b004c40f",
             "averaged": 1,
-            "passes_saved": 27,
-            "auc5": 0.22817460317459393,
-            "depth_pp": -0.0020835548639297485,
-            "xyz_pp": -0.0018853694200515747
+            "passes_saved": 19,
+            "auc5": 0.25793650793650613,
+            "depth_pp": 0.015836115926504135,
+            "xyz_pp": 0.002173706889152527
           },
           "worst_depth": {
-            "scene": "9bfbc75700",
+            "scene": "cba701332a",
             "averaged": 1,
-            "passes_saved": 27,
-            "auc5": 0.13888888888888573,
-            "depth_pp": 0.006493926048278809,
-            "xyz_pp": -0.0009331852197647095
+            "passes_saved": 10,
+            "auc5": -1.4087301587301653,
+            "depth_pp": 0.01985263079404831,
+            "xyz_pp": -0.03233179450035095
           },
-          "reduced": 9,
+          "reduced": 14,
           "increased": 0,
-          "mean_passes_saved": 5.0
+          "mean_passes_saved": 7.633333333333334
         },
         "stable_minus_adaptive": {
           "n": 30,
@@ -138,16 +142,16 @@
           "losses": 3,
           "ties": 0,
           "averaged": 30,
-          "delta_auc5": 0.168650793650797,
-          "delta_depth_pp": -0.0029060120383898416,
-          "delta_xyz_pp": -0.009238276009758314,
+          "delta_auc5": 0.1653439153439199,
+          "delta_depth_pp": -0.0029528172065814338,
+          "delta_xyz_pp": -0.010039393479625383,
           "worst_auc5": {
             "scene": "cba701332a",
-            "averaged": 30,
-            "passes_saved": 0,
-            "auc5": -0.15873015873017948,
-            "depth_pp": -0.005424767732620239,
-            "xyz_pp": -0.024471711367368698
+            "averaged": 20,
+            "passes_saved": 10,
+            "auc5": -0.2777777777777857,
+            "depth_pp": 8.64267349243164e-05,
+            "xyz_pp": -0.0694354996085167
           },
           "best_auc5": {
             "scene": "c31ebd4b22",
@@ -158,41 +162,41 @@
             "xyz_pp": 0.008429214358329773
           },
           "worst_depth": {
-            "scene": "6c14d5fd01",
-            "averaged": 2,
-            "passes_saved": 0,
-            "auc5": 0.01984126984129375,
-            "depth_pp": 0.008661951869726181,
-            "xyz_pp": 0.010081008076667786
+            "scene": "b0b004c40f",
+            "averaged": 11,
+            "passes_saved": 19,
+            "auc5": 0.4464285714285694,
+            "depth_pp": 0.011706538498401642,
+            "xyz_pp": -0.007340870797634125
           },
-          "reduced": 9,
+          "reduced": 14,
           "increased": 0,
-          "mean_passes_saved": 5.0
+          "mean_passes_saved": 7.633333333333334
         },
         "stable_minus_last": {
           "n": 30,
-          "wins": 27,
-          "losses": 3,
+          "wins": 28,
+          "losses": 2,
           "ties": 0,
           "averaged": 30,
-          "delta_auc5": 0.1679894179894191,
-          "delta_depth_pp": -0.0007782472918430964,
-          "delta_xyz_pp": -0.006412301833430926,
+          "delta_auc5": 0.19411375661375843,
+          "delta_depth_pp": -0.0013575392464796703,
+          "delta_xyz_pp": -0.009007264549533526,
           "worst_auc5": {
-            "scene": "cba701332a",
-            "averaged": 30,
+            "scene": "cc5ea8026c",
+            "averaged": 2,
             "passes_saved": 0,
-            "auc5": -0.15873015873017948,
-            "depth_pp": -0.005424767732620239,
-            "xyz_pp": -0.024471711367368698
+            "auc5": -0.03968253968251645,
+            "depth_pp": -0.003168731927871704,
+            "xyz_pp": -0.0005325302481651306
           },
           "best_auc5": {
-            "scene": "c31ebd4b22",
-            "averaged": 30,
+            "scene": "cba701332a",
+            "averaged": 20,
             "passes_saved": 0,
-            "auc5": 0.5357142857142634,
-            "depth_pp": 0.005133077502250671,
-            "xyz_pp": 0.008429214358329773
+            "auc5": 1.1309523809523796,
+            "depth_pp": -0.019766204059123993,
+            "xyz_pp": -0.03710370510816574
           },
           "worst_depth": {
             "scene": "6c14d5fd01",
@@ -212,16 +216,16 @@
           "losses": 3,
           "ties": 0,
           "averaged": 30,
-          "delta_auc5": 0.20238095238095705,
-          "delta_depth_pp": -0.00652434304356575,
-          "delta_xyz_pp": -0.003851562117536863,
+          "delta_auc5": 0.19543650793651135,
+          "delta_depth_pp": -0.006075119599699974,
+          "delta_xyz_pp": -0.004009284699956576,
           "worst_auc5": {
             "scene": "cba701332a",
-            "averaged": 30,
-            "passes_saved": 0,
-            "auc5": -0.37698412698412653,
-            "depth_pp": -0.012944173067808151,
-            "xyz_pp": -0.012697838246822357
+            "averaged": 21,
+            "passes_saved": 9,
+            "auc5": -0.49603174603176114,
+            "depth_pp": 0.01146756112575531,
+            "xyz_pp": -0.04699788987636566
           },
           "best_auc5": {
             "scene": "c31ebd4b22",
@@ -232,170 +236,170 @@
             "xyz_pp": 0.019863620400428772
           },
           "worst_depth": {
-            "scene": "fb893ffaf3",
-            "averaged": 30,
-            "passes_saved": 0,
-            "auc5": 0.17857142857145902,
-            "depth_pp": 0.012825056910514832,
-            "xyz_pp": -0.019352510571479797
+            "scene": "b0b004c40f",
+            "averaged": 12,
+            "passes_saved": 18,
+            "auc5": 0.40674603174602453,
+            "depth_pp": 0.02466849982738495,
+            "xyz_pp": -0.0013836659491062164
           },
-          "reduced": 9,
+          "reduced": 14,
           "increased": 7,
-          "mean_passes_saved": 4.433333333333334
+          "mean_passes_saved": 6.9
         }
       },
       "subsets": {
         "camera_exit": {
-          "count": 9,
+          "count": 14,
           "sets_with_repeats": 0,
           "minimum_unique_views": 64,
           "methods": {
             "adaptive": {
-              "passes": 22.0,
+              "passes": 25.571428571428573,
               "exit_counts": {
                 "latent": 4,
-                "cap": 5
+                "cap": 10
               },
               "averaged_cameras": 1.0,
               "averaged": 0,
-              "pointmaps_abs_rel": 0.02292282786220312,
-              "pointmaps_inlier_thres_103": 0.9416680402225919,
-              "pose_ate_rmse": 0.004362976759307003,
-              "pose_auc_5": 96.77358906525572,
-              "z_depth_abs_rel": 0.02604604170968135,
-              "z_depth_inlier_thres_103": 0.9176860981517367,
-              "ray_dirs_err_deg": 0.09541564765903685
+              "pointmaps_abs_rel": 0.020126498038215295,
+              "pointmaps_inlier_thres_103": 0.9503099492618016,
+              "pose_ate_rmse": 0.003505598773684691,
+              "pose_auc_5": 97.33064058956916,
+              "z_depth_abs_rel": 0.0225437693297863,
+              "z_depth_inlier_thres_103": 0.9235386678150722,
+              "ray_dirs_err_deg": 0.09579980373382568
             },
             "adaptive-gate-last": {
-              "passes": 5.333333333333333,
+              "passes": 9.214285714285714,
               "exit_counts": {
-                "camera": 9
+                "camera": 14
               },
               "averaged_cameras": 1.0,
               "averaged": 0,
-              "pointmaps_abs_rel": 0.022828628722992208,
-              "pointmaps_inlier_thres_103": 0.9419631030824449,
-              "pose_ate_rmse": 0.004360313593374607,
-              "pose_auc_5": 96.77579365079366,
-              "z_depth_abs_rel": 0.025975116218129795,
-              "z_depth_inlier_thres_103": 0.9181801146931119,
-              "ray_dirs_err_deg": 0.09463906867636575
+              "pointmaps_abs_rel": 0.020104380989713327,
+              "pointmaps_inlier_thres_103": 0.9505332921232496,
+              "pose_ate_rmse": 0.0035283350485420454,
+              "pose_auc_5": 97.26899092970521,
+              "z_depth_abs_rel": 0.022509584802069833,
+              "z_depth_inlier_thres_103": 0.9240558786051614,
+              "ray_dirs_err_deg": 0.09620078014475959
             },
             "adaptive-gate": {
-              "passes": 5.333333333333333,
+              "passes": 9.214285714285714,
               "exit_counts": {
-                "camera": 9
+                "camera": 14
               },
-              "averaged_cameras": 3.3333333333333335,
-              "averaged": 9,
-              "pointmaps_abs_rel": 0.02274054940789938,
-              "pointmaps_inlier_thres_103": 0.9419328371683756,
-              "pose_ate_rmse": 0.004325019617720269,
-              "pose_auc_5": 96.9047619047619,
-              "z_depth_abs_rel": 0.025976690153280895,
-              "z_depth_inlier_thres_103": 0.9181815054681566,
-              "ray_dirs_err_deg": 0.0944612431857321
+              "averaged_cameras": 7.214285714285714,
+              "averaged": 14,
+              "pointmaps_abs_rel": 0.01994301917563592,
+              "pointmaps_inlier_thres_103": 0.9505477121898106,
+              "pose_ate_rmse": 0.0034919436397242167,
+              "pose_auc_5": 97.4936224489796,
+              "z_depth_abs_rel": 0.022492455584662303,
+              "z_depth_inlier_thres_103": 0.9240773277623313,
+              "ray_dirs_err_deg": 0.09449341946414538
             },
             "oneshot": {
-              "passes": 6.333333333333333,
+              "passes": 10.214285714285714,
               "exit_counts": {
-                "camera": 9
+                "camera": 14
               },
-              "averaged_cameras": 4.333333333333333,
-              "averaged": 9,
-              "pointmaps_abs_rel": 0.022893485613167286,
-              "pointmaps_inlier_thres_103": 0.9417744874954224,
-              "pose_ate_rmse": 0.004347040831685097,
-              "pose_auc_5": 96.87940917107584,
-              "z_depth_abs_rel": 0.025959236547350883,
-              "z_depth_inlier_thres_103": 0.9179241922166612,
-              "ray_dirs_err_deg": 0.09439162496063444
+              "averaged_cameras": 8.214285714285714,
+              "averaged": 14,
+              "pointmaps_abs_rel": 0.020086652599275112,
+              "pointmaps_inlier_thres_103": 0.9504102213042123,
+              "pose_ate_rmse": 0.003511598652539915,
+              "pose_auc_5": 97.46173469387756,
+              "z_depth_abs_rel": 0.022511185812098638,
+              "z_depth_inlier_thres_103": 0.9237133647714343,
+              "ray_dirs_err_deg": 0.09415177841271673
             }
           },
           "paired": {
             "last_minus_adaptive": {
-              "n": 9,
-              "wins": 4,
-              "losses": 5,
+              "n": 14,
+              "wins": 8,
+              "losses": 6,
               "ties": 0,
               "averaged": 0,
-              "delta_auc5": 0.002204585537926265,
-              "delta_depth_pp": -0.007092549155155818,
-              "delta_xyz_pp": -0.009419913921091292,
+              "delta_auc5": -0.06164965986393968,
+              "delta_depth_pp": -0.0034184527716466357,
+              "delta_xyz_pp": -0.0022117048501968384,
               "worst_auc5": {
-                "scene": "696317583f",
+                "scene": "cba701332a",
                 "averaged": 1,
-                "passes_saved": 27,
-                "auc5": -0.1984126984126533,
-                "depth_pp": -0.0005994923412799835,
-                "xyz_pp": -0.03501083701848984
+                "passes_saved": 10,
+                "auc5": -1.4087301587301653,
+                "depth_pp": 0.01985263079404831,
+                "xyz_pp": -0.03233179450035095
               },
               "best_auc5": {
-                "scene": "cec8312f4e",
+                "scene": "b0b004c40f",
                 "averaged": 1,
-                "passes_saved": 27,
-                "auc5": 0.22817460317459393,
-                "depth_pp": -0.0020835548639297485,
-                "xyz_pp": -0.0018853694200515747
+                "passes_saved": 19,
+                "auc5": 0.25793650793650613,
+                "depth_pp": 0.015836115926504135,
+                "xyz_pp": 0.002173706889152527
               },
               "worst_depth": {
-                "scene": "9bfbc75700",
+                "scene": "cba701332a",
                 "averaged": 1,
-                "passes_saved": 27,
-                "auc5": 0.13888888888888573,
-                "depth_pp": 0.006493926048278809,
-                "xyz_pp": -0.0009331852197647095
+                "passes_saved": 10,
+                "auc5": -1.4087301587301653,
+                "depth_pp": 0.01985263079404831,
+                "xyz_pp": -0.03233179450035095
               },
-              "reduced": 9,
+              "reduced": 14,
               "increased": 0,
-              "mean_passes_saved": 16.666666666666668
+              "mean_passes_saved": 16.357142857142858
             },
             "stable_minus_adaptive": {
-              "n": 9,
-              "wins": 8,
-              "losses": 1,
+              "n": 14,
+              "wins": 12,
+              "losses": 2,
               "ties": 0,
-              "averaged": 9,
-              "delta_auc5": 0.13117283950618408,
-              "delta_depth_pp": -0.006935155640045802,
-              "delta_xyz_pp": -0.018227845430374146,
+              "averaged": 14,
+              "delta_auc5": 0.16298185941043844,
+              "delta_depth_pp": -0.005131374512399946,
+              "delta_xyz_pp": -0.018347886257937977,
               "worst_auc5": {
-                "scene": "696317583f",
-                "averaged": 3,
-                "passes_saved": 27,
-                "auc5": -0.019841269841236908,
-                "depth_pp": -8.195638656616211e-06,
-                "xyz_pp": -0.03894893452525139
+                "scene": "cba701332a",
+                "averaged": 20,
+                "passes_saved": 10,
+                "auc5": -0.2777777777777857,
+                "depth_pp": 8.64267349243164e-05,
+                "xyz_pp": -0.0694354996085167
               },
               "best_auc5": {
-                "scene": "cec8312f4e",
-                "averaged": 3,
-                "passes_saved": 27,
-                "auc5": 0.2976190476190368,
-                "depth_pp": -0.0021148473024368286,
-                "xyz_pp": -0.020017195492982864
+                "scene": "a4c043ac48",
+                "averaged": 14,
+                "passes_saved": 16,
+                "auc5": 0.4761904761904816,
+                "depth_pp": 0.003249943256378174,
+                "xyz_pp": 0.004554539918899536
               },
               "worst_depth": {
-                "scene": "9bfbc75700",
-                "averaged": 3,
-                "passes_saved": 27,
-                "auc5": 0.28769841269843255,
-                "depth_pp": 0.0064976513385772705,
-                "xyz_pp": -0.006587151437997818
+                "scene": "b0b004c40f",
+                "averaged": 11,
+                "passes_saved": 19,
+                "auc5": 0.4464285714285694,
+                "depth_pp": 0.011706538498401642,
+                "xyz_pp": -0.007340870797634125
               },
-              "reduced": 9,
+              "reduced": 14,
               "increased": 0,
-              "mean_passes_saved": 16.666666666666668
+              "mean_passes_saved": 16.357142857142858
             },
             "stable_minus_last": {
-              "n": 9,
-              "wins": 8,
+              "n": 14,
+              "wins": 13,
               "losses": 1,
               "ties": 0,
-              "averaged": 9,
-              "delta_auc5": 0.1289682539682578,
-              "delta_depth_pp": 0.00015739351511001587,
-              "delta_xyz_pp": -0.008807931509282853,
+              "averaged": 14,
+              "delta_auc5": 0.22463151927437813,
+              "delta_depth_pp": -0.00171292174075331,
+              "delta_xyz_pp": -0.01613618140774114,
               "worst_auc5": {
                 "scene": "e667e09fe6",
                 "averaged": 3,
@@ -405,12 +409,12 @@
                 "xyz_pp": -0.01330273225903511
               },
               "best_auc5": {
-                "scene": "eaa6c90310",
-                "averaged": 3,
+                "scene": "cba701332a",
+                "averaged": 20,
                 "passes_saved": 0,
-                "auc5": 0.297619047619051,
-                "depth_pp": 0.0036537647247314453,
-                "xyz_pp": -0.01694709062576294
+                "auc5": 1.1309523809523796,
+                "depth_pp": -0.019766204059123993,
+                "xyz_pp": -0.03710370510816574
               },
               "worst_depth": {
                 "scene": "eaa6c90310",
@@ -425,121 +429,121 @@
               "mean_passes_saved": 0.0
             },
             "oneshot_minus_adaptive": {
-              "n": 9,
-              "wins": 7,
-              "losses": 2,
+              "n": 14,
+              "wins": 11,
+              "losses": 3,
               "ties": 0,
-              "averaged": 9,
-              "delta_auc5": 0.10582010582011492,
-              "delta_depth_pp": -0.00868051623304685,
-              "delta_xyz_pp": -0.0029342249035835266,
+              "averaged": 14,
+              "delta_auc5": 0.13109410430839574,
+              "delta_depth_pp": -0.0032583517687661307,
+              "delta_xyz_pp": -0.003984543894018445,
               "worst_auc5": {
-                "scene": "e667e09fe6",
-                "averaged": 4,
-                "passes_saved": 1,
-                "auc5": -0.049603174603163325,
-                "depth_pp": -0.015426799654960632,
-                "xyz_pp": 0.004188902676105499
+                "scene": "cba701332a",
+                "averaged": 21,
+                "passes_saved": 9,
+                "auc5": -0.49603174603176114,
+                "depth_pp": 0.01146756112575531,
+                "xyz_pp": -0.04699788987636566
               },
               "best_auc5": {
-                "scene": "cec8312f4e",
-                "averaged": 4,
-                "passes_saved": 26,
-                "auc5": 0.25793650793650613,
-                "depth_pp": 0.0036838464438915253,
-                "xyz_pp": -0.006692484021186829
+                "scene": "a4c043ac48",
+                "averaged": 15,
+                "passes_saved": 15,
+                "auc5": 0.4761904761904674,
+                "depth_pp": 0.003950484097003937,
+                "xyz_pp": 0.015677697956562042
               },
               "worst_depth": {
-                "scene": "cec8312f4e",
-                "averaged": 4,
-                "passes_saved": 26,
-                "auc5": 0.25793650793650613,
-                "depth_pp": 0.0036838464438915253,
-                "xyz_pp": -0.006692484021186829
+                "scene": "b0b004c40f",
+                "averaged": 12,
+                "passes_saved": 18,
+                "auc5": 0.40674603174602453,
+                "depth_pp": 0.02466849982738495,
+                "xyz_pp": -0.0013836659491062164
               },
-              "reduced": 9,
+              "reduced": 14,
               "increased": 0,
-              "mean_passes_saved": 15.666666666666666
+              "mean_passes_saved": 15.357142857142858
             }
           }
         },
         "fallback": {
-          "count": 21,
+          "count": 16,
           "sets_with_repeats": 0,
           "minimum_unique_views": 64,
           "methods": {
             "adaptive": {
-              "passes": 22.80952380952381,
+              "passes": 19.9375,
               "exit_counts": {
-                "cap": 14,
+                "cap": 9,
                 "latent": 7
               },
               "averaged_cameras": 1.0,
               "averaged": 0,
-              "pointmaps_abs_rel": 0.019753166607448032,
-              "pointmaps_inlier_thres_103": 0.9504715516453698,
-              "pose_ate_rmse": 0.0031863958228085473,
-              "pose_auc_5": 98.21145124716553,
-              "z_depth_abs_rel": 0.022405791850317092,
-              "z_depth_inlier_thres_103": 0.9144844838551113,
-              "ray_dirs_err_deg": 0.09676722188790639
+              "pointmaps_abs_rel": 0.021209436061326414,
+              "pointmaps_inlier_thres_103": 0.9456609785556793,
+              "pose_ate_rmse": 0.003568920017572303,
+              "pose_auc_5": 98.17336309523809,
+              "z_depth_abs_rel": 0.02433270210167393,
+              "z_depth_inlier_thres_103": 0.9083629809319973,
+              "ray_dirs_err_deg": 0.0968534522689879
             },
             "adaptive-gate-last": {
-              "passes": 22.80952380952381,
+              "passes": 19.9375,
               "exit_counts": {
-                "cap": 14,
+                "cap": 9,
                 "latent": 7
               },
               "averaged_cameras": 1.0,
               "averaged": 0,
-              "pointmaps_abs_rel": 0.019753166607448032,
-              "pointmaps_inlier_thres_103": 0.9504715516453698,
-              "pose_ate_rmse": 0.0031863958228085473,
-              "pose_auc_5": 98.21145124716553,
-              "z_depth_abs_rel": 0.022405791850317092,
-              "z_depth_inlier_thres_103": 0.9144844838551113,
-              "ray_dirs_err_deg": 0.09676722188790639
+              "pointmaps_abs_rel": 0.021209436061326414,
+              "pointmaps_inlier_thres_103": 0.9456609785556793,
+              "pose_ate_rmse": 0.003568920017572303,
+              "pose_auc_5": 98.17336309523809,
+              "z_depth_abs_rel": 0.02433270210167393,
+              "z_depth_inlier_thres_103": 0.9083629809319973,
+              "ray_dirs_err_deg": 0.0968534522689879
             },
             "adaptive-gate": {
-              "passes": 22.80952380952381,
+              "passes": 19.9375,
               "exit_counts": {
-                "cap": 14,
+                "cap": 9,
                 "latent": 7
               },
-              "averaged_cameras": 20.80952380952381,
-              "averaged": 21,
-              "pointmaps_abs_rel": 0.019699310573438805,
-              "pointmaps_inlier_thres_103": 0.9505205722082228,
-              "pose_ate_rmse": 0.0031334665105164075,
-              "pose_auc_5": 98.39616402116401,
-              "z_depth_abs_rel": 0.022393999488226006,
-              "z_depth_inlier_thres_103": 0.914541917187827,
-              "ray_dirs_err_deg": 0.09526386111974716
+              "averaged_cameras": 17.9375,
+              "averaged": 16,
+              "pointmaps_abs_rel": 0.021181741438340396,
+              "pointmaps_inlier_thres_103": 0.9457052759826183,
+              "pose_ate_rmse": 0.0035044287862557254,
+              "pose_auc_5": 98.34077380952381,
+              "z_depth_abs_rel": 0.02432223630603403,
+              "z_depth_inlier_thres_103": 0.9083969779312611,
+              "ray_dirs_err_deg": 0.0953286369331181
             },
             "oneshot": {
-              "passes": 23.19047619047619,
+              "passes": 20.4375,
               "exit_counts": {
-                "cap": 14,
+                "cap": 9,
                 "camera": 1,
                 "latent": 6
               },
-              "averaged_cameras": 21.19047619047619,
-              "averaged": 21,
-              "pointmaps_abs_rel": 0.019710719541070006,
-              "pointmaps_inlier_thres_103": 0.950572030884879,
-              "pose_ate_rmse": 0.003135626823221895,
-              "pose_auc_5": 98.45521541950113,
-              "z_depth_abs_rel": 0.022349789162122068,
-              "z_depth_inlier_thres_103": 0.9145704592977252,
-              "ray_dirs_err_deg": 0.09538191556930542
+              "averaged_cameras": 18.4375,
+              "averaged": 16,
+              "pointmaps_abs_rel": 0.02116912673227489,
+              "pointmaps_inlier_thres_103": 0.9457958936691284,
+              "pose_ate_rmse": 0.00349530379823201,
+              "pose_auc_5": 98.4250992063492,
+              "z_depth_abs_rel": 0.02424730418715626,
+              "z_depth_inlier_thres_103": 0.9085827879607677,
+              "ray_dirs_err_deg": 0.09576317761093378
             }
           },
           "paired": {
             "last_minus_adaptive": {
-              "n": 21,
+              "n": 16,
               "wins": 0,
               "losses": 0,
-              "ties": 21,
+              "ties": 16,
               "averaged": 0,
               "delta_auc5": 0.0,
               "delta_depth_pp": 0.0,
@@ -573,21 +577,21 @@
               "mean_passes_saved": 0.0
             },
             "stable_minus_adaptive": {
-              "n": 21,
-              "wins": 19,
-              "losses": 2,
+              "n": 16,
+              "wins": 15,
+              "losses": 1,
               "ties": 0,
-              "averaged": 21,
-              "delta_auc5": 0.18471277399848823,
-              "delta_depth_pp": -0.001179236209108716,
-              "delta_xyz_pp": -0.005385603400922957,
+              "averaged": 16,
+              "delta_auc5": 0.1674107142857162,
+              "delta_depth_pp": -0.0010465795639902353,
+              "delta_xyz_pp": -0.0027694622986018658,
               "worst_auc5": {
-                "scene": "cba701332a",
-                "averaged": 30,
+                "scene": "cc5ea8026c",
+                "averaged": 2,
                 "passes_saved": 0,
-                "auc5": -0.15873015873017948,
-                "depth_pp": -0.005424767732620239,
-                "xyz_pp": -0.024471711367368698
+                "auc5": -0.03968253968251645,
+                "depth_pp": -0.003168731927871704,
+                "xyz_pp": -0.0005325302481651306
               },
               "best_auc5": {
                 "scene": "c31ebd4b22",
@@ -610,21 +614,21 @@
               "mean_passes_saved": 0.0
             },
             "stable_minus_last": {
-              "n": 21,
-              "wins": 19,
-              "losses": 2,
+              "n": 16,
+              "wins": 15,
+              "losses": 1,
               "ties": 0,
-              "averaged": 21,
-              "delta_auc5": 0.18471277399848823,
-              "delta_depth_pp": -0.001179236209108716,
-              "delta_xyz_pp": -0.005385603400922957,
+              "averaged": 16,
+              "delta_auc5": 0.1674107142857162,
+              "delta_depth_pp": -0.0010465795639902353,
+              "delta_xyz_pp": -0.0027694622986018658,
               "worst_auc5": {
-                "scene": "cba701332a",
-                "averaged": 30,
+                "scene": "cc5ea8026c",
+                "averaged": 2,
                 "passes_saved": 0,
-                "auc5": -0.15873015873017948,
-                "depth_pp": -0.005424767732620239,
-                "xyz_pp": -0.024471711367368698
+                "auc5": -0.03968253968251645,
+                "depth_pp": -0.003168731927871704,
+                "xyz_pp": -0.0005325302481651306
               },
               "best_auc5": {
                 "scene": "c31ebd4b22",
@@ -647,21 +651,21 @@
               "mean_passes_saved": 0.0
             },
             "oneshot_minus_adaptive": {
-              "n": 21,
-              "wins": 20,
-              "losses": 1,
+              "n": 16,
+              "wins": 16,
+              "losses": 0,
               "ties": 0,
-              "averaged": 21,
-              "delta_auc5": 0.24376417233560368,
-              "delta_depth_pp": -0.005600268819502422,
-              "delta_xyz_pp": -0.004244706637802578,
+              "averaged": 16,
+              "delta_auc5": 0.2517361111111125,
+              "delta_depth_pp": -0.008539791451767087,
+              "delta_xyz_pp": -0.00403093290515244,
               "worst_auc5": {
-                "scene": "cba701332a",
-                "averaged": 30,
-                "passes_saved": 0,
-                "auc5": -0.37698412698412653,
-                "depth_pp": -0.012944173067808151,
-                "xyz_pp": -0.012697838246822357
+                "scene": "7c31a42404",
+                "averaged": 4,
+                "passes_saved": -1,
+                "auc5": 0.0595238095238102,
+                "depth_pp": -0.018209591507911682,
+                "xyz_pp": -0.0344153493642807
               },
               "best_auc5": {
                 "scene": "c31ebd4b22",
@@ -672,16 +676,16 @@
                 "xyz_pp": 0.019863620400428772
               },
               "worst_depth": {
-                "scene": "fb893ffaf3",
-                "averaged": 30,
-                "passes_saved": 0,
-                "auc5": 0.17857142857145902,
-                "depth_pp": 0.012825056910514832,
-                "xyz_pp": -0.019352510571479797
+                "scene": "a9e4791c7e",
+                "averaged": 3,
+                "passes_saved": -1,
+                "auc5": 0.33730158730158166,
+                "depth_pp": 0.010270439088344574,
+                "xyz_pp": 0.004563480615615845
               },
               "reduced": 0,
               "increased": 7,
-              "mean_passes_saved": -0.38095238095238093
+              "mean_passes_saved": -0.5
             }
           }
         },
@@ -707,94 +711,94 @@
               "ray_dirs_err_deg": 0.09636174961924553
             },
             "adaptive-gate-last": {
-              "passes": 17.566666666666666,
+              "passes": 14.933333333333334,
               "exit_counts": {
-                "camera": 9,
-                "cap": 14,
+                "camera": 14,
+                "cap": 9,
                 "latent": 7
               },
               "averaged_cameras": 1.0,
               "averaged": 0,
-              "pointmaps_abs_rel": 0.020675805242111284,
-              "pointmaps_inlier_thres_103": 0.9479190170764923,
-              "pose_ate_rmse": 0.003538571153978365,
-              "pose_auc_5": 97.78075396825396,
-              "z_depth_abs_rel": 0.023476589160660904,
-              "z_depth_inlier_thres_103": 0.9155931731065114,
-              "ray_dirs_err_deg": 0.0961287759244442
+              "pointmaps_abs_rel": 0.020693743694573642,
+              "pointmaps_inlier_thres_103": 0.9479347248872121,
+              "pose_ate_rmse": 0.003549980365358183,
+              "pose_auc_5": 97.75132275132275,
+              "z_depth_abs_rel": 0.023481914028525352,
+              "z_depth_inlier_thres_103": 0.9156863331794739,
+              "ray_dirs_err_deg": 0.09654887194434801
             },
             "adaptive-gate": {
-              "passes": 17.566666666666666,
+              "passes": 14.933333333333334,
               "exit_counts": {
-                "camera": 9,
-                "cap": 14,
+                "camera": 14,
+                "cap": 9,
                 "latent": 7
               },
-              "averaged_cameras": 15.566666666666666,
+              "averaged_cameras": 12.933333333333334,
               "averaged": 30,
-              "pointmaps_abs_rel": 0.020611682223776975,
-              "pointmaps_inlier_thres_103": 0.9479442516962687,
-              "pose_ate_rmse": 0.003490932442677566,
-              "pose_auc_5": 97.9487433862434,
-              "z_depth_abs_rel": 0.023468806687742472,
-              "z_depth_inlier_thres_103": 0.9156337936719259,
-              "ray_dirs_err_deg": 0.09502307573954265
+              "pointmaps_abs_rel": 0.020603671049078304,
+              "pointmaps_inlier_thres_103": 0.9479650795459748,
+              "pose_ate_rmse": 0.0034986023845410214,
+              "pose_auc_5": 97.94543650793652,
+              "z_depth_abs_rel": 0.023468338636060557,
+              "z_depth_inlier_thres_103": 0.9157144745190938,
+              "ray_dirs_err_deg": 0.09493886878093084
             },
             "oneshot": {
-              "passes": 18.133333333333333,
+              "passes": 15.666666666666666,
               "exit_counts": {
-                "camera": 10,
-                "cap": 14,
+                "camera": 15,
+                "cap": 9,
                 "latent": 6
               },
-              "averaged_cameras": 16.133333333333333,
+              "averaged_cameras": 13.666666666666666,
               "averaged": 30,
-              "pointmaps_abs_rel": 0.020665549362699192,
-              "pointmaps_inlier_thres_103": 0.947932767868042,
-              "pose_ate_rmse": 0.0034990510257608557,
-              "pose_auc_5": 97.98247354497354,
-              "z_depth_abs_rel": 0.02343262337769071,
-              "z_depth_inlier_thres_103": 0.915576579173406,
-              "ray_dirs_err_deg": 0.09508482838670412
+              "pointmaps_abs_rel": 0.020663972136874993,
+              "pointmaps_inlier_thres_103": 0.947949246565501,
+              "pose_ate_rmse": 0.003502908063575699,
+              "pose_auc_5": 97.97552910052909,
+              "z_depth_abs_rel": 0.02343711561212937,
+              "z_depth_inlier_thres_103": 0.9156437238057454,
+              "ray_dirs_err_deg": 0.09501119131843248
             }
           },
           "paired": {
             "last_minus_adaptive": {
               "n": 30,
-              "wins": 4,
-              "losses": 5,
-              "ties": 21,
+              "wins": 8,
+              "losses": 6,
+              "ties": 16,
               "averaged": 0,
-              "delta_auc5": 0.0006613756613778795,
-              "delta_depth_pp": -0.0021277647465467453,
-              "delta_xyz_pp": -0.0028259741763273873,
+              "delta_auc5": -0.028769841269838517,
+              "delta_depth_pp": -0.0015952779601017635,
+              "delta_xyz_pp": -0.001032128930091858,
               "worst_auc5": {
-                "scene": "696317583f",
+                "scene": "cba701332a",
                 "averaged": 1,
-                "passes_saved": 27,
-                "auc5": -0.1984126984126533,
-                "depth_pp": -0.0005994923412799835,
-                "xyz_pp": -0.03501083701848984
+                "passes_saved": 10,
+                "auc5": -1.4087301587301653,
+                "depth_pp": 0.01985263079404831,
+                "xyz_pp": -0.03233179450035095
               },
               "best_auc5": {
-                "scene": "cec8312f4e",
+                "scene": "b0b004c40f",
                 "averaged": 1,
-                "passes_saved": 27,
-                "auc5": 0.22817460317459393,
-                "depth_pp": -0.0020835548639297485,
-                "xyz_pp": -0.0018853694200515747
+                "passes_saved": 19,
+                "auc5": 0.25793650793650613,
+                "depth_pp": 0.015836115926504135,
+                "xyz_pp": 0.002173706889152527
               },
               "worst_depth": {
-                "scene": "9bfbc75700",
+                "scene": "cba701332a",
                 "averaged": 1,
-                "passes_saved": 27,
-                "auc5": 0.13888888888888573,
-                "depth_pp": 0.006493926048278809,
-                "xyz_pp": -0.0009331852197647095
+                "passes_saved": 10,
+                "auc5": -1.4087301587301653,
+                "depth_pp": 0.01985263079404831,
+                "xyz_pp": -0.03233179450035095
               },
-              "reduced": 9,
+              "reduced": 14,
               "increased": 0,
-              "mean_passes_saved": 5.0
+              "mean_passes_saved": 7.633333333333334
             },
             "stable_minus_adaptive": {
               "n": 30,
@@ -802,16 +806,16 @@
               "losses": 3,
               "ties": 0,
               "averaged": 30,
-              "delta_auc5": 0.168650793650797,
-              "delta_depth_pp": -0.0029060120383898416,
-              "delta_xyz_pp": -0.009238276009758314,
+              "delta_auc5": 0.1653439153439199,
+              "delta_depth_pp": -0.0029528172065814338,
+              "delta_xyz_pp": -0.010039393479625383,
               "worst_auc5": {
                 "scene": "cba701332a",
-                "averaged": 30,
-                "passes_saved": 0,
-                "auc5": -0.15873015873017948,
-                "depth_pp": -0.005424767732620239,
-                "xyz_pp": -0.024471711367368698
+                "averaged": 20,
+                "passes_saved": 10,
+                "auc5": -0.2777777777777857,
+                "depth_pp": 8.64267349243164e-05,
+                "xyz_pp": -0.0694354996085167
               },
               "best_auc5": {
                 "scene": "c31ebd4b22",
@@ -822,41 +826,41 @@
                 "xyz_pp": 0.008429214358329773
               },
               "worst_depth": {
-                "scene": "6c14d5fd01",
-                "averaged": 2,
-                "passes_saved": 0,
-                "auc5": 0.01984126984129375,
-                "depth_pp": 0.008661951869726181,
-                "xyz_pp": 0.010081008076667786
+                "scene": "b0b004c40f",
+                "averaged": 11,
+                "passes_saved": 19,
+                "auc5": 0.4464285714285694,
+                "depth_pp": 0.011706538498401642,
+                "xyz_pp": -0.007340870797634125
               },
-              "reduced": 9,
+              "reduced": 14,
               "increased": 0,
-              "mean_passes_saved": 5.0
+              "mean_passes_saved": 7.633333333333334
             },
             "stable_minus_last": {
               "n": 30,
-              "wins": 27,
-              "losses": 3,
+              "wins": 28,
+              "losses": 2,
               "ties": 0,
               "averaged": 30,
-              "delta_auc5": 0.1679894179894191,
-              "delta_depth_pp": -0.0007782472918430964,
-              "delta_xyz_pp": -0.006412301833430926,
+              "delta_auc5": 0.19411375661375843,
+              "delta_depth_pp": -0.0013575392464796703,
+              "delta_xyz_pp": -0.009007264549533526,
               "worst_auc5": {
-                "scene": "cba701332a",
-                "averaged": 30,
+                "scene": "cc5ea8026c",
+                "averaged": 2,
                 "passes_saved": 0,
-                "auc5": -0.15873015873017948,
-                "depth_pp": -0.005424767732620239,
-                "xyz_pp": -0.024471711367368698
+                "auc5": -0.03968253968251645,
+                "depth_pp": -0.003168731927871704,
+                "xyz_pp": -0.0005325302481651306
               },
               "best_auc5": {
-                "scene": "c31ebd4b22",
-                "averaged": 30,
+                "scene": "cba701332a",
+                "averaged": 20,
                 "passes_saved": 0,
-                "auc5": 0.5357142857142634,
-                "depth_pp": 0.005133077502250671,
-                "xyz_pp": 0.008429214358329773
+                "auc5": 1.1309523809523796,
+                "depth_pp": -0.019766204059123993,
+                "xyz_pp": -0.03710370510816574
               },
               "worst_depth": {
                 "scene": "6c14d5fd01",
@@ -876,16 +880,16 @@
               "losses": 3,
               "ties": 0,
               "averaged": 30,
-              "delta_auc5": 0.20238095238095705,
-              "delta_depth_pp": -0.00652434304356575,
-              "delta_xyz_pp": -0.003851562117536863,
+              "delta_auc5": 0.19543650793651135,
+              "delta_depth_pp": -0.006075119599699974,
+              "delta_xyz_pp": -0.004009284699956576,
               "worst_auc5": {
                 "scene": "cba701332a",
-                "averaged": 30,
-                "passes_saved": 0,
-                "auc5": -0.37698412698412653,
-                "depth_pp": -0.012944173067808151,
-                "xyz_pp": -0.012697838246822357
+                "averaged": 21,
+                "passes_saved": 9,
+                "auc5": -0.49603174603176114,
+                "depth_pp": 0.01146756112575531,
+                "xyz_pp": -0.04699788987636566
               },
               "best_auc5": {
                 "scene": "c31ebd4b22",
@@ -896,16 +900,16 @@
                 "xyz_pp": 0.019863620400428772
               },
               "worst_depth": {
-                "scene": "fb893ffaf3",
-                "averaged": 30,
-                "passes_saved": 0,
-                "auc5": 0.17857142857145902,
-                "depth_pp": 0.012825056910514832,
-                "xyz_pp": -0.019352510571479797
+                "scene": "b0b004c40f",
+                "averaged": 12,
+                "passes_saved": 18,
+                "auc5": 0.40674603174602453,
+                "depth_pp": 0.02466849982738495,
+                "xyz_pp": -0.0013836659491062164
               },
-              "reduced": 9,
+              "reduced": 14,
               "increased": 7,
-              "mean_passes_saved": 4.433333333333334
+              "mean_passes_saved": 6.9
             }
           }
         },
@@ -930,91 +934,91 @@
               "ray_dirs_err_deg": 0.09700269095207516
             },
             "adaptive-gate-last": {
-              "passes": 25.05263157894737,
+              "passes": 20.894736842105264,
               "exit_counts": {
-                "camera": 5,
-                "cap": 14
+                "camera": 10,
+                "cap": 9
               },
               "averaged_cameras": 1.0,
               "averaged": 0,
-              "pointmaps_abs_rel": 0.018813188285811952,
-              "pointmaps_inlier_thres_103": 0.9547558144519204,
-              "pose_ate_rmse": 0.003287745648843568,
-              "pose_auc_5": 98.4889306599833,
-              "z_depth_abs_rel": 0.021927309075468464,
-              "z_depth_inlier_thres_103": 0.9208507412358334,
-              "ray_dirs_err_deg": 0.09671105209149812
+              "pointmaps_abs_rel": 0.018841512158120934,
+              "pointmaps_inlier_thres_103": 0.95478061625832,
+              "pose_ate_rmse": 0.003305760193127491,
+              "pose_auc_5": 98.44246031746032,
+              "z_depth_abs_rel": 0.021935716761570228,
+              "z_depth_inlier_thres_103": 0.9209978360878793,
+              "ray_dirs_err_deg": 0.09737436159660942
             },
             "adaptive-gate": {
-              "passes": 25.05263157894737,
+              "passes": 20.894736842105264,
               "exit_counts": {
-                "camera": 5,
-                "cap": 14
+                "camera": 10,
+                "cap": 9
               },
-              "averaged_cameras": 23.05263157894737,
+              "averaged_cameras": 18.894736842105264,
               "averaged": 19,
-              "pointmaps_abs_rel": 0.01872316478310447,
-              "pointmaps_inlier_thres_103": 0.954823048491227,
-              "pose_ate_rmse": 0.0032188420393484143,
-              "pose_auc_5": 98.68682121971595,
-              "z_depth_abs_rel": 0.021907614691084938,
-              "z_depth_inlier_thres_103": 0.9209286507807279,
-              "ray_dirs_err_deg": 0.09499380031698629
+              "pointmaps_abs_rel": 0.018710515559896043,
+              "pointmaps_inlier_thres_103": 0.9548559345697102,
+              "pose_ate_rmse": 0.0032309524738696597,
+              "pose_auc_5": 98.68159983291562,
+              "z_depth_abs_rel": 0.021906875662113492,
+              "z_depth_inlier_thres_103": 0.9210560415920458,
+              "ray_dirs_err_deg": 0.09486084196128343
             },
             "oneshot": {
-              "passes": 25.31578947368421,
+              "passes": 21.42105263157895,
               "exit_counts": {
-                "camera": 5,
-                "cap": 14
+                "camera": 10,
+                "cap": 9
               },
-              "averaged_cameras": 23.31578947368421,
+              "averaged_cameras": 19.42105263157895,
               "averaged": 19,
-              "pointmaps_abs_rel": 0.01879372584976648,
-              "pointmaps_inlier_thres_103": 0.954792929323096,
-              "pose_ate_rmse": 0.003250653695027839,
-              "pose_auc_5": 98.68734335839599,
-              "z_depth_abs_rel": 0.021876246521347446,
-              "z_depth_inlier_thres_103": 0.921006999517742,
-              "ray_dirs_err_deg": 0.09491865650603645
+              "pointmaps_abs_rel": 0.01879123549320196,
+              "pointmaps_inlier_thres_103": 0.9548189483190838,
+              "pose_ate_rmse": 0.0032567437547354867,
+              "pose_auc_5": 98.67637844611528,
+              "z_depth_abs_rel": 0.021883339523092696,
+              "z_depth_inlier_thres_103": 0.921113017358278,
+              "ray_dirs_err_deg": 0.09480238745087072
             }
           },
           "paired": {
             "last_minus_adaptive": {
               "n": 19,
-              "wins": 2,
-              "losses": 3,
-              "ties": 14,
+              "wins": 6,
+              "losses": 4,
+              "ties": 9,
               "averaged": 0,
-              "delta_auc5": 0.0005221386800362899,
-              "delta_depth_pp": -0.0005561613330715581,
-              "delta_xyz_pp": -0.0028200349525401465,
+              "delta_auc5": -0.04594820384293697,
+              "delta_depth_pp": 0.0002846072771047291,
+              "delta_xyz_pp": 1.2352278358057925e-05,
               "worst_auc5": {
-                "scene": "696317583f",
+                "scene": "cba701332a",
                 "averaged": 1,
-                "passes_saved": 27,
-                "auc5": -0.1984126984126533,
-                "depth_pp": -0.0005994923412799835,
-                "xyz_pp": -0.03501083701848984
+                "passes_saved": 10,
+                "auc5": -1.4087301587301653,
+                "depth_pp": 0.01985263079404831,
+                "xyz_pp": -0.03233179450035095
               },
               "best_auc5": {
-                "scene": "cec8312f4e",
+                "scene": "b0b004c40f",
                 "averaged": 1,
-                "passes_saved": 27,
-                "auc5": 0.22817460317459393,
-                "depth_pp": -0.0020835548639297485,
-                "xyz_pp": -0.0018853694200515747
+                "passes_saved": 19,
+                "auc5": 0.25793650793650613,
+                "depth_pp": 0.015836115926504135,
+                "xyz_pp": 0.002173706889152527
               },
               "worst_depth": {
-                "scene": "9bfbc75700",
+                "scene": "cba701332a",
                 "averaged": 1,
-                "passes_saved": 27,
-                "auc5": 0.13888888888888573,
-                "depth_pp": 0.006493926048278809,
-                "xyz_pp": -0.0009331852197647095
+                "passes_saved": 10,
+                "auc5": -1.4087301587301653,
+                "depth_pp": 0.01985263079404831,
+                "xyz_pp": -0.03233179450035095
               },
-              "reduced": 5,
+              "reduced": 10,
               "increased": 0,
-              "mean_passes_saved": 6.947368421052632
+              "mean_passes_saved": 11.105263157894736
             },
             "stable_minus_adaptive": {
               "n": 19,
@@ -1022,16 +1026,16 @@
               "losses": 2,
               "ties": 0,
               "averaged": 19,
-              "delta_auc5": 0.19841269841269818,
-              "delta_depth_pp": -0.0025255997714243436,
-              "delta_xyz_pp": -0.011822385223288285,
+              "delta_auc5": 0.19319131161236594,
+              "delta_depth_pp": -0.0025995026685689624,
+              "delta_xyz_pp": -0.013087307544131028,
               "worst_auc5": {
                 "scene": "cba701332a",
-                "averaged": 30,
-                "passes_saved": 0,
-                "auc5": -0.15873015873017948,
-                "depth_pp": -0.005424767732620239,
-                "xyz_pp": -0.024471711367368698
+                "averaged": 20,
+                "passes_saved": 10,
+                "auc5": -0.2777777777777857,
+                "depth_pp": 8.64267349243164e-05,
+                "xyz_pp": -0.0694354996085167
               },
               "best_auc5": {
                 "scene": "c31ebd4b22",
@@ -1042,41 +1046,41 @@
                 "xyz_pp": 0.008429214358329773
               },
               "worst_depth": {
-                "scene": "9bfbc75700",
-                "averaged": 3,
-                "passes_saved": 27,
-                "auc5": 0.28769841269843255,
-                "depth_pp": 0.0064976513385772705,
-                "xyz_pp": -0.006587151437997818
+                "scene": "b0b004c40f",
+                "averaged": 11,
+                "passes_saved": 19,
+                "auc5": 0.4464285714285694,
+                "depth_pp": 0.011706538498401642,
+                "xyz_pp": -0.007340870797634125
               },
-              "reduced": 5,
+              "reduced": 10,
               "increased": 0,
-              "mean_passes_saved": 6.947368421052632
+              "mean_passes_saved": 11.105263157894736
             },
             "stable_minus_last": {
               "n": 19,
-              "wins": 18,
-              "losses": 1,
+              "wins": 19,
+              "losses": 0,
               "ties": 0,
               "averaged": 19,
-              "delta_auc5": 0.1978905597326619,
-              "delta_depth_pp": -0.0019694384383527855,
-              "delta_xyz_pp": -0.009002350270748138,
+              "delta_auc5": 0.2391395154553029,
+              "delta_depth_pp": -0.0028841099456736914,
+              "delta_xyz_pp": -0.013099659822489085,
               "worst_auc5": {
-                "scene": "cba701332a",
-                "averaged": 30,
+                "scene": "cec8312f4e",
+                "averaged": 3,
                 "passes_saved": 0,
-                "auc5": -0.15873015873017948,
-                "depth_pp": -0.005424767732620239,
-                "xyz_pp": -0.024471711367368698
+                "auc5": 0.06944444444444287,
+                "depth_pp": -3.129243850708008e-05,
+                "xyz_pp": -0.01813182607293129
               },
               "best_auc5": {
-                "scene": "c31ebd4b22",
-                "averaged": 30,
+                "scene": "cba701332a",
+                "averaged": 20,
                 "passes_saved": 0,
-                "auc5": 0.5357142857142634,
-                "depth_pp": 0.005133077502250671,
-                "xyz_pp": 0.008429214358329773
+                "auc5": 1.1309523809523796,
+                "depth_pp": -0.019766204059123993,
+                "xyz_pp": -0.03710370510816574
               },
               "worst_depth": {
                 "scene": "c31ebd4b22",
@@ -1096,16 +1100,16 @@
               "losses": 2,
               "ties": 0,
               "averaged": 19,
-              "delta_auc5": 0.19893483709273596,
-              "delta_depth_pp": -0.005662416745173304,
-              "delta_xyz_pp": -0.004766278557087246,
+              "delta_auc5": 0.1879699248120322,
+              "delta_depth_pp": -0.0049531165706483945,
+              "delta_xyz_pp": -0.005015314213539425,
               "worst_auc5": {
                 "scene": "cba701332a",
-                "averaged": 30,
-                "passes_saved": 0,
-                "auc5": -0.37698412698412653,
-                "depth_pp": -0.012944173067808151,
-                "xyz_pp": -0.012697838246822357
+                "averaged": 21,
+                "passes_saved": 9,
+                "auc5": -0.49603174603176114,
+                "depth_pp": 0.01146756112575531,
+                "xyz_pp": -0.04699788987636566
               },
               "best_auc5": {
                 "scene": "c31ebd4b22",
@@ -1116,16 +1120,16 @@
                 "xyz_pp": 0.019863620400428772
               },
               "worst_depth": {
-                "scene": "fb893ffaf3",
-                "averaged": 30,
-                "passes_saved": 0,
-                "auc5": 0.17857142857145902,
-                "depth_pp": 0.012825056910514832,
-                "xyz_pp": -0.019352510571479797
+                "scene": "b0b004c40f",
+                "averaged": 12,
+                "passes_saved": 18,
+                "auc5": 0.40674603174602453,
+                "depth_pp": 0.02466849982738495,
+                "xyz_pp": -0.0013836659491062164
               },
-              "reduced": 5,
+              "reduced": 10,
               "increased": 0,
-              "mean_passes_saved": 6.684210526315789
+              "mean_passes_saved": 10.578947368421053
             }
           }
         }
@@ -1423,46 +1427,46 @@
               "ray_dirs_err_deg": 0.0922161191701889
             },
             "adaptive-gate-last": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
+              "passes": 20,
+              "executed_steps": 20,
+              "exit_reason": "camera",
               "averaged_cameras": 1,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.012069628573954105,
-              "pointmaps_inlier_thres_103": 0.9666285514831543,
-              "pose_ate_rmse": 0.0016193490991228221,
-              "pose_auc_5": 98.96825396825398,
-              "z_depth_abs_rel": 0.01505208108574152,
-              "z_depth_inlier_thres_103": 0.9107987880706787,
-              "ray_dirs_err_deg": 0.0922161191701889
+              "stopped": true,
+              "pointmaps_abs_rel": 0.012294934131205082,
+              "pointmaps_inlier_thres_103": 0.9663456678390503,
+              "pose_ate_rmse": 0.001850350337435344,
+              "pose_auc_5": 99.04761904761905,
+              "z_depth_abs_rel": 0.014968153089284897,
+              "z_depth_inlier_thres_103": 0.9104745388031006,
+              "ray_dirs_err_deg": 0.09334542602300644
             },
             "adaptive-gate": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
-              "averaged_cameras": 30,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.011991447769105434,
-              "pointmaps_inlier_thres_103": 0.9665349721908569,
-              "pose_ate_rmse": 0.0016306051172862116,
-              "pose_auc_5": 99.20634920634922,
-              "z_depth_abs_rel": 0.01502218283712864,
-              "z_depth_inlier_thres_103": 0.9110521078109741,
-              "ray_dirs_err_deg": 0.09185909479856491
+              "passes": 20,
+              "executed_steps": 20,
+              "exit_reason": "camera",
+              "averaged_cameras": 18,
+              "stopped": true,
+              "pointmaps_abs_rel": 0.012124434113502502,
+              "pointmaps_inlier_thres_103": 0.9663848876953125,
+              "pose_ate_rmse": 0.0017559319478615992,
+              "pose_auc_5": 99.2559523809524,
+              "z_depth_abs_rel": 0.014983000233769417,
+              "z_depth_inlier_thres_103": 0.9103273153305054,
+              "ray_dirs_err_deg": 0.09177521616220474
             },
             "oneshot": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
-              "averaged_cameras": 30,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.012030989862978458,
-              "pointmaps_inlier_thres_103": 0.966289758682251,
-              "pose_ate_rmse": 0.0015105598642592396,
-              "pose_auc_5": 99.2559523809524,
-              "z_depth_abs_rel": 0.01513458788394928,
-              "z_depth_inlier_thres_103": 0.9099552631378174,
-              "ray_dirs_err_deg": 0.09163536876440048
+              "passes": 21,
+              "executed_steps": 21,
+              "exit_reason": "camera",
+              "averaged_cameras": 19,
+              "stopped": true,
+              "pointmaps_abs_rel": 0.012203959748148918,
+              "pointmaps_inlier_thres_103": 0.9662526249885559,
+              "pose_ate_rmse": 0.0016640562958516565,
+              "pose_auc_5": 99.30555555555556,
+              "z_depth_abs_rel": 0.015082212164998055,
+              "z_depth_inlier_thres_103": 0.9095194339752197,
+              "ray_dirs_err_deg": 0.09156912565231323
             }
           }
         },
@@ -2294,46 +2298,46 @@
               "ray_dirs_err_deg": 0.09582395106554031
             },
             "adaptive-gate-last": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
+              "passes": 16,
+              "executed_steps": 16,
+              "exit_reason": "camera",
               "averaged_cameras": 1,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.018971752375364304,
-              "pointmaps_inlier_thres_103": 0.9688444137573242,
-              "pose_ate_rmse": 0.0015900994689714773,
-              "pose_auc_5": 98.5515873015873,
-              "z_depth_abs_rel": 0.017712857574224472,
-              "z_depth_inlier_thres_103": 0.9438931345939636,
-              "ray_dirs_err_deg": 0.09582395106554031
+              "stopped": true,
+              "pointmaps_abs_rel": 0.019562803208827972,
+              "pointmaps_inlier_thres_103": 0.9688685536384583,
+              "pose_ate_rmse": 0.001413038366336487,
+              "pose_auc_5": 98.68055555555557,
+              "z_depth_abs_rel": 0.017763381823897362,
+              "z_depth_inlier_thres_103": 0.9443837404251099,
+              "ray_dirs_err_deg": 0.09482953697443008
             },
             "adaptive-gate": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
-              "averaged_cameras": 30,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.018989697098731995,
-              "pointmaps_inlier_thres_103": 0.9688154458999634,
-              "pose_ate_rmse": 0.0014059884591410097,
+              "passes": 16,
+              "executed_steps": 16,
+              "exit_reason": "camera",
+              "averaged_cameras": 14,
+              "stopped": true,
+              "pointmaps_abs_rel": 0.0190172977745533,
+              "pointmaps_inlier_thres_103": 0.9688560366630554,
+              "pose_ate_rmse": 0.0013761526141117706,
               "pose_auc_5": 99.02777777777779,
-              "z_depth_abs_rel": 0.017714403569698334,
-              "z_depth_inlier_thres_103": 0.9438955783843994,
-              "ray_dirs_err_deg": 0.09242242574691772
+              "z_depth_abs_rel": 0.017745357006788254,
+              "z_depth_inlier_thres_103": 0.9443788528442383,
+              "ray_dirs_err_deg": 0.0921962559223175
             },
             "oneshot": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
-              "averaged_cameras": 30,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.019080348312854767,
-              "pointmaps_inlier_thres_103": 0.9686192274093628,
-              "pose_ate_rmse": 0.0014531663739559557,
-              "pose_auc_5": 99.05753968253968,
-              "z_depth_abs_rel": 0.017732471227645874,
-              "z_depth_inlier_thres_103": 0.943859338760376,
-              "ray_dirs_err_deg": 0.0921572670340538
+              "passes": 17,
+              "executed_steps": 17,
+              "exit_reason": "camera",
+              "averaged_cameras": 15,
+              "stopped": true,
+              "pointmaps_abs_rel": 0.019128529354929924,
+              "pointmaps_inlier_thres_103": 0.9687027931213379,
+              "pose_ate_rmse": 0.0014359006934502386,
+              "pose_auc_5": 99.02777777777777,
+              "z_depth_abs_rel": 0.01775236241519451,
+              "z_depth_inlier_thres_103": 0.9441620111465454,
+              "ray_dirs_err_deg": 0.09174844622612
             }
           }
         },
@@ -2428,46 +2432,46 @@
               "ray_dirs_err_deg": 0.09798228740692139
             },
             "adaptive-gate-last": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
+              "passes": 13,
+              "executed_steps": 13,
+              "exit_reason": "camera",
               "averaged_cameras": 1,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.011711597442626953,
-              "pointmaps_inlier_thres_103": 0.9801547527313232,
-              "pose_ate_rmse": 0.0030491622054635735,
-              "pose_auc_5": 97.98611111111111,
-              "z_depth_abs_rel": 0.010991577059030533,
-              "z_depth_inlier_thres_103": 0.9658722877502441,
-              "ray_dirs_err_deg": 0.09798228740692139
+              "stopped": true,
+              "pointmaps_abs_rel": 0.011733334511518478,
+              "pointmaps_inlier_thres_103": 0.9800961017608643,
+              "pose_ate_rmse": 0.0031586512500996044,
+              "pose_auc_5": 98.24404761904762,
+              "z_depth_abs_rel": 0.011149938218295574,
+              "z_depth_inlier_thres_103": 0.9650967121124268,
+              "ray_dirs_err_deg": 0.09846056997776031
             },
             "adaptive-gate": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
-              "averaged_cameras": 30,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.011611783877015114,
-              "pointmaps_inlier_thres_103": 0.9800928831100464,
-              "pose_ate_rmse": 0.0029924984338884565,
-              "pose_auc_5": 98.46230158730158,
-              "z_depth_abs_rel": 0.011004148982465267,
-              "z_depth_inlier_thres_103": 0.9658913016319275,
-              "ray_dirs_err_deg": 0.09629757702350616
+              "passes": 13,
+              "executed_steps": 13,
+              "exit_reason": "camera",
+              "averaged_cameras": 11,
+              "stopped": true,
+              "pointmaps_abs_rel": 0.011638188734650612,
+              "pointmaps_inlier_thres_103": 0.9801347255706787,
+              "pose_ate_rmse": 0.0030034910774199633,
+              "pose_auc_5": 98.43253968253968,
+              "z_depth_abs_rel": 0.01110864244401455,
+              "z_depth_inlier_thres_103": 0.9650430679321289,
+              "ray_dirs_err_deg": 0.09504880011081696
             },
             "oneshot": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
-              "averaged_cameras": 30,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.011715704575181007,
-              "pointmaps_inlier_thres_103": 0.9800857305526733,
-              "pose_ate_rmse": 0.0030889105682434916,
-              "pose_auc_5": 98.48214285714286,
-              "z_depth_abs_rel": 0.01108095794916153,
-              "z_depth_inlier_thres_103": 0.9655824899673462,
-              "ray_dirs_err_deg": 0.09852719306945801
+              "passes": 14,
+              "executed_steps": 14,
+              "exit_reason": "camera",
+              "averaged_cameras": 12,
+              "stopped": true,
+              "pointmaps_abs_rel": 0.011697760783135891,
+              "pointmaps_inlier_thres_103": 0.9800747632980347,
+              "pose_ate_rmse": 0.00307597065591071,
+              "pose_auc_5": 98.39285714285714,
+              "z_depth_abs_rel": 0.011238262057304382,
+              "z_depth_inlier_thres_103": 0.9644865989685059,
+              "ray_dirs_err_deg": 0.09639972448348999
             }
           }
         },
@@ -2629,46 +2633,46 @@
               "ray_dirs_err_deg": 0.10128268599510193
             },
             "adaptive-gate-last": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
+              "passes": 22,
+              "executed_steps": 22,
+              "exit_reason": "camera",
               "averaged_cameras": 1,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.009196935221552849,
-              "pointmaps_inlier_thres_103": 0.9678522944450378,
-              "pose_ate_rmse": 0.0015654890466091326,
-              "pose_auc_5": 97.16269841269842,
-              "z_depth_abs_rel": 0.011650990694761276,
-              "z_depth_inlier_thres_103": 0.9262263178825378,
-              "ray_dirs_err_deg": 0.10128268599510193
+              "stopped": true,
+              "pointmaps_abs_rel": 0.00887361727654934,
+              "pointmaps_inlier_thres_103": 0.9687579274177551,
+              "pose_ate_rmse": 0.001687253667268482,
+              "pose_auc_5": 95.75396825396825,
+              "z_depth_abs_rel": 0.01184951700270176,
+              "z_depth_inlier_thres_103": 0.9306972622871399,
+              "ray_dirs_err_deg": 0.11365038901567459
             },
             "adaptive-gate": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
-              "averaged_cameras": 30,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.008952218107879162,
-              "pointmaps_inlier_thres_103": 0.9680395126342773,
-              "pose_ate_rmse": 0.001547406743006284,
-              "pose_auc_5": 97.00396825396824,
-              "z_depth_abs_rel": 0.011596743017435074,
-              "z_depth_inlier_thres_103": 0.9265755414962769,
-              "ray_dirs_err_deg": 0.10210081934928894
+              "passes": 22,
+              "executed_steps": 22,
+              "exit_reason": "camera",
+              "averaged_cameras": 20,
+              "stopped": true,
+              "pointmaps_abs_rel": 0.008502580225467682,
+              "pointmaps_inlier_thres_103": 0.9687635898590088,
+              "pose_ate_rmse": 0.0015017758195137968,
+              "pose_auc_5": 96.88492063492063,
+              "z_depth_abs_rel": 0.01165185496211052,
+              "z_depth_inlier_thres_103": 0.9311857223510742,
+              "ray_dirs_err_deg": 0.1016177386045456
             },
             "oneshot": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
-              "averaged_cameras": 30,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.009069956839084625,
-              "pointmaps_inlier_thres_103": 0.9677714109420776,
-              "pose_ate_rmse": 0.001662321554470895,
-              "pose_auc_5": 96.78571428571429,
-              "z_depth_abs_rel": 0.011521548964083195,
-              "z_depth_inlier_thres_103": 0.9256455898284912,
-              "ray_dirs_err_deg": 0.0961102545261383
+              "passes": 23,
+              "executed_steps": 23,
+              "exit_reason": "camera",
+              "averaged_cameras": 21,
+              "stopped": true,
+              "pointmaps_abs_rel": 0.008726956322789192,
+              "pointmaps_inlier_thres_103": 0.968333899974823,
+              "pose_ate_rmse": 0.001644056237532025,
+              "pose_auc_5": 96.66666666666666,
+              "z_depth_abs_rel": 0.01176566630601883,
+              "z_depth_inlier_thres_103": 0.9302679300308228,
+              "ray_dirs_err_deg": 0.09677779674530029
             }
           }
         },
@@ -3098,46 +3102,46 @@
               "ray_dirs_err_deg": 0.0951513797044754
             },
             "adaptive-gate-last": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
+              "passes": 10,
+              "executed_steps": 10,
+              "exit_reason": "camera",
               "averaged_cameras": 1,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.02351560816168785,
-              "pointmaps_inlier_thres_103": 0.9458469152450562,
-              "pose_ate_rmse": 0.001987492177655642,
-              "pose_auc_5": 98.99801587301586,
-              "z_depth_abs_rel": 0.02579088881611824,
-              "z_depth_inlier_thres_103": 0.9235759377479553,
-              "ray_dirs_err_deg": 0.0951513797044754
+              "stopped": true,
+              "pointmaps_abs_rel": 0.02353898622095585,
+              "pointmaps_inlier_thres_103": 0.9457299113273621,
+              "pose_ate_rmse": 0.0020445747180772664,
+              "pose_auc_5": 99.05753968253968,
+              "z_depth_abs_rel": 0.025627151131629944,
+              "z_depth_inlier_thres_103": 0.9225090146064758,
+              "ray_dirs_err_deg": 0.09477338194847107
             },
             "adaptive-gate": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
-              "averaged_cameras": 30,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.023232512176036835,
-              "pointmaps_inlier_thres_103": 0.9461647868156433,
-              "pose_ate_rmse": 0.002155437387430988,
-              "pose_auc_5": 99.16666666666664,
-              "z_depth_abs_rel": 0.025780729949474335,
-              "z_depth_inlier_thres_103": 0.9236140847206116,
-              "ray_dirs_err_deg": 0.09260297566652298
+              "passes": 10,
+              "executed_steps": 10,
+              "exit_reason": "camera",
+              "averaged_cameras": 8,
+              "stopped": true,
+              "pointmaps_abs_rel": 0.023254822939634323,
+              "pointmaps_inlier_thres_103": 0.9461331963539124,
+              "pose_ate_rmse": 0.0023246829377494816,
+              "pose_auc_5": 99.16666666666666,
+              "z_depth_abs_rel": 0.025615312159061432,
+              "z_depth_inlier_thres_103": 0.9225140810012817,
+              "ray_dirs_err_deg": 0.09211867302656174
             },
             "oneshot": {
-              "passes": 32,
-              "executed_steps": 32,
-              "exit_reason": "cap",
-              "averaged_cameras": 30,
-              "stopped": false,
-              "pointmaps_abs_rel": 0.023322083055973053,
-              "pointmaps_inlier_thres_103": 0.9465122222900391,
-              "pose_ate_rmse": 0.0022083441550180554,
-              "pose_auc_5": 99.17658730158732,
-              "z_depth_abs_rel": 0.02591913938522339,
-              "z_depth_inlier_thres_103": 0.9236123561859131,
-              "ray_dirs_err_deg": 0.09237930178642273
+              "passes": 11,
+              "executed_steps": 11,
+              "exit_reason": "camera",
+              "averaged_cameras": 9,
+              "stopped": true,
+              "pointmaps_abs_rel": 0.02341455966234207,
+              "pointmaps_inlier_thres_103": 0.9464086294174194,
+              "pose_ate_rmse": 0.0022190297676483064,
+              "pose_auc_5": 99.15674603174605,
+              "z_depth_abs_rel": 0.025684969499707222,
+              "z_depth_inlier_thres_103": 0.9222334027290344,
+              "ray_dirs_err_deg": 0.09210518002510071
             }
           }
         }

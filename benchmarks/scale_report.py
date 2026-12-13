@@ -130,6 +130,7 @@ def report(rows):
         "baseline": "LoopMap adaptive",
         "faster": "Ours (fused)",
         "pass_cap": 32,
+        "camera_check_iterations_inclusive": [5, 31],
         "views_per_scene": 100,
         "sampler_offset": 0,
         "timed_processes_per_method_per_input": 1,

@@ -29,7 +29,7 @@ def no_absolute_cap(cameras, size_hw, signals):
     import torch
     from faster_loopmap.ensemble.window import suffix_length
 
-    if len(signals) < 4 or len(signals) > 7 or len(cameras) < 3:
+    if not 5 <= len(signals) + 1 <= 31 or len(cameras) < 3:
         return False
     if not 0 <= signals[-1] <= min(math.inf, 1.1 * signals[-2]):
         return False
@@ -89,7 +89,7 @@ def read_shard(root, index, variant, *, late=False):
             or (
                 reason == "camera"
                 and not (
-                    6 <= steps <= (32 if late else 9)
+                    6 <= steps <= 32
                     and 0 <= signals[-2] <= 1.1 * signals[-3]
                     and (variant or signals[-2] <= 0.8)
                 )
@@ -189,7 +189,19 @@ def build(original, variant, *, late=False):
                     raise ValueError(f"Unexplained change for {label}")
             elif (
                 base["signals"] != alt["signals"]
-                or base["values"] != alt["values"]
+                or any(
+                    base["values"][metric] != alt["values"][metric]
+                    for metric in base["values"]
+                    if metric != "exit_reason"
+                )
+                or (
+                    base["exit_reason"] != alt["exit_reason"]
+                    and not (
+                        n == 32
+                        and base["exit_reason"] == "cap"
+                        and alt["exit_reason"] == "camera"
+                    )
+                )
             ):
                 raise ValueError(f"Same stop but different outputs for {label}")
             scene_rows[label] = dict(
@@ -222,7 +234,7 @@ def build(original, variant, *, late=False):
                 "Extend 5–8 to 5–31 while keeping both feature checks."
                 if late
                 else "Remove the absolute 0.8 limit. Keep the 1.1 ratio and "
-                "three stable cameras on passes 5–8, then one dense pass."
+                "stable cameras in iterations 5–31, then a full iteration."
             ),
             aggregation=(
                 "One set per scene. Equal scene weights. WAI pose AUC in "

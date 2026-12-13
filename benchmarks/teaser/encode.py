@@ -169,7 +169,7 @@ def outro(root, summary, previous, preview=False):
     if preview:
         final.save(root / "summary.jpg", quality=92)
         return
-    # Reveal both series together, then hold the labeled chart for 5.4 s.
+    # Reveal the speedup curve, then hold the labeled chart for 5.4 s.
     for i in range(FPS * 7):
         if i < 8:
             yield Image.blend(previous, axes, smooth((i + 1) / 8))

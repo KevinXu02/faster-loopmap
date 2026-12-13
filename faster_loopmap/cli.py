@@ -50,7 +50,7 @@ def main(argv=None):
     p.add_argument(
         "--early-exit",
         action="store_true",
-        help="Allow camera-based exits on passes 5–8 in adaptive camera mode",
+        help="Check camera stability in iterations 5–31 of adaptive mode",
     )
     p.add_argument(
         "--no-fuse",

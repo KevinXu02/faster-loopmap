@@ -131,10 +131,10 @@ def test_gate_requires_both_stability_and_low_residual():
 
     cams = list(make_encoded()[:3].split(1))
     hw = (32, 48)
-    for k in (5, 6, 7, 8):
+    for k in range(5, 32):
         assert may_exit(cams, hw, [0.7] * (k - 1))
     assert not may_exit(cams, hw, [0.7] * 3)
-    assert not may_exit(cams, hw, [0.7] * 8)
+    assert not may_exit(cams, hw, [0.7] * 31)
     assert not may_exit(cams, hw, [1.0] * 4)
     assert not may_exit(cams, hw, [0.6, 0.6, 0.3, 0.7])
     cams[0][:, :, 8] *= 1.5
@@ -143,7 +143,12 @@ def test_gate_requires_both_stability_and_low_residual():
 
 @pytest.mark.parametrize(
     ("residual", "k", "reason"),
-    [(0.7, 5, "camera"), (1.0, 10, "cap"), (0.1, 2, "latent")],
+    [
+        (0.7, 5, "camera"),
+        ([1.0] * 7 + [0.7], 9, "camera"),
+        (1.0, 10, "cap"),
+        (0.1, 2, "latent"),
+    ],
 )
 @pytest.mark.parametrize("window", ["stable", "last"])
 def test_gate_causality_and_decode(
@@ -151,8 +156,11 @@ def test_gate_causality_and_decode(
 ):
     import faster_loopmap.ensemble as ensemble
 
+    signals = iter(residual if isinstance(residual, list) else [residual] * 9)
     monkeypatch.setattr(
-        ensemble, "latent_stopping_signal", lambda *_: torch.tensor(residual)
+        ensemble,
+        "latent_stopping_signal",
+        lambda *_: torch.tensor(next(signals)),
     )
     monkeypatch.setattr(
         tiny_model.camera_head, "forward", lambda *a, **kw: make_encoded()[:1]
@@ -185,7 +193,7 @@ def test_gate_causality_and_decode(
         )
     assert result.exit_reason == reason
     assert result.executed_steps == k
-    assert len(poses) == (7 if k == 10 and window == "last" else max(k - 2, 1))
+    assert len(poses) == max(k - 2, 1)
     assert len(depths) == 1
     torch.testing.assert_close(
         result.primary.depth, baseline.depth, rtol=0, atol=0

@@ -4,7 +4,7 @@
   const {groups,tables} = MEASURED.components;
   const labels = {
     dense4:'LoopMap, 4 iterations', last8:'LoopMap, 8 iterations', adaptive:'LoopMap, up to 32',
-    shared:'Shared 25', near:'Nearest 25', merge:'Merge patches',
+    shared:'Same 25 for all', near:'25 per photo', merge:'Merge patches',
     flash4:'Separate programs', fused4:'Full search, fused',
     unprotected:'Sample all heads', unweighted:'No weight correction', head:'Selective sampling',
     'head+full':'By head','avg2+full':'Grid ½','avg4+full':'Grid ¼',

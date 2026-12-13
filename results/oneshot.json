@@ -4,11 +4,11 @@
       "benchmark_sha256": "2cbd21102de80a2af948879fc8a5fc051732db4eac21c4635d45cdf2b81a085e",
       "checkpoint_sha256": "7ac34169981e2846142595f1a4080a22134b68b6a9e8f41e391d103ed3621e57",
       "dataset_revision": "4e93cd6969ccf2a8836c2d256df5aaf2ffa91936",
-      "code_sha256": "dad355bde34b6c31050cc352937d0d8c90cee650ffaaecbffead7a5e70eb38e0",
+      "code_sha256": "e0ab31662d2c228b7c180933b2f198345e1fecc3e948a3a1ff3e87f9f1939126",
       "torch": "2.11.0+cu128",
       "device": "NVIDIA H200",
-      "ensemble_sha256": "d2aeeead79389989da072237b3f5d49412da477f162dc0433d8c62e23b333ae2",
-      "stack_sha256": "c2906e84229ad748e83503c8cc0316e3b7458101c466788311a86a54cf4ff5dd"
+      "ensemble_sha256": "664cd8a190ba0510b0c4bd75121ea278119e0d37684a122f44aef1c5c3dcb096",
+      "stack_sha256": "851100d1d0864cdd1d929e5d7f464314311014d7f189d5a033b21be6eddcf081"
     },
     "views": 16,
     "sets_per_scene": 2,
@@ -22,9 +22,9 @@
         "sets_with_repeats": 4,
         "mean_unique_views": 15.739583333333334,
         "passes": 11.302083333333334,
-        "seconds": 121.50009930552915,
-        "mean_seconds": 1.2925542479311611,
-        "median_seconds": 0.6750280790729448,
+        "seconds": 120.93183002620935,
+        "mean_seconds": 1.286508830066057,
+        "median_seconds": 0.6828178418800235,
         "datasets": {
           "eth3d": {
             "pointmaps_abs_rel": 0.011205802904441953,
@@ -68,8 +68,8 @@
           "eth3d": {
             "count": 26,
             "timed": 25,
-            "seconds": 19.908710340503603,
-            "mean_seconds": 0.7963484136201441,
+            "seconds": 19.87977733509615,
+            "mean_seconds": 0.795191093403846,
             "passes": 7.269230769230769,
             "exits": 0,
             "exit_counts": {
@@ -80,8 +80,8 @@
           "scannetppv2": {
             "count": 60,
             "timed": 60,
-            "seconds": 83.2941262461245,
-            "mean_seconds": 1.3882354374354084,
+            "seconds": 82.7611962268129,
+            "mean_seconds": 1.3793532704468816,
             "passes": 12.666666666666666,
             "exits": 0,
             "exit_counts": {
@@ -92,8 +92,8 @@
           "tav2_wb": {
             "count": 10,
             "timed": 9,
-            "seconds": 18.297262718901038,
-            "mean_seconds": 2.033029190989004,
+            "seconds": 18.290856464300305,
+            "mean_seconds": 2.032317384922256,
             "passes": 13.6,
             "exits": 0,
             "exit_counts": {
@@ -108,28 +108,28 @@
         "timed_sets": 94,
         "sets_with_repeats": 4,
         "mean_unique_views": 15.739583333333334,
-        "passes": 9.416666666666666,
-        "seconds": 63.6747039295733,
-        "mean_seconds": 0.6773904673358861,
-        "median_seconds": 0.4343680767342448,
+        "passes": 8.239583333333334,
+        "seconds": 56.790528173558414,
+        "mean_seconds": 0.6041545550378554,
+        "median_seconds": 0.4344420679844916,
         "datasets": {
           "eth3d": {
-            "pointmaps_abs_rel": 0.011418384374477543,
-            "pointmaps_inlier_thres_103": 0.9680939454298753,
-            "pose_ate_rmse": 0.0028458414061888803,
+            "pointmaps_abs_rel": 0.011419402041400854,
+            "pointmaps_inlier_thres_103": 0.9681014326902536,
+            "pose_ate_rmse": 0.0028480064292400256,
             "pose_auc_5": 95.48076923076923,
-            "z_depth_abs_rel": 0.008434576465963172,
-            "z_depth_inlier_thres_103": 0.9706812707277445,
-            "ray_dirs_err_deg": 0.15645798238424155
+            "z_depth_abs_rel": 0.008442242665646168,
+            "z_depth_inlier_thres_103": 0.9706814518341651,
+            "ray_dirs_err_deg": 0.15643633157014847
           },
           "scannetppv2": {
-            "pointmaps_abs_rel": 0.023874743732934196,
-            "pointmaps_inlier_thres_103": 0.9239789813756942,
-            "pose_ate_rmse": 0.0030122558399754465,
-            "pose_auc_5": 97.775,
-            "z_depth_abs_rel": 0.0342363081406802,
-            "z_depth_inlier_thres_103": 0.8889116331934929,
-            "ray_dirs_err_deg": 0.10020316764712334
+            "pointmaps_abs_rel": 0.023847150538737576,
+            "pointmaps_inlier_thres_103": 0.9240697145462036,
+            "pose_ate_rmse": 0.003019289299646229,
+            "pose_auc_5": 97.78333333333333,
+            "z_depth_abs_rel": 0.03420220414797465,
+            "z_depth_inlier_thres_103": 0.8889784023165703,
+            "ray_dirs_err_deg": 0.10005349318186442
           },
           "tav2_wb": {
             "pointmaps_abs_rel": 0.19624418150633574,
@@ -142,49 +142,48 @@
           }
         },
         "average": {
-          "pointmaps_abs_rel": 0.07717910320458249,
-          "pointmaps_inlier_thres_103": 0.8950336251894417,
-          "pose_ate_rmse": 0.02919676361411216,
-          "pose_auc_5": 93.51858974358974,
-          "z_depth_abs_rel": 0.03760686022205612,
-          "z_depth_inlier_thres_103": 0.8673015111875243,
-          "ray_dirs_err_deg": 0.19294760381946197
+          "pointmaps_abs_rel": 0.07717024469549139,
+          "pointmaps_inlier_thres_103": 0.8950663653330709,
+          "pose_ate_rmse": 0.029199829775019465,
+          "pose_auc_5": 93.52136752136751,
+          "z_depth_abs_rel": 0.037598047624381944,
+          "z_depth_inlier_thres_103": 0.8673238279306904,
+          "ray_dirs_err_deg": 0.1928904953930113
         },
-        "speedup": 1.908137640340079,
+        "speedup": 2.1294366140886685,
         "timing": {
           "eth3d": {
             "count": 26,
             "timed": 25,
-            "seconds": 12.470888468436897,
-            "mean_seconds": 0.4988355387374759,
-            "passes": 7.153846153846154,
-            "exits": 11,
+            "seconds": 11.533191748894751,
+            "mean_seconds": 0.46132766995579005,
+            "passes": 6.384615384615385,
+            "exits": 12,
             "exit_counts": {
-              "camera": 11,
-              "latent": 14,
-              "cap": 1
+              "camera": 12,
+              "latent": 14
             },
-            "speedup": 1.5964147535190782
+            "speedup": 1.7237012761017583
           },
           "scannetppv2": {
             "count": 60,
             "timed": 60,
-            "seconds": 39.801835431717336,
-            "mean_seconds": 0.6633639238619556,
-            "passes": 9.633333333333333,
-            "exits": 22,
+            "seconds": 33.87817559018731,
+            "mean_seconds": 0.5646362598364552,
+            "passes": 8.083333333333334,
+            "exits": 27,
             "exit_counts": {
               "latent": 29,
-              "camera": 22,
-              "cap": 9
+              "camera": 27,
+              "cap": 4
             },
-            "speedup": 2.092720733671216
+            "speedup": 2.442905935312065
           },
           "tav2_wb": {
             "count": 10,
             "timed": 9,
-            "seconds": 11.401980029419065,
-            "mean_seconds": 1.2668866699354515,
+            "seconds": 11.379160834476352,
+            "mean_seconds": 1.2643512038307056,
             "passes": 14.0,
             "exits": 1,
             "exit_counts": {
@@ -192,7 +191,7 @@
               "latent": 6,
               "camera": 1
             },
-            "speedup": 1.6047443226256284
+            "speedup": 1.607399414628453
           }
         }
       }
@@ -206,8 +205,8 @@
           "ties": 9,
           "averaged": 20,
           "delta_auc5": 0.006410256410254953,
-          "delta_depth_pp": 0.01596184089206732,
-          "delta_xyz_pp": 0.021258147003558967,
+          "delta_depth_pp": 0.016728460860367004,
+          "delta_xyz_pp": 0.02135991369589017,
           "worst_auc5": {
             "scene": "relief_2",
             "group": 6,
@@ -235,13 +234,13 @@
         },
         "scannetppv2": {
           "n": 60,
-          "wins": 27,
-          "losses": 22,
+          "wins": 28,
+          "losses": 21,
           "ties": 11,
-          "averaged": 57,
-          "delta_auc5": -7.105427357601002e-16,
-          "delta_depth_pp": 0.008630712206164995,
-          "delta_xyz_pp": 0.007321129863460858,
+          "averaged": 58,
+          "delta_auc5": 0.008333333333333097,
+          "delta_depth_pp": 0.005220312935610612,
+          "delta_xyz_pp": 0.004561810443798701,
           "worst_auc5": {
             "scene": "cba701332a",
             "group": 58,
@@ -309,11 +308,11 @@
       "benchmark_sha256": "2cbd21102de80a2af948879fc8a5fc051732db4eac21c4635d45cdf2b81a085e",
       "checkpoint_sha256": "7ac34169981e2846142595f1a4080a22134b68b6a9e8f41e391d103ed3621e57",
       "dataset_revision": "4e93cd6969ccf2a8836c2d256df5aaf2ffa91936",
-      "code_sha256": "dad355bde34b6c31050cc352937d0d8c90cee650ffaaecbffead7a5e70eb38e0",
+      "code_sha256": "e0ab31662d2c228b7c180933b2f198345e1fecc3e948a3a1ff3e87f9f1939126",
       "torch": "2.11.0+cu128",
       "device": "NVIDIA H200",
-      "ensemble_sha256": "d2aeeead79389989da072237b3f5d49412da477f162dc0433d8c62e23b333ae2",
-      "stack_sha256": "c2906e84229ad748e83503c8cc0316e3b7458101c466788311a86a54cf4ff5dd"
+      "ensemble_sha256": "664cd8a190ba0510b0c4bd75121ea278119e0d37684a122f44aef1c5c3dcb096",
+      "stack_sha256": "851100d1d0864cdd1d929e5d7f464314311014d7f189d5a033b21be6eddcf081"
     },
     "views": 64,
     "sets_per_scene": 4,
@@ -327,9 +326,9 @@
         "sets_with_repeats": 0,
         "mean_unique_views": 64.0,
         "passes": 30.5,
-        "seconds": 309.8512129532173,
-        "mean_seconds": 34.42791255035748,
-        "median_seconds": 40.95446380786598,
+        "seconds": 309.10502544930205,
+        "mean_seconds": 34.34500282770023,
+        "median_seconds": 40.8968211368192,
         "datasets": {
           "scannetppv2": {
             "pointmaps_abs_rel": 0.06179620046168566,
@@ -364,8 +363,8 @@
           "scannetppv2": {
             "count": 4,
             "timed": 3,
-            "seconds": 63.78953379485756,
-            "mean_seconds": 21.263177931619186,
+            "seconds": 62.973773311125115,
+            "mean_seconds": 20.99125777037504,
             "passes": 27.5,
             "exits": 0,
             "exit_counts": {
@@ -376,8 +375,8 @@
           "tav2_wb": {
             "count": 8,
             "timed": 6,
-            "seconds": 246.06167915835977,
-            "mean_seconds": 41.01027985972663,
+            "seconds": 246.13125213817693,
+            "mean_seconds": 41.02187535636282,
             "passes": 32.0,
             "exits": 0,
             "exit_counts": {
@@ -392,19 +391,19 @@
         "timed_sets": 9,
         "sets_with_repeats": 0,
         "mean_unique_views": 64.0,
-        "passes": 25.666666666666668,
-        "seconds": 137.73244420718402,
-        "mean_seconds": 15.303604911909336,
-        "median_seconds": 21.077273532981053,
+        "passes": 22.583333333333332,
+        "seconds": 125.86070380685851,
+        "mean_seconds": 13.984522645206502,
+        "median_seconds": 21.117535493103787,
         "datasets": {
           "scannetppv2": {
-            "pointmaps_abs_rel": 0.06177986552938819,
-            "pointmaps_inlier_thres_103": 0.7401505783200264,
-            "pose_ate_rmse": 0.02182827600302375,
-            "pose_auc_5": 78.75,
-            "z_depth_abs_rel": 0.04625202529132366,
-            "z_depth_inlier_thres_103": 0.7971838414669037,
-            "ray_dirs_err_deg": 0.09199649840593338
+            "pointmaps_abs_rel": 0.061855210456997156,
+            "pointmaps_inlier_thres_103": 0.7391238063573837,
+            "pose_ate_rmse": 0.021830134720277703,
+            "pose_auc_5": 78.68055555555554,
+            "z_depth_abs_rel": 0.04621900524944067,
+            "z_depth_inlier_thres_103": 0.797187328338623,
+            "ray_dirs_err_deg": 0.09257888421416283
           },
           "tav2_wb": {
             "pointmaps_abs_rel": 0.5096853023860604,
@@ -417,41 +416,40 @@
           }
         },
         "average": {
-          "pointmaps_abs_rel": 0.2857325839577243,
-          "pointmaps_inlier_thres_103": 0.63054216618184,
-          "pose_ate_rmse": 0.05947450144991366,
-          "pose_auc_5": 85.18229166666666,
-          "z_depth_abs_rel": 0.08128563733771443,
-          "z_depth_inlier_thres_103": 0.6358891424897593,
-          "ray_dirs_err_deg": 0.1816316256299615
+          "pointmaps_abs_rel": 0.28577025642152876,
+          "pointmaps_inlier_thres_103": 0.6300287802005187,
+          "pose_ate_rmse": 0.05947543080854063,
+          "pose_auc_5": 85.14756944444443,
+          "z_depth_abs_rel": 0.08126912731677294,
+          "z_depth_inlier_thres_103": 0.6358908859256189,
+          "ray_dirs_err_deg": 0.1819228185340762
         },
-        "speedup": 2.2496603087005678,
+        "speedup": 2.455929580082787,
         "timing": {
           "scannetppv2": {
             "count": 4,
             "timed": 3,
-            "seconds": 26.19241019617766,
-            "mean_seconds": 8.730803398725888,
-            "passes": 19.25,
-            "exits": 2,
+            "seconds": 13.763590074144304,
+            "mean_seconds": 4.587863358048101,
+            "passes": 10.0,
+            "exits": 4,
             "exit_counts": {
-              "camera": 2,
-              "cap": 2
+              "camera": 4
             },
-            "speedup": 2.4354205404192455
+            "speedup": 4.5753886138635425
           },
           "tav2_wb": {
             "count": 8,
             "timed": 6,
-            "seconds": 111.54003401100636,
-            "mean_seconds": 18.59000566850106,
+            "seconds": 112.0971137327142,
+            "mean_seconds": 18.6828522887857,
             "passes": 28.875,
             "exits": 1,
             "exit_counts": {
               "cap": 7,
               "camera": 1
             },
-            "speedup": 2.206039126131872
+            "speedup": 2.1956966057578917
           }
         }
       }
@@ -464,9 +462,9 @@
           "losses": 1,
           "ties": 0,
           "averaged": 4,
-          "delta_auc5": 0.16121031746032344,
-          "delta_depth_pp": 0.004629883915185928,
-          "delta_xyz_pp": -0.0016334932297468185,
+          "delta_auc5": 0.09176587301587347,
+          "delta_depth_pp": 0.0013278797268867493,
+          "delta_xyz_pp": 0.005900999531149864,
           "worst_auc5": {
             "scene": "725b8f0cba",
             "group": 3,
@@ -478,10 +476,10 @@
           "best_auc5": {
             "scene": "725b8f0cba",
             "group": 2,
-            "averaged": 30,
-            "auc5": 0.3968253968254061,
-            "depth_pp": -0.015885010361671448,
-            "xyz_pp": -0.02820771187543869
+            "averaged": 13,
+            "auc5": 0.37698412698412653,
+            "depth_pp": -0.014586374163627625,
+            "xyz_pp": 0.0019108876585960388
           },
           "worst_depth": {
             "scene": "725b8f0cba",
@@ -533,12 +531,12 @@
     "sets": 108,
     "timed": 103,
     "seconds": {
-      "adaptive": 431.3513122587465,
-      "oneshot": 201.4071481367573
+      "adaptive": 430.0368554755114,
+      "oneshot": 182.65123198041692
     },
     "speedup": {
       "adaptive": 1.0,
-      "oneshot": 2.1416881985035356
+      "oneshot": 2.354415301844874
     }
   }
 }

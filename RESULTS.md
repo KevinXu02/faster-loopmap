@@ -6,65 +6,57 @@ The complete sweep below covers the released MapAnything dense N-view benchmark 
 
 ## Adaptive LoopMap versus Ours on the complete public benchmark
 
-[Per-scene dashboard](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/index.html?v=gallery-all#full) · [Matched measurements](results/full.json) · [Protocol](benchmarks/README.md#adaptive-loopmap-versus-ours)
+[Per-scene dashboard](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/index.html?v=window31#full) · [Matched measurements](results/full.json)
 
-Both methods have a ceiling of 32 iterations. The 3,840 pairs cover ten draws per scene at each of eight input sizes. Quality is averaged within each dataset and size, then over those groups equally. Speedup uses total synchronized GPU reconstruction times after the first input of each resolution in each shard. Every row shows LoopMap → Ours and the change in points. Higher camera scores and lower errors are better.
+Both methods have a ceiling of 32 iterations. Ours checks the last three camera estimates at each iteration from 5 through 31 and finishes with full attention. The 3,840 pairs cover ten draws per scene at each of eight input sizes. For quality we average within dataset and view count, then weight datasets and sizes equally. Each cell shows LoopMap → Ours with the signed change in points.
 
 | Dataset | AUC@5 ↑ | Depth AbsRel % ↓ | Point AbsRel % ↓ | Warm speedup |
 |---|---:|---:|---:|---:|
-| ETH3D | 93.39 → 93.41 (+0.023) | 1.08 → 1.09 (+0.006) | 1.42 → 1.43 (+0.005) | 2.02× |
-| ScanNet++ v2 | 96.32 → 96.27 (−0.043) | 3.07 → 3.07 (−0.0001) | 2.57 → 2.58 (+0.004) | 2.50× |
-| TartanAir v2 WB | 90.02 → 90.07 (+0.051) | 5.17 → 4.96 (−0.208) | 9.01 → 8.38 (−0.632) | 2.17× |
-| All sizes | 93.24 → 93.25 (+0.010) | 3.11 → 3.04 (−0.067) | 4.34 → 4.13 (−0.207) | 2.34× |
-| 16–100 views | 95.27 → 95.32 (+0.046) | 2.76 → 2.64 (−0.123) | 4.48 → 4.13 (−0.357) | 2.37× |
+| ETH3D | 93.39 → 93.41 (+0.026) | 1.08 → 1.09 (+0.007) | 1.42 → 1.43 (+0.005) | 2.12× |
+| ScanNet++ v2 | 96.32 → 96.27 (−0.041) | 3.07 → 3.07 (−0.001) | 2.57 → 2.58 (+0.004) | 2.92× |
+| TartanAir v2 WB | 90.02 → 90.07 (+0.048) | 5.17 → 4.96 (−0.211) | 9.01 → 8.37 (−0.643) | 2.24× |
+| All sizes | 93.24 → 93.25 (+0.011) | 3.11 → 3.04 (−0.068) | 4.34 → 4.12 (−0.211) | 2.60× |
+| 16–100 views | 95.27 → 95.32 (+0.052) | 2.76 → 2.64 (−0.124) | 4.48 → 4.12 (−0.359) | 2.64× |
 
-The full timing pool covers 3,710 pairs (22,389.39 → 9,557.08 s). At 16–100 views, 2,272 of the 2,290 timed pairs finished faster. The mean point error fell, but 1,213 of the 2,400 sets in that range had higher point error. Its absolute change stayed below 0.1 percentage points on 2,188 sets. The largest swing came from TartanAir’s supermarket. At 50 views its mean point error fell by 11.73 percentage points, while at 100 views it rose by 2.88 points.
+The timing pool covers 3,710 pairs (22,400.33 → 8,607.86 s). At 16–100 views, 2,274 of 2,290 timed pairs finished faster. The timer excludes the first input at each resolution in each process. All inputs count toward quality.
 
-All 370 sets with repeated views came from ETH3D. Its 100-view inputs contain 31.48 distinct photographs on average. The sampler also repeated four ordered input sets across seeds. We kept all of them. Raw image-order and RGB digests match for each pair.
+All 370 sets with repeated views came from ETH3D. For each pair we checked ordered image identities, RGB hashes and the released evaluation settings.
+
+At 100 views on TartanAir, mean 3D point error increased by 0.513 percentage points. On one Supermarket input (seed offset 5), it rose from 148.25% to 189.36%. Both reconstructions ran all 32 iterations. All 50 inputs count toward the reported mean.
 
 ## Four interactive reconstructions
 
-[Replay in 3D](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-all#gallery) · [Measurements at all 32 iterations](results/gallery.json) · [Photo sources and protocol](benchmarks/teaser/GALLERY.md)
+[Replay in 3D](https://kevinxu02.github.io/blog/faster-loopmap/#gallery) · [All iterations](results/gallery.json) · [Photo sources](benchmarks/teaser/GALLERY.md)
 
-Each row compares the first inference after model loading on the same H200, with cached Triton kernels. All eight runs used 32 iterations. Changes are Ours minus LoopMap. Higher camera AUC@5 is better. Lower depth error and route RMSE are better.
+Each row compares the first reconstruction after model loading on the same H200 with the Triton kernels cached. All eight runs used 32 iterations. The changes are Ours minus LoopMap.
 
 | Scene | Photos | LoopMap → Ours (s) | Speedup | Δ AUC@5 | Δ depth AbsRel or route RMSE |
 |---|---:|---:|---:|---:|---:|
-| KITTI 00 | 1,024 | 775.54 → 418.98 | 1.85× | −0.274 | +0.025 pp depth |
-| LaMAR LIN | 512 | 1,069.59 → 512.67 | 2.09× | −0.519 | +4.86 cm route |
-| Oxford Spires | 256 | 266.60 → 139.65 | 1.91× | −1.135 | +4.44 cm route |
-| SMERF Berlin | 128 | 47.87 → 27.41 | 1.75× | +1.281 | +0.039 pp depth |
+| KITTI 00 | 1,024 | 794.38 → 426.70 | 1.86× | −0.274 | +0.025 pp depth |
+| LaMAR LIN | 512 | 1,047.80 → 505.96 | 2.07× | −0.519 | +4.86 cm route |
+| Oxford Spires | 256 | 267.84 → 140.07 | 1.91× | −1.135 | +4.44 cm route |
+| SMERF Berlin | 128 | 47.79 → 27.10 | 1.76× | +1.281 | +0.039 pp depth |
 
-The two walks have camera references only in this evaluation. Depth comes from projected laser returns on KITTI and sparse COLMAP observations in Berlin. The gallery uses a continuous angular score and signed translation directions. The MapAnything evaluator above bins angular errors and treats opposite translation directions as equivalent. Display sampling and sky filtering leave the evaluation arrays unchanged.
+The two walks have camera references only. Depth comes from projected laser returns on KITTI and sparse COLMAP observations in Berlin. The gallery uses signed translation directions and continuous pose scores. The display masks sky pixels and depth discontinuities after scoring.
 
 ## Replaying the KITTI 00 drive
 
-[Compare each iteration](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-only#gallery) · [Trajectories and scores](results/kitti.json) · [Timing and scoring](benchmarks/teaser/README.md)
+[Per-iteration clocks and scores](results/gallery.json) · [Protocol](benchmarks/teaser/GALLERY.md)
 
-Both methods used the same 1,024 photos as the [LoopMap viewer](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). We timed one fresh first inference per method on the same H200 after loading the model, with persistent Triton binaries and no warmup. The input is 512 × 160 CPU RGB. Timing includes final camera and depth decoding and point unprojection. Both used all 32 iterations. Our method kept only its last camera estimate because the recent ones did not agree.
+Both methods used the same 1,024 photos as the [LoopMap viewer](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). Both ran all 32 iterations. An independent replay supplied the intermediate reconstructions, with the same feature changes and terminal prediction hashes as the timed run.
 
 | Method | Time ↓ | Route RMSE ↓ | Pose AUC@5 ↑ | Depth AbsRel ↓ |
 |---|---:|---:|---:|---:|
-| LoopMap | 775.54 s | 2.381 m | 62.033 | 7.042% |
-| Ours | 418.98 s | 2.368 m | 61.759 | 7.067% |
+| LoopMap | 794.38 s | 2.381 m | 62.033 | 7.042% |
+| Ours | 426.70 s | 2.368 m | 61.759 | 7.067% |
 
-The 1.85× speedup comes from cheaper iterations. On the original model, route RMSE fell from 80.53 m to 3.75 m in the first three iterations. From iteration 8 to iteration 32, route RMSE improved from 2.58 to 2.38 m but pose AUC@5 fell from 66.05 to 62.03. These metrics capture different aspects of the reconstruction.
+We measure route error in 3D after one similarity alignment per iteration. Depth uses the same scale on pixels with a laser measurement. The [timings and trajectories](results/kitti.json) are shared with the [downloadable film](web/teaser.mp4).
 
-These are our measurements. Iterations were decoded in separate replays with matching prediction hashes and stopping signals. Route error is measured in 3D after one similarity alignment per iteration. Depth uses the same scale on 18,434,946 pixels with projected laser measurements. This one drive is separate from the seven-size speed curve and from the MapAnything averages.
+## How often does camera stability help?
 
-## Can cameras trigger a later exit?
+At 16–100 views, 86.4% of our reconstructions and 61.6% of LoopMap reconstructions finished before iteration 32. Of the 2,400 inputs, 1,001 requested the final search at iterations 5–8 and 230 at iterations 9–30 due to stable cameras. One more input met the camera rule at 31 and used all 32 iterations.
 
-The default policy checks feature change after every sampled iteration.
-Its supplementary camera rule starts at iteration 5 because estimates at 3, 4 and 5 provide two consecutive changes. We chose the original window using 173 SMERF camera traces. There is no known optimal cutoff. We moved the last camera check from 8 to 31, keeping the 0.8 residual limit, the 1.1 ratio and the stability criteria. Both methods run one final full search after a decision.
-
-| Paired test at 64 views | Mean iterations | Mean time | Mean camera change | Mean depth change |
-|---|---:|---:|---:|---:|
-| [35 MapAnything draws](results/late-exit.json) | 18.66 → 16.54 | Excluded | −0.006 AUC@5 | +0.0004 pp |
-| [35 timing inputs](results/iteration-ablation.json) | 20.14 → 18.06 | 9.84 → 9.11 s | −0.027 AUC@3 | +0.0011 pp |
-
-The same 35 scenes have different ordered images in the two tests. Each row weights scenes equally. On the native MapAnything draws, 5 of 17 inputs that had reached 32 finished at 11, 14, 17, 21 and 23 iterations. All five were ScanNet++ inputs. Four lost camera accuracy, at most 0.119 AUC@5 points. We checked RGB hashes, the shared trajectory and same-stop outputs. Hashing adds transfers, so those calls are excluded from timings.
-
-On the separately timed first calls, five inputs finished earlier and all five lost camera accuracy, at most 0.429 AUC@3 points. Extending the window gave a 1.08× speedup over the default on this subset. It remains an experimental option. The published full benchmark still uses 5–8.
+We matched the 2,400 ordered RGB hashes to the [shorter camera window](https://github.com/KevinXu02/faster-loopmap/blob/37c5c403a67fc88f850cdfa5933e53faad2d1bcf/results/full.json). The 230 inputs that finished earlier saved 3,481 iterations in total. Their AUC@5 increased on 81 inputs and fell on 119, with 30 ties within 0.00001 points. The mean change on these 230 inputs was +0.019 points, ranging from −2.319 to +1.815. The other 2,170 had identical camera AUC@5, depth AbsRel and 3D point AbsRel. All speedups above use two new timed runs per input, one for each method.
 
 ## How much does each iteration help?
 
@@ -88,19 +80,19 @@ Hybrid can vary between calls. Its fourth-iteration trace matched the independen
 
 ## Why keep the 0.8 residual limit?
 
-We removed only the upper bound on feature change during iterations 5–8. We retained the two consecutive stable camera transitions, the 10% growth limit and the final dense iteration in the combined method. In the [35-scene MapAnything comparison at 64 views](results/guard-transfer.json), 16 scenes finished earlier. Of those, 15 lost camera accuracy. Across all 35, mean AUC@5 fell by 0.067 points, while depth and point errors rose by 0.004 and 0.009 percentage points. Mean iterations fell from 18.66 to 8.37. This experiment measured quality and iteration counts only.
+We removed only the absolute feature-change limit from the camera rule at iterations 5–31. We kept the two consecutive stable camera changes, the 10% growth limit and the final full iteration. [Removing the limit](results/guard-transfer.json) let 18 of 35 native 64-view inputs finish earlier. Of those, 16 lost AUC@5. The worst change was −0.288 points.
 
-In the separate [173-input camera replay](results/guard-ablation.json), 15 inputs changed and 11 lost AUC@5. The worst drop was 1.79 points. This test used dense SMERF camera traces without depth or the combined method’s final dense iteration. All four gallery sequences failed the camera stability test at iterations 5–8 even with the absolute limit removed. The default remains 0.8.
+In the separate [173-input camera replay](results/guard-ablation.json), 31 inputs changed and 21 lost AUC@5. The worst drop was 1.79 points. These dense SMERF camera traces have no depth or timing measurements.
 
 ## Component comparisons on 35 scenes
 
 [All 24 variants](results/components.json) · [Attention heads](results/head-transfer.json) · [View selection](results/view-transfer.json) · [Independent MapAnything scores](results/gate-transfer.json)
 
-We ran 840 fresh first calls at 64 views. Each scene used a random method order on the same H200. The full combination ran 2.09× faster than adaptive LoopMap (20.51 → 9.82 s). Mean local camera AUC@3 went from 87.900 to 88.201 and depth AbsRel from 2.494% to 2.498%. The same inputs and outputs in the independent timing sweep below gave 2.04×. The timings are separate measurements.
+We ran 840 fresh first calls at 64 views. Each scene used a random method order on one H200. The full combination ran 2.27× faster than adaptive LoopMap (20.54 → 9.05 s). Mean local AUC@3 changed by +0.273 points. Mean depth AbsRel changed by +0.005 percentage points.
 
-- Choosing the nearest 25 views captured more attention than one shared selection on 82 of 83 inputs at 96 views. Restricting actual attention to the neighbors hurt AUC@3 on all 35 reconstruction inputs at 64 views.
-- At four iterations, protecting the focused attention heads and correcting the sampled weights cut mean time from 4.06 to 2.64 seconds (1.54×). AUC@3 fell 0.39 points. Across 350 inputs from 94 other scenes and clips, 17,055 of the 18,748 measurements above the concentration threshold came from heads on the fixed list (91.0%). Per input, an average of 48.7 of the 55 listed heads and 4.8 unlisted heads met the threshold. This measures attention patterns only.
-- On a [separate native 64-view draw](benchmarks/GATE.md), adding stable camera averaging to the dense early exit gained 0.168 AUC@5 points on ScanNet++ and 0.014 on TartanAir. Both variants used identical raw depth and stopped on the same iterations. Our full method gained 0.202 AUC@5 points over original LoopMap on ScanNet++ and lost 0.151 on TartanAir. Mean point error on TartanAir rose 0.397 percentage points.
+- For five of the 19 cross-photo attention layers we limited each patch to 25 photos. All 35 scenes scored worse when each photo picked itself and its 24 closest visual neighbors than when every photo used the same list of 25 diverse views. Mean AUC@3 fell from 83.63 to 19.37.
+- At four iterations, protecting the focused heads and correcting sampled weights cut mean time from 4.01 to 2.64 seconds (1.52×). AUC@3 fell 0.39 points.
+- On a [separate 64-view draw](benchmarks/GATE.md), stable camera averaging changed AUC@5 by +0.194 points on ScanNet++ and +0.014 on TartanAir. Both variants used identical stopping decisions and raw depth.
 
 ## Choosing the patch sampling rate
 
@@ -118,82 +110,64 @@ Moving from 1/4 to 1/8 saved 0.31 seconds for a loss of 0.40 AUC@3 points. Movin
 
 ## Speed by input size
 
-[Explore by dataset](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#scale) · [Mean times and speedups](results/scale.json) · [Paired observations](results/scale-pairs.json)
+[Explore by dataset](https://kevinxu02.github.io/blog/faster-loopmap/#scaling) · [Paired observations](results/scale-pairs.json)
 
 ![First reconstruction speedup over LoopMap](results/scale.svg)
 
-At 16 views the first reconstruction took 4.01 → 2.16 seconds (1.85×). At 100 views the speedup was 2.27×. At 50 views our method saved 7.14 iterations on average. That gap shrank to 4.49 iterations at 64 views, where the first-call speedup dipped.
+The seven sizes cover the same 30 ScanNet++ and five TartanAir scenes. Each point divides the mean LoopMap time by our mean time. Each measurement uses a fresh process with RGB in CPU memory and loaded weights, through synchronized cameras, depth and 3D points. The model uses persisted Triton binaries. The timer excludes imports, checkpoint loading, file I/O and scoring.
 
-Across the 245 pairs, summed reconstruction time was 4,374.20 → 2,021.43 seconds (2.16×) with 244 wins. The fused kernel recorded 490 hits and zero compilations. These numbers cover the combined method. The six-input ablation below isolates fusion.
-
-On five TartanAir v2 WB inputs at 64 views, both methods always used 32 iterations. Mean inference time still fell from 42.29 to 22.33 seconds (1.89×). Local camera AUC@3 rose 84.35 → 84.88 while camera-scaled depth AbsRel rose 2.875% → 2.919%. At 24 views on OldScandinavia the same depth error jumped from 21.73% to 31.89%. These are diagnostics on the timed inputs. The separate MapAnything evaluation below uses point-cloud scale and AUC@5.
-
-Every point compares the same 30 ScanNet++ v2 and five TartanAir v2 WB scenes. We used one deterministic 100-view selection per scene and evenly spaced subsets in that order. ETH3D has fewer than 100 distinct images per scene. It remains in the separate accuracy experiment below.
-
-We divide LoopMap’s mean seconds by our mean seconds within each input size. This measures the time saved over the whole workload. A slow scene contributes more time than a short scene. The JSON also records the mean and median of individual speedups and the number of wins. Each pair has one fresh process per method on the same H200. Repeated view counts from the same scene are correlated. All 245 samples remain in the comparison. Each worker kept the same method order across its assigned pairs, with 17 or 18 scenes per order at every size. Node effects and run order may be correlated.
+Across all 245 pairs, summed reconstruction time was 4,365.86 → 1,834.24 seconds (2.38×) with 245 wins. All 490 kernel lookups hit the on-disk cache.
 
 ## Fusion and cache checks
 
-[Interactive timing comparison](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html#startup) · [First-call trials](results/oneshot-startup.json) · [Earlier Stack trials](results/startup.json)
+[Interactive timing](https://kevinxu02.github.io/blog/faster-loopmap/#startup) · [Fresh trials](results/oneshot-startup.json) · [Automatic dispatch](results/startup.json) · [Quality](results/oneshot-quality.json)
 
-The six-input fusion ablation restarts Python for every inference, with persistent Triton binaries and no model warmup. Each row uses the median of three fresh processes per method on the same H200. The first three seconds columns start from a CPU RGB tensor with the model already loaded. The final two include interpreter startup, imports and checkpoint loading. Neither includes reading or decoding the images, saving the output, scoring or rendering.
+The six-input fusion ablation restarts Python for every inference. Each row uses the median of three fresh processes per method with the Triton kernels cached.
 
-| Scene | Views | LoopMap s | Ours no fusion s | Ours fused s | Fused speedup | LoopMap incl. load s | Ours incl. load s |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Berlin study | 16 | 4.26 | 3.33 | 2.83 | 1.51× | 14.37 | 12.91 |
-| Berlin study | 32 | 7.84 | 1.74 | 1.93 | 4.05× | 17.83 | 11.92 |
-| Berlin study | 64 | 18.06 | 13.91 | 10.20 | 1.77× | 28.20 | 21.18 |
-| Berlin study | 96 | 32.82 | 23.44 | 17.78 | 1.85× | 43.52 | 28.38 |
-| NYC living room | 64 | 18.04 | 3.46 | 3.17 | 5.70× | 27.71 | 12.89 |
-| Hypersim ai_031_008 | 64 | 4.72 | 4.28 | 4.19 | 1.13× | 14.82 | 15.67 |
+| Scene | Views | LoopMap s | Ours without fusion s | Ours fused s | Fused speedup |
+|---|---:|---:|---:|---:|---:|
+| Berlin study | 16 | 4.26 | 2.16 | 2.07 | 2.06× |
+| Berlin study | 32 | 7.82 | 1.74 | 1.78 | 4.38× |
+| Berlin study | 64 | 18.11 | 9.10 | 6.87 | 2.64× |
+| Berlin study | 96 | 32.51 | 15.16 | 11.66 | 2.79× |
+| Hypersim fountain court | 64 | 4.75 | 4.32 | 3.80 | 1.25× |
+| NYC living room | 64 | 18.13 | 3.45 | 3.10 | 5.85× |
 
-Summing medians gives 85.73 → 40.10 s (2.14×) or 146.46 → 102.95 s (1.42×) with startup. The no-fusion sum is 50.17 s, giving fusion an incremental 1.25× on this workload. Four rows use evenly spaced subsets of the same 96-view scene, including the complete selection. These six tests target different sizes and cannot establish a universal view-count threshold.
-
-[Scores for all three paths](results/oneshot-quality.json) were matched by prediction hashes. At 32 views in Berlin, our runs used six iterations versus 32 upstream. Fused AUC@3 rose 0.052 points while sparse depth AbsRel rose 0.104 percentage points. At 64 views in Berlin, all three ran 32 iterations.
-
-Each of six independent empty caches required two kernel compilations. All 18 fresh-process repeats and six follow-up runs with changed view counts and resolutions recorded two Triton hits each. Single empty-cache fused times in table order were 5.25, 4.18, 11.74, 18.72, 3.96 and 5.37 seconds. Cache compatibility depends on GPU architecture, code and software versions. The default PyTorch attention dispatcher can incur extra setup costs per head layout even after Triton compilation. Our method disables cuDNN attention inside the reconstruction and retains the other PyTorch backends.
+Summing medians gives 85.58 → 29.28 s (2.92×). The no-fusion sum is 35.93 s. Each empty cache required two compilations. Subsequent processes reused the binaries even after changing the view count and resolution.
 
 ## Reconstruction quality and warm throughput
 
-[Per-dataset scores, iteration counts and extremes](results/oneshot.json) · [Scene explorer](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#oneshot)
+[Per-dataset scores and extremes](results/oneshot.json) · [Scene explorer](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#oneshot)
 
-The same 96 + 12 input groups as the camera gate were rerun using our method and upstream adaptive inference, each capped at 32 iterations. There were 103 timed calls after excluding the first resolution per worker. GPU RGB to cameras, points and depth took 431.35 → 201.41 s (2.14×). This ratio is independent of the first-call experiments above.
+We timed 103 warmed calls from 108 input groups. Total time was 430.04 → 182.65 seconds (2.35×).
 
 | Dataset | Views | Groups | Speedup | AUC@5 change | Depth AbsRel change (pp) |
 |---|---:|---:|---:|---:|---:|
-| ETH3D | 16 | 26 | 1.60× | +0.006 | +0.016 |
-| ScanNet++ v2 | 16 | 60 | 2.09× | 0.000 | +0.009 |
-| TartanAir v2 WB | 16 | 10 | 1.60× | +0.517 | −0.127 |
-| ScanNet++ v2 | 64 | 4 | 2.44× | +0.161 | +0.005 |
-| TartanAir v2 WB | 64 | 8 | 2.21× | +0.118 | −1.854 |
+| ETH3D | 16 | 26 | 1.72× | +0.006 | +0.017 |
+| ScanNet++ v2 | 16 | 60 | 2.44× | +0.008 | +0.005 |
+| TartanAir v2 WB | 16 | 10 | 1.61× | +0.517 | −0.127 |
+| ScanNet++ v2 | 64 | 4 | 4.58× | +0.092 | +0.001 |
+| TartanAir v2 WB | 64 | 8 | 2.20× | +0.118 | −1.854 |
 
-On the fourth OldScandinavia group, camera AUC@5 dropped 6.319 points while depth error rose 2.924 percentage points. Both runs used 32 iterations. The dense non-fused camera gate preserved the baseline on that input. Improvements elsewhere, especially on Supermarket, can obscure the loss.
+## Stable camera ablation and automatic attention dispatch
 
-## Stable camera ablation and the original combined path
+[Paired ablation](results/ablation.json) · [Long sequences](results/stack-long.json)
 
-[Paired ablation](results/ablation.json) · [Long sequences](results/stack-long.json) · [Evaluated source](https://github.com/KevinXu02/faster-loopmap/tree/c535fe1)
-
-The two dense gate variants matched on all 108 ordered inputs, all stopping decisions, and every measured latent residual. Switching from the last camera to a stable average changed AUC@5 by +0.051, +0.078 and −0.033 on 16-view ETH3D, ScanNet++ and TartanAir respectively. The 64-view changes were +0.283 on ScanNet++ and −0.021 on TartanAir. The summed times were 350.25 s for the last camera versus 352.69 s for stable averaging. A single timing per input cannot resolve such a small difference reliably.
-
-The first combined policy (Stack) retained automatic attention dispatch. Its warmed 103 calls took 183.17 s versus 427.81 s for upstream (2.34×). The long sequences used one warmup and three alternating calls per method. The two 128-view chains together ran 2.03× faster with Stack. Three rooms at 214–369 views and a four-iteration cap ran 1.50× faster. The first version and our current method can have different predictions and stopping times.
+Both dense camera methods used identical stopping decisions and feature changes on all 108 inputs. Their summed times were 314.63 s with the last camera and 314.67 s with a stable average. Using automatic GPU attention dispatch, the combined method ran in 164.36 s versus 430.14 s for LoopMap (2.62×).
 
 ## Early exit on new sampler offsets
 
-[Explore the tables by dataset and scene](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site) · [Raw aggregates and worst cases](results/early-exit.json)
+[Measurements and worst cases](results/early-exit.json)
 
-The additional exit checks run during iterations 5–8. The comparison uses stable camera averaging and a single final depth decode, without fused operators. The baseline is upstream adaptive LoopMap with a 32-iteration limit. Camera exits indicate the number of inputs that terminated via the additional rule. The remaining inputs followed the original stopping rule. The 16-view groups use seed offsets 2–3, and the 64-view groups use 4–7. None of the ordered inputs exactly match the earlier camera sweeps. The scenes are shared and the 16-view seeds also occur in the four-iteration sparse sweep.
+The additional camera rule applies to iterations 5–31. This comparison uses full attention, stable camera averaging and one final depth decode. The 16-view groups use seed offsets 2–3. The 64-view groups use 4–7 on three difficult scenes.
 
-| Dataset | Views | Camera exits | Baseline K | New K | Speedup | Baseline AUC@5 | New AUC@5 | Baseline depth Rel | New depth Rel |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| ETH3D | 16 | 10/26 | 7.27 | 6.04 | 1.17× | 95.474 | 95.436 | 0.8275% | 0.8271% |
-| ScanNet++ v2 | 16 | 23/60 | 12.67 | 8.73 | 1.41× | 97.775 | 97.828 | 3.4150% | 3.4169% |
-| TartanAir v2 WB | 16 | 2/10 | 13.60 | 13.20 | 1.03× | 86.783 | 86.733 | 7.1423% | 7.1399% |
-| ScanNet++ v2 | 64 | 2/4 | 27.50 | 18.75 | 1.38× | 78.589 | 78.797 | 4.6206% | 4.6237% |
-| TartanAir v2 WB | 64 | 1/8 | 32.00 | 28.63 | 1.17× | 91.497 | 91.484 | 13.4856% | 13.4791% |
-
-The hard set has three selected scenes and nine warm calls per method. All four OldScandinavia inputs kept 32 iterations. On these 12 groups, the stable ensemble without the extra exit scored 85.239 AUC@5, versus 85.141 with the exit and 85.043 for the upstream model. On the 96 groups at 16 views, the largest individual AUC@5 loss against upstream was 1.333 points on relief_2. The largest increase in depth AbsRel was 0.072 percentage point on relief. There is no guarantee of unchanged accuracy for every sample.
-
-A fixed eight-iteration stable window was faster and more accurate on average on the new 16-view groups. On the 64-view groups it reduced AUC@5 to 84.313. The early-exit rule is a compromise when the iteration budget is uncertain. It was selected using the 173 local SMERF camera traces. Those traces provide no depth ground truth for this calibration.
+| Dataset | Views | Camera exits | Baseline K | New K | Speedup | AUC@5 change | Depth AbsRel change (pp) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ETH3D | 16 | 11/26 | 7.27 | 5.23 | 1.35× | −0.038 | +0.000 |
+| ScanNet++ v2 | 16 | 28/60 | 12.67 | 7.13 | 1.70× | +0.056 | −0.004 |
+| TartanAir v2 WB | 16 | 2/10 | 13.60 | 13.20 | 1.04× | −0.050 | −0.002 |
+| ScanNet++ v2 | 64 | 4/4 | 27.50 | 9.00 | 3.04× | +0.146 | −0.000 |
+| TartanAir v2 WB | 64 | 1/8 | 32.00 | 28.62 | 1.16× | −0.012 | −0.006 |
 
 ## Should the camera heads be averaged?
 

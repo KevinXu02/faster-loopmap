@@ -30,11 +30,14 @@ class EnsembleResult(LoopResult):
 
 
 OUTPUTS = (*WINDOWS, "last")
+CAMERA_FIRST, CAMERA_LAST = 5, 31
 
 
 def may_exit(cameras, size_hw, signals):
     """Use only the last three poses and the two available latent changes."""
-    if len(signals) < 4 or len(signals) > 7 or len(cameras) < 3:
+    # Residuals start at iteration 2. Three poses are available from 5.
+    iteration = len(signals) + 1
+    if not CAMERA_FIRST <= iteration <= CAMERA_LAST or len(cameras) < 3:
         return False
     if not 0 <= signals[-1] <= min(0.8, 1.1 * signals[-2]):
         return False
@@ -91,7 +94,7 @@ def reconstruct_ensemble(
     If the rule fires before pass 3 only the final camera is used.
 
     With early_exit=True, two stable camera transitions and a bounded
-    latent residual allow an extra exit on passes 5 through 8. If the
+    latent residual allow an extra exit on iterations 5 through 31. If the
     check fails the original rule stays active until the cap.
 
     With window="last", keep the original final prediction. Only compute
@@ -148,7 +151,9 @@ def reconstruct_ensemble(
                 cameras.append(last)
                 del outputs
                 break
-            if k >= 3 and (window != "last" or (early_exit and k <= 8)):
+            if k >= 3 and (
+                window != "last" or (early_exit and k <= CAMERA_LAST)
+            ):
                 cameras.append(
                     model.camera_head(outputs, patch_token_start=start)
                 )

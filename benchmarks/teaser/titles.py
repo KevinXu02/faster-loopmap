@@ -1,7 +1,7 @@
 """Film titles, timed charts and measured summary, in output pixels."""
 
 from functools import lru_cache
-from math import ceil, floor
+from math import ceil
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -166,21 +166,13 @@ def overlay(frame, record, elapsed, wipe):
             text(draw, x + 251, y + 26, "far", 19, color=FG)
 
 
-SERIES = (
-    ("speedup", ACCENT, "First inference after model load"),
-    ("total_speedup", "#75cbff", "Including imports and model loading"),
-)
-
-
-def _marker(draw, x, y, key, color):
+def _marker(draw, x, y):
     box = (x - 10, y - 10, x + 10, y + 10)
-    shape = draw.ellipse if key == "speedup" else draw.rectangle
-    shape(box, fill=color, outline=BG, width=3)
+    draw.ellipse(box, fill=ACCENT, outline=BG, width=3)
 
 
 def _ticks(points):
-    values = [p[key] for p in points for key, *_ in SERIES]
-    low, high = min(1.0, *values), max(1.0, *values)
+    high = max(1.0, *(p["speedup"] for p in points))
     step = next(
         s
         for s in (
@@ -195,24 +187,37 @@ def _ticks(points):
             10,
             max(20, ceil(high / 5)),
         )
-        if 5 * s >= high - low
+        if 6 * s >= high
     )
-    start = min(-1, floor((low - 1) / step))
-    end = max(1, ceil((high - 1) / step))
-    return [max(0.0, 1 + i * step) for i in range(start, end + 1)]
+    return [i * step for i in range(ceil(high / step) + 1)]
 
 
 def ending(curve):
-    """Return three stages so the encoder can animate the measured lines."""
+    """Return three stages so the encoder can animate the measured curve."""
     points = curve["points"]
     axes = Image.new("RGB", (WIDTH, HEIGHT), BG)
     draw = ImageDraw.Draw(axes)
     text(draw, 54, 103, "Average speedup by number of views", 52, "bold")
     draw.line((54, 154, 1546, 154), LINE, width=2)
-    for x, (key, color, title) in zip((148, 843), SERIES, strict=True):
-        draw.line((x - 30, 198, x + 30, 198), color, width=5)
-        _marker(draw, x, 198, key, color)
-        text(draw, x + 49, 208, title, 30, "bold", color)
+    text(
+        draw,
+        54,
+        212,
+        "First inference after model load",
+        32,
+        "bold",
+        ACCENT,
+    )
+    text(
+        draw,
+        1546,
+        212,
+        "35 scenes at each size",
+        30,
+        "regular",
+        FG,
+        "rs",
+    )
 
     # Linear spacing preserves the uneven sampling between 16 and 100 views.
     left, right, top, bottom = 150, 1480, 281, 726
@@ -250,26 +255,22 @@ def ending(curve):
 
     lines = axes.copy()
     draw = ImageDraw.Draw(lines)
-    for key, color, _ in SERIES:
-        xy = [(x, height(p[key])) for x, p in zip(xs, points, strict=True)]
-        draw.line(xy, color, width=6, joint="curve")
-        for x, y in xy:
-            _marker(draw, x, y, key, color)
+    xy = [(x, height(p["speedup"])) for x, p in zip(xs, points, strict=True)]
+    draw.line(xy, ACCENT, width=6, joint="curve")
+    for x, y in xy:
+        _marker(draw, x, y)
     labeled = lines.copy()
     draw = ImageDraw.Draw(labeled)
-    for x, p in zip(xs, points, strict=True):
-        order = sorted(SERIES, key=lambda s: p[s[0]], reverse=True)
-        for offset, (key, color, _) in zip((-21, 39), order, strict=True):
-            y = height(p[key]) + offset
-            draw.text(
-                (x, y),
-                f"{p[key]:.2f}×",
-                fill=color,
-                font=font(26, "bold"),
-                anchor="ms",
-                stroke_width=4,
-                stroke_fill=BG,
-            )
+    for (x, y), point in zip(xy, points, strict=True):
+        draw.text(
+            (x, y - 21),
+            f"{point['speedup']:.2f}×",
+            fill=ACCENT,
+            font=font(26, "bold"),
+            anchor="ms",
+            stroke_width=4,
+            stroke_fill=BG,
+        )
     return axes, lines, labeled
 
 

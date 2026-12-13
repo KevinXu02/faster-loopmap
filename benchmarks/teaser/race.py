@@ -188,9 +188,10 @@ def hud(shot, record, t, panels):
             xx = x + 32 + round(span * time / slow)
             draw.line((xx, y - 5, xx, y + 5), color, 2)
         draw.ellipse((edge - 5, y - 5, edge + 5, y + 5), color)
-        face(draw, x + 61, 802, seconds, color)
-        text(draw, x + 105, 817, f"{seconds:05.2f}", 50, "mono", color)
-        text(draw, x + 267, 817, "s", 31, "bold", color)
+        clock_color = "#ff9085" if data["first_s"] == slow else ACCENT
+        face(draw, x + 61, 802, seconds, clock_color)
+        text(draw, x + 105, 817, f"{seconds:05.2f}", 50, "mono", clock_color)
+        text(draw, x + 267, 817, "s", 31, "bold", clock_color)
         scores = data["scores"][k - 1] if k else {}
         for dx, key, label in zip(
             (378, 539, 702),

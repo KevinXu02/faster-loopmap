@@ -21,7 +21,7 @@ def replay(root, analysis):
             cameras = torch.from_numpy(trace["encoded"])
             signals = trace["signals"].reshape(-1).tolist()
             size = tuple(trace["hw"].tolist())
-            for k in range(5, min(9, selected["steps"])):
+            for k in range(5, min(32, selected["steps"])):
                 if may_exit(
                     list(cameras[2:k].split(1)), size, signals[: k - 1]
                 ):

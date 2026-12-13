@@ -151,63 +151,55 @@
   };
 
   figures.selection = {
-    name:'How to pick fewer photos or group similar image patches',
+    name:'Which photos can a patch use to look for a match?',
     steps:[
-      ['One shared set','Photos that look alike sit close together. A spread of 25 photos gives every view the same references. The bars show how much attention each choice captures across 83 scenes of 96 photos each.'],
-      ['Similar photos','The orange ring marks the photo looking for matches. “Nearest” keeps it and its 24 most similar photos. “Shared + self” swaps it into the shared 25 if missing. All three methods get 25 photos.'],
-      ['Group patches','Four patches of the same blank wall may need similar updates. We can run one search for the group and give each patch the same update while keeping its original features.'],
-      ['All 83 scenes','Each bar compares two sets of 25 photos for one scene. A gain of 10 means the nearest photos received 10 percentage points more of the model’s attention. The shared set won in just one scene.']
+      ['Same 25 for all','Each dot is one of 64 photos. Photos that look alike sit close together. The orange ring marks the photo we start from. On both sides, a patch can compare against the same 25 blue photos.'],
+      ['25 per photo','Now each photo keeps itself and the 24 photos that look most like it. A patch in the desk close-up and a patch in the wide shot can end up using very different photos.'],
+      ['Attention weights','Here we let patches compare against all 96 photos. The bars show the average fraction of attention going to each list of 25. More weight on a list does not tell us whether the model can safely ignore the other photos.'],
+      ['Merge patches','A separate experiment keeps all the photos. Similar patches in the same photo share an attention update. Each patch adds that update to its own features.']
     ],
     draw(i) {
-      if (i===2) {
+      if (i===3) {
         const colors = [blue,orange,teal];
-        return text(200,28,'Twelve patches can share three searches',ink,16,650) +
+        return text(200,28,'Twelve patches share three updates',ink,16,650) +
           all(12,j=>{
             const group = [0,1,0,0,2,1,1,2,0,1,2,2][j], y=53+j*12, y2=65+51*group;
             return path(`M72 ${y}C130 ${y} 131 ${y2} 172 ${y2} M228 ${y2}C269 ${y2} 270 ${y} 328 ${y}`,colors[group],1.25,wave(j)) +
               rect(53,y-4,19,8,colors[group]) + rect(328,y-4,19,8,colors[group]);
           }) + all(3,k=>rect(172,48+k*51,56,34,colors[k],4)+text(200,70+k*51,'× 4',white)) +
-          text(61,222,'12 patches') + text(200,222,'3 groups') + text(339,222,'12 updates');
+          text(61,222,'12 patches') + text(200,222,'3 groups') + text(339,222,'12 patches');
       }
-      if (i===3) {
-        const gains = MEASURED.gains;
-        const y = g=>176-6*g;
-        return text(200,27,'Which photos got more attention?',ink,16,650) +
-          [0,10,20].map(g=>path('M55 '+y(g)+'H380',line,1) +
-            text(47,y(g)+4,(g?'+':'')+g,grey,12,500,'end')).join('') +
-          all(gains.length,j=>{
-            const g=gains[j];
-            return rect(56+3.89*j,Math.min(y(g),y(0)),3.2,Math.max(.9,6*Math.abs(g)),g>0?blue:orange,.8);
-          }) +
-          text(210,205,'83 scenes, smallest gain first',ink,14,600) +
-          text(210,225,'Nearest minus shared, in percentage points',grey,13);
+      if (i===2) {
+        const wins=MEASURED.gains.filter(x=>x>0).length;
+        return text(200,30,'Attention on the 25 selected photos',ink,16,650) +
+          text(200,53,'83 scenes with 96 photos each',grey,14) +
+          [0,2].map((j,b)=>{
+            const v=MEASURED.coverage[j],y=88+b*60;
+            return text(30,y,b?'25 per photo':'Same 25 for all',ink,15,600,'start') +
+              text(370,y,v.toFixed(2)+'%',ink,15,650,'end') +
+              bar(30,y+10,340,v/100,b?teal:blue,14);
+          }).join('') +
+          text(200,212,'Per-photo lists got more weight in '+wins+' of 83 scenes.',ink,14,550);
       }
-      // The view layout is schematic. The bars use all matched 96-view inputs.
-      const pts = Array.from({length:96},(_,j)=>[23+j%12*15+Math.sin(j*7)*4,55+Math.floor(j/12)*16+Math.cos(j*5)*5]);
-      const dist = (a,b) => Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1]);
-      const query = 52;
-      const chosen = i ? pts.map((_,j)=>j).sort((a,b)=>dist(query,a)-dist(query,b)).slice(0,25) : [0];
-      while (chosen.length<25) {
-        let best = -1, id;
-        for (let j=0;j<pts.length;j++) {
-          const d = Math.min(...chosen.map(k=>dist(k,j)));
-          if (d>best) {best=d; id=j;}
-        }
-        chosen.push(id);
+      // Schematic feature positions. The two panels always show the same photos.
+      const pts=Array.from({length:64},(_,j)=>[j%8*18+Math.sin(j*7)*1.5,Math.floor(j/8)*18+Math.cos(j*5)*1.5]);
+      const d=(a,b)=>Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1]);
+      const ids=pts.map((_,j)=>j), common=[0];
+      while(common.length<25) {
+        const gap=j=>Math.min(...common.map(k=>d(k,j)));
+        common.push(ids.reduce((best,j)=>gap(j)>gap(best)?j:best,0));
       }
-      const [qx,qy] = pts[query];
-      return text(200,28,'Choosing 25 photos out of 96',ink,16,650) +
-        all(25,j=>path(`M${qx} ${qy}L${pts[chosen[j]]}`,'#98b3ef',.8,wave(j))) +
-        all(96,j=>dot(...pts[j],chosen.includes(j)?4.6:3.25,chosen.includes(j)?blue:line)) +
-        dot(qx,qy,8,'none',`stroke="${orange}" stroke-width="2"`) +
-        text(108,211,'Similar photos sit closer',grey,13) +
-        all(3,j=>{
-          const value=MEASURED.coverage[j], y=62+51*j, on=j===(i?2:0);
-          const c=on?blue:grey;
-          return text(213,y,['Shared','Shared + self','Nearest'][j],ink,13,600,'start') +
-            text(385,y,value.toFixed(2)+'%',c,15,650,'end') +
-            bar(213,y+9,172,value/100,c,10);
-        }) + text(300,211,'Average share of attention',grey,13);
+      return all(2,n=>{
+        const start=n?46:17, x=102+n*196;
+        const chosen=i===0?common:[...ids].sort((a,b)=>d(start,a)-d(start,b)).slice(0,25);
+        const px=j=>x-63+pts[j][0], py=j=>55+pts[j][1];
+        return text(x,26,n?'Wide shot':'Desk close-up',ink,16,650) +
+          all(64,j=>dot(px(j),py(j),chosen.includes(j)?5.5:4,chosen.includes(j)?blue:line)) +
+          dot(px(start),py(start),8.5,'none',`stroke="${orange}" stroke-width="2.5"`);
+      })+path('M200 40V191',line,1)+
+        dot(37,217,7,'none',`stroke="${orange}" stroke-width="2.5"`)+
+        text(51,222,'Starting photo',ink,14,550,'start')+
+        dot(195,217,5.5,blue)+text(209,222,'Photos it can use',ink,14,550,'start');
     }
   };
 
@@ -343,14 +335,19 @@
     name:'Stopping rules on 35 scenes with 64 views each',
     steps:[
       ['LoopMap','Some scenes settle quickly. Others use the full budget. Each of the 35 bars shows the iteration count for one scene at 64 views. Follow the same scene across the next steps.'],
-      ['Camera check','A steady camera path can hide changes elsewhere. In iterations 5–8 we check both the last two camera updates and the change in internal features. Gray shows iterations saved using the last camera prediction alone.'],
+      ['Camera check','A steady camera path can hide changes elsewhere. At every iteration from 5 through 31, we check the last two camera updates and the change in internal features. Gray shows iterations saved using the last camera prediction alone.'],
       ['Average','Stop at the same iteration and average the final camera estimates that agree. AUC@5 rewards camera pairs with small angular errors, measured up to 5°. Blue shows gains over the last estimate alone. Orange shows losses.'],
       ['Ours','We search fewer patches in the middle iterations and check all patches again at the end. Gray shows iterations saved compared with LoopMap. Orange shows extra iterations. Two bars of equal height can still take different times.']
     ],
     draw(i) {
       const rows = MEASURED.gates, changes = i===2;
-      const y = k=>changes ? 149-165*k : 186-4.15*k;
-      const ticks = changes ? [-.2,0,.2,.4,.6] : [0,8,16,24,32];
+      // Keep zero on the axis and leave room for the most extreme scene.
+      const deltas = rows.map(row=>row[2]);
+      const step = Math.max(...deltas.map(Math.abs))>1.4 ? .5 : .2;
+      const lo = Math.floor(Math.min(0,...deltas)/step);
+      const hi = Math.ceil(Math.max(step,...deltas)/step);
+      const ticks = changes ? Array.from({length:hi-lo+1},(_,j)=>+((lo+j)*step).toFixed(1)) : [0,8,16,24,32];
+      const y = k=>changes ? 186-133*(k/step-lo)/(hi-lo) : 186-4.15*k;
       const first=44, dx=9.55;
       const x = j=>first+j*dx+(j>=30?6:0);
       const metric = changes?'Camera score change (AUC@5 points)':'Iterations per scene';
@@ -359,7 +356,7 @@
           text(33,y(k)+4,(k>0&&changes?'+':'')+k,grey,12,550,'end')).join('') +
         all(rows.length,j=>{
           const r=rows[j], v=r[i], baseline=r[0], left=x(j);
-          if (changes) return rect(left,Math.min(y(v),y(0)),7,Math.max(1,165*Math.abs(v)),v>0?blue:v<0?orange:grey,1);
+          if (changes) return rect(left,Math.min(y(v),y(0)),7,Math.max(1,Math.abs(y(v)-y(0))),v>0?blue:v<0?orange:grey,1);
           return rect(left,y(baseline),7,y(0)-y(baseline),line,1) +
             rect(left,y(v),7,y(0)-y(v),i?blue:ink,1) +
             (v>baseline?rect(left,y(v),7,y(baseline)-y(v),orange,1):'');

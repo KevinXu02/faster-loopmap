@@ -12,6 +12,8 @@ import faster_loopmap.stack as stack
     [
         (0.1, 10, 3, "latent"),
         (0.7, 10, 6, "camera"),
+        ([1.0] * 7 + [0.7, 0.7], 32, 10, "camera"),
+        ([1.0] * 29 + [0.7, 0.7], 32, 32, "camera"),
         (1.0, 10, 10, "cap"),
         (0.7, 5, 5, "cap"),
         (1.0, 3, 3, "cap"),
@@ -33,8 +35,11 @@ def test_stack_schedule(
         images, max_steps=passes, adaptive_stopping=False
     ).primary
 
+    signals = iter(
+        residual if isinstance(residual, list) else [residual] * limit
+    )
     monkeypatch.setattr(
-        stack, "latent_stopping_signal", lambda *_: torch.tensor(residual)
+        stack, "latent_stopping_signal", lambda *_: torch.tensor(next(signals))
     )
     actions = []
     policies = []
