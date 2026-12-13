@@ -44,7 +44,17 @@ article{font:normal 1.267rem/1.68 var(--body)}
 .prose,.wide,.gallery{width:min(94%,1150px);margin-inline:auto}
 .wide{margin-block:33px 36px}
 .wide .prose{width:100%}
-.watch{margin-top:68px}
+#film{
+  padding-block:clamp(32px,4vw,60px) clamp(28px,3.2vw,48px);
+  background:#eff4fc;
+  border-bottom:1px solid #d3deef;
+  font:normal clamp(1rem,1.3vw,1.13rem)/1.55 var(--ui);
+}
+.watch h2{font:600 clamp(1.85rem,3.25vw,2.65rem)/1.15 var(--ui);letter-spacing:-.042em;margin-bottom:14px}
+#film .prose p{color:#354968}
+#film .gl-panel{outline:1px solid #d4deec}
+#film .gl-tabs{background:#dfe8f6}
+#film .gl-label,#film .gl-measures{background:white}
 .film{width:min(93%,1080px);margin:28px auto 60px}
 section.chapter{margin:clamp(4rem,8vw,6.9rem) 0}
 h2{font-size:clamp(2.34rem,4.5vw,3.38rem);letter-spacing:-.046em;line-height:1.08;margin-bottom:25px}
@@ -276,7 +286,8 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
  #quality td{grid-template-columns:1fr auto minmax(49px,16%);gap:2px}
  #quality select{width:100%}
 }
-#passes{margin-top:38px}
+#passes{margin:24px auto 0;padding-top:19px;border-top:1px solid #cedaec}
+#passes .drive-summary table{margin-bottom:0}
 #passes .film{width:100%;margin-bottom:30px}
 .pass-panel[data-clock=fast] .pass-scores div:first-child b{color:#75e3ae}
 .pass-panel[data-clock=slow] .pass-scores div:first-child b{color:#ff9990}

@@ -19,10 +19,8 @@
     const time=row=>row.seconds.at(-1);
     const last=row=>row.scores.at(-1);
     const ratio=(time(base)/time(fast)).toFixed(2);
-    id('drive-finding').innerHTML='LoopMap’s route error fell from <strong>'+base.scores[0].ate_m.toFixed(2)+
-      ' metres</strong> after the first iteration to <strong>'+base.scores[2].ate_m.toFixed(2)+
-      ' metres</strong> after the third. Both methods ran all '+base.scores.length+
-      ' iterations. Overall, our method ran <strong>'+ratio+'× faster</strong>.';
+    id('drive-finding').innerHTML='Both methods ran all '+base.scores.length+
+      ' iterations. Ours was <strong>'+ratio+'× faster</strong>, with slightly lower route error and a small loss in camera and depth accuracy.';
     id('drive-final').innerHTML=[base,fast].map((row,i)=>
       '<tr><th scope="row">'+names[i]+'</th><td class="'+(time(row)<time(i?base:fast)?'clock-fast':'clock-slow')+'">'+time(row).toFixed(1)+' s</td><td>'+
       last(row).ate_m.toFixed(2)+' m</td><td>'+last(row).auc5.toFixed(2)+'</td><td>'+

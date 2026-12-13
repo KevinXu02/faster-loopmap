@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How to accelerate LoopMap’s recurrent attention and decide when to stop.">
   <title>Making LoopMap faster</title>
-  <link rel="stylesheet" href="blog.css?v=heads32">
+  <link rel="stylesheet" href="blog.css?v=overview">
   <link rel="stylesheet" href="figures.css?v=iteration">
   <link rel="stylesheet" href="orbit.css">
   <link rel="stylesheet" href="gallery.css?v=reading">
@@ -18,7 +18,7 @@
   <script defer src="article-data.js?v=full"></script>
   <script defer src="quality.js?v=public32"></script>
   <script defer src="route-data.js"></script>
-  <script defer src="passes.js?v=clock4"></script>
+  <script defer src="passes.js?v=overview"></script>
   <script defer src="blog.js?v=maps"></script>
   <script defer src="comparisons.js?v=intuition"></script>
   <script defer src="figures.js?v=intuition"></script>
@@ -60,7 +60,7 @@
   <div class="intro"><div class="wrap hero">
     <div>
       <h1>Making<br class="break"> LoopMap <em>faster</em></h1>
-      <p class="lead">LoopMap revisits the same photos to refine camera positions and depth. How much of that work does it need to repeat? We cut reconstruction time roughly in half without retraining the model.</p>
+      <p class="lead">LoopMap revisits the same photos to refine camera poses and depth. We studied which attention heads need precise matches and which can work with fewer patches. Combining selective sampling, faster GPU kernels and early stopping made reconstruction 2.16× faster across 35 scenes.</p>
       <div class="credit"><a href="#gallery">Watch in 3D</a><span>·</span><a href="#scaling">Speedups</a><span>·</span><a href="#results">Accuracy</a></div>
     </div>
     <figure class="illustration">
@@ -72,7 +72,7 @@
     <section id="film">
       <div class="prose watch" id="reconstructions">
         <h2>3D reconstructions</h2>
-        <p>Watch LoopMap and Ours reconstruct the <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/gallery-frames.json">same photos</a>. Drag the timeline to compare them at the same moment. Switch to <strong>Iteration</strong> to compare their estimates after the same number of updates (<em>K</em>).</p>
+        <p>LoopMap and Ours use the <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/gallery-frames.json">same photos</a>. Drag the timeline to compare by elapsed time or iteration.</p>
       </div>
       <div id="teaser">
       <figure class="gallery" id="gallery" aria-label="Compare two interactive 3D reconstructions">
@@ -131,48 +131,43 @@
       </figure>
       </div>
       <div class="prose">
-        <p>Drag either view to rotate both. The dark gray cameras show the reference positions. Green marks the faster time. Higher camera scores and lower errors are better.</p>
+        <p>Drag to rotate both views. Gray cameras show reference poses. Green marks the faster time. Higher scores and lower errors are better.</p>
       </div>
-    </section>
-    <details class="wide experiment" id="passes">
-      <summary>Inspect the 3.7 km KITTI drive from above</summary>
-      <div class="prose">
-        <p>Look for gaps between the estimated route and the real one. Compare iteration 1 with iteration 3 to see how quickly the streets line up.</p>
-      </div>
-    <figure class="film">
-      <div id="inspector">
-        <div class="inspect-tools">
-          <select id="inspect-scene" aria-label="Reconstruction"></select>
-          <span id="reference-key">White shows where the car drove. Color shows the prediction.</span>
-          <button type="button" id="inspect-zoom" aria-pressed="false">2× detail</button>
+      <details class="wide experiment" id="passes">
+        <summary>Inspect the 3.7 km KITTI drive from above</summary>
+        <div class="prose">
+          <p>Look for gaps between the estimated route and the real one. Compare iteration 1 with iteration 3 to see how quickly the streets line up.</p>
         </div>
-        <div id="inspect-panels"></div>
-        <div class="inspect-tools inspector-controls">
-          <button type="button" id="inspect-play">Play iterations</button>
-          <div class="inspect-track">
-            <button type="button" id="inspect-prev" aria-label="Previous iteration">−</button>
-            <input type="range" id="inspect-pass" aria-label="Iteration number" min="1" max="32" step="1" value="1">
-            <button type="button" id="inspect-next" aria-label="Next iteration">+</button>
+        <figure class="film">
+          <div id="inspector">
+            <div class="inspect-tools">
+              <select id="inspect-scene" aria-label="Reconstruction"></select>
+              <span id="reference-key">White shows where the car drove. Color shows the prediction.</span>
+              <button type="button" id="inspect-zoom" aria-pressed="false">2× detail</button>
+            </div>
+            <div id="inspect-panels"></div>
+            <div class="inspect-tools inspector-controls">
+              <button type="button" id="inspect-play">Play iterations</button>
+              <div class="inspect-track">
+                <button type="button" id="inspect-prev" aria-label="Previous iteration">−</button>
+                <input type="range" id="inspect-pass" aria-label="Iteration number" min="1" max="32" step="1" value="1">
+                <button type="button" id="inspect-next" aria-label="Next iteration">+</button>
+              </div>
+              <output for="inspect-pass"></output>
+            </div>
+            <div id="inspect-jumps" role="group" aria-label="Jump to an iteration"></div>
+            <p id="inspect-hint"></p>
           </div>
-          <output for="inspect-pass"></output>
+        </figure>
+        <div class="prose drive-summary">
+          <p id="drive-finding"></p>
+          <table aria-label="Final estimates on the KITTI drive">
+            <thead><tr><th scope="col">KITTI 00</th><th scope="col">Time ↓</th><th scope="col">Route error ↓</th><th scope="col">Camera score ↑</th><th scope="col">Depth error ↓</th></tr></thead>
+            <tbody id="drive-final"></tbody>
+          </table>
         </div>
-        <div id="inspect-jumps" role="group" aria-label="Jump to an iteration"></div>
-        <p id="inspect-hint"></p>
-      </div>
-    </figure>
-    <div class="prose drive-summary">
-      <p id="drive-finding"></p>
-      <table aria-label="Final estimates on the KITTI drive">
-        <thead><tr><th scope="col">KITTI 00</th><th scope="col">Time ↓</th><th scope="col">Route error ↓</th><th scope="col">Camera score ↑</th><th scope="col">Depth error ↓</th></tr></thead>
-        <tbody id="drive-final"></tbody>
-      </table>
-      <p>LoopMap finished the first iteration in 26.0 seconds. Our method took 31.8 seconds. We pulled ahead on iteration two. Doing less work on the middle iterations saved almost six minutes over the full drive.</p>
-      <p>Our method placed the cameras slightly closer to their measured positions, reducing route error by 1.4 centimetres. LoopMap had the higher camera score by 0.27 points and the lower depth error by 0.025 percentage points. The last two predictions still disagreed, so we used only the final one.</p>
-      <p>More iterations helped different measurements at different times. From iteration 8 to 32, LoopMap’s route error fell from 2.58 to 2.38 metres, but its camera score dropped from 66.05 to 62.03. Getting the position of a camera right doesn’t guarantee that it points in the right direction.</p>
-      <p>For the camera score, compare two photos. Did the model get the turn between them right? Did it place the second camera in the right direction from the first? We take the larger of the two angular errors. A perfect pair earns 100 points, a 2.5° error earns 50, and 5° or more earns zero. <strong>AUC@5</strong> averages these scores over all pairs.</p>
-      <p>For depth, we check pixels where the car’s laser scanner measured distance. If a wall is 10 metres away and the model says 11, the error at that pixel is 10%.</p>
-    </div>
-    </details>
+      </details>
+    </section>
     <section class="scaling-intro" id="scaling" aria-label="Ours versus LoopMap">
       <div class="prose">
         <h2>How does speed change with more photos?</h2>
@@ -418,7 +413,7 @@
     <section class="chapter" id="total">
       <div class="prose">
         <h2>How much faster is the full combination?</h2>
-        <p>Saving half the time on a long sequence saves more seconds than the same speedup on a short one. We added up first-call times across all 35 scenes and seven input sizes. The total fell from 4,374 to 2,021 seconds, a <strong>2.16× speedup</strong>.</p>
+        <p>Across 35 scenes and seven input sizes, total first-call time fell from 4,374 to 2,021 seconds, a <strong>2.16× speedup</strong>.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
