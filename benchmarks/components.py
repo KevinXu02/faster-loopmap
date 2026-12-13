@@ -38,7 +38,8 @@ HEAD_MIX = (
     "focus-grid4",
     "focus-grid8",
 )
-EXTRA = (*HEAD_MIX, "late", "avg2+full", "avg4+full", "head+full")
+POOL_SWEEP = ("pool2", "pool4", "pool7-exact")
+EXTRA = (*HEAD_MIX, *POOL_SWEEP, "late", "avg2+full", "avg4+full", "head+full")
 KERNELS = {
     *EXTRA,
     "fused4",
@@ -55,7 +56,7 @@ KERNELS = {
 def predict(mapper, images, method):
     from torch.nn.attention import SDPBackend, sdpa_kernel
 
-    if method in HEAD_MIX:
+    if method in HEAD_MIX or method in POOL_SWEEP:
         from .head_mix import predict as mixed_predict
 
         return mixed_predict(mapper, images, method)

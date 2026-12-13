@@ -96,15 +96,31 @@ def protected_hybrid():
     return attend
 
 
-def early_pool():
-    """Pool in Hybrid's early layers. Use the original by-head rule later."""
-    if any(layer < 9 for layer in head._PROTECT):
+EARLY_LAYERS = (0, 1, 3, 4, 5, 7, 8)
+
+
+def early_pool(count=7, *, exact_special=False):
+    """Pool the first count global layers, then resume by-head sampling."""
+    if not 1 <= count <= len(EARLY_LAYERS):
+        raise ValueError("Invalid pool length")
+    layers = EARLY_LAYERS[:count]
+    if any(layer in head._PROTECT for layer in layers):
         raise ValueError("The early layers must have no protected heads")
     later = by_head()
 
     def attend(q, k, v, **meta):
-        fn = hybrid.attend if meta["layer"] < 9 else later
-        return fn(q, k, v, **meta)
+        if meta["layer"] not in layers:
+            return later(q, k, v, **meta)
+        out = hybrid.attend(q, k, v, **meta)
+        if exact_special and meta["frames"] > 1:
+            # Restore the camera and register queries from dense attention.
+            frames, special = meta["frames"], meta["special"]
+            qs = q.unflatten(2, (frames, -1))[:, :, :, :special]
+            dense = sdpa(qs.flatten(2, 3).to(v.dtype), k.to(v.dtype), v)
+            out.unflatten(2, (frames, -1))[:, :, :, :special].copy_(
+                dense.unflatten(2, (frames, special))
+            )
+        return out
 
     return attend
 
@@ -121,6 +137,9 @@ def predict(mapper, images, method):
         "hybrid-only": lambda: hybrid.attend,
         "focus-hybrid": protected_hybrid,
         "focus-pool": early_pool,
+        "pool2": lambda: early_pool(2),
+        "pool4": lambda: early_pool(4),
+        "pool7-exact": lambda: early_pool(exact_special=True),
     }[method]
     with patch.object(head, "make", factory):
         return reconstruct_oneshot(mapper, images)

@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 from statistics import fmean
 
-from .components import HEAD_MIX
+from .components import HEAD_MIX, POOL_SWEEP
 from .scale import cohort
 
 BASE = "oneshot"
@@ -14,10 +14,10 @@ METHODS = (BASE, *HEAD_MIX)
 MEASURES = ("first_s", "passes", "auc3", "depth_pct")
 
 
-def load_scene(source, scene, reference, views=64):
+def load_scene(source, scene, reference, views=64, *, methods=METHODS):
     rows = {
         method: json.loads((source / scene / (method + ".json")).read_text())
-        for method in METHODS
+        for method in methods
     }
     if len({r["job"] for r in rows.values()}) != 1:
         raise ValueError(f"Mixed allocations in {scene}")
@@ -38,7 +38,7 @@ def load_scene(source, scene, reference, views=64):
         ):
             raise ValueError(f"Invalid run for {scene}/{method}")
         expected = [["_norm_rope", True]] * 2
-        if method in ("hybrid-only", "focus-hybrid", "focus-pool"):
+        if method in ("hybrid-only", "focus-hybrid", "focus-pool", *POOL_SWEEP):
             expected += [["_mass_kernel", True]]
         if r["events"] != expected:
             raise ValueError(f"Unexpected Triton activity for {scene}/{method}")
@@ -56,10 +56,10 @@ def load_scene(source, scene, reference, views=64):
     )
 
 
-def summarize(rows):
+def summarize(rows, *, methods=METHODS):
     means = {
         m: {k: fmean(s["methods"][m][k] for s in rows) for k in MEASURES}
-        for m in METHODS
+        for m in methods
     }
     for method, avg in means.items():
         avg["speedup_vs_head"] = means[BASE]["first_s"] / avg["first_s"]
