@@ -36,6 +36,53 @@ def chapter_starts(record):
     return [sum(frames[:i]) / record["fps"] for i in range(len(frames) + 1)]
 
 
+def quality(group):
+    """Project the unrounded paired measurements into a small table."""
+    metrics = ("pose_auc_5", "z_depth_abs_rel", "pointmaps_abs_rel")
+
+    def values(data):
+        return [data[k] * (1 if k == "pose_auc_5" else 100) for k in metrics]
+
+    return {
+        "count": group["count"],
+        "timed": group["timed_sets"],
+        "speedup": group["speedup"],
+        "loopmap": values(group["methods"]["adaptive"]),
+        "ours": values(group["methods"]["oneshot"]),
+        "delta": values(group["delta"]),
+    }
+
+
+def quality_table(full):
+    sizes = [2, 4, 8, 16, 24, 32, 50, 100]
+    if (
+        full["views"] != sizes
+        or full["cap"] != 32
+        or not full["reference_checked"]
+        or full["sets_per_scene"] != 10
+    ):
+        raise ValueError("Expected audited results at all eight input sizes")
+
+    def pool(group, n):
+        datasets = group.get("by_dataset") or group["datasets"]
+        totals = group.get("totals") or group
+        if totals["count"] != 480 * n:
+            raise ValueError("Missing scene or sampler offset")
+        rows = {}
+        for name, count in (("eth3d", 13), ("scannetppv2", 30), ("tav2_wb", 5)):
+            row = datasets[name]
+            if row["count"] != count * n * 10:
+                raise ValueError(f"Incomplete coverage for {name}")
+            rows[name] = quality(row)
+        rows["all"] = quality(totals)
+        return rows
+
+    result = dict(full=pool(full, 8), long=pool(full["long"], 5))
+    for n in sizes[3:]:
+        result[str(n)] = pool(full["by_view"][str(n)], 1)
+    return result
+
+
 def export():
     speed = read("oneshot-startup")
     accuracy = read("gate-transfer")
@@ -131,6 +178,7 @@ def export():
         components={k: report[k] for k in ("tables", "groups")},
         cases=cases,
         table=table,
+        full=quality_table(read("full")),
         gates=gates,
         coverage=coverage,
         gains=gains,

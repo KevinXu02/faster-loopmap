@@ -5,18 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How to accelerate LoopMap’s recurrent attention and decide when to stop.">
   <title>Making LoopMap faster</title>
-  <link rel="stylesheet" href="blog.css?v=iteration">
+  <link rel="stylesheet" href="blog.css?v=clock4">
   <link rel="stylesheet" href="figures.css?v=iteration">
   <link rel="stylesheet" href="orbit.css">
-  <link rel="stylesheet" href="scale.css">
+  <link rel="stylesheet" href="gallery.css?v=clock4">
+  <script defer src="gallery.js?v=clock4"></script>
+  <link rel="stylesheet" href="scale.css?v=maps">
+  <link rel="stylesheet" href="attention.css?v=maps">
+  <script defer src="attention.js?v=full"></script>
   <script defer src="scale-data.js?v=iteration"></script>
-  <script defer src="scale.js?v=iteration"></script>
-  <script defer src="article-data.js?v=iteration"></script>
+  <script defer src="scale.js?v=maps"></script>
+  <script defer src="article-data.js?v=full"></script>
+  <script defer src="quality.js?v=public32"></script>
   <script defer src="route-data.js"></script>
-  <script defer src="passes.js?v=iteration"></script>
-  <script defer src="movie.js?v=iteration"></script>
-  <script defer src="blog.js?v=iteration"></script>
-  <script defer src="comparisons.js?v=iteration"></script>
+  <script defer src="passes.js?v=clock4"></script>
+  <script defer src="blog.js?v=maps"></script>
+  <script defer src="comparisons.js?v=maps"></script>
   <script defer src="figures.js?v=iteration"></script>
   <script defer src="orbit-data.js"></script>
   <script defer src="orbit.js"></script>
@@ -32,11 +36,12 @@
       <a href="index.html#scale">Benchmarks</a>
       <a class="source" href="https://github.com/KevinXu02/faster-loopmap">Code</a>
       <details class="toc"><summary>Contents</summary><nav aria-label="Article sections">
-        <a href="#film">Side-by-side video</a>
-        <a href="#passes">By iteration</a>
+        <a href="#gallery">3D reconstructions</a>
+        <a href="#passes">Inspect the drive</a>
         <a href="#scaling">Speedup by view count</a>
         <a href="#loop">What goes around the loop</a>
         <a href="#sampling">Sampling by attention head</a>
+        <a href="#attention">Explore attention maps</a>
         <a href="#hybrid">Taking different paths by layer</a>
         <a href="#fusion">Fusing GPU operations</a>
         <a href="#cameras">Averaging cameras</a>
@@ -56,7 +61,7 @@
     <div>
       <h1>Making<br class="break"> LoopMap <em>faster</em></h1>
       <p class="lead">Give LoopMap a pile of photos. It figures out where each photo was taken and how far away the surfaces are. We made that process faster without retraining the model.</p>
-      <div class="credit"><a href="#film">Watch the drive</a><span>·</span><a href="#total">See all speedups</a></div>
+      <div class="credit"><a href="#gallery">Watch in 3D</a><span>·</span><a href="#scaling">Speedups</a><span>·</span><a href="#results">Accuracy</a></div>
     </div>
     <figure class="illustration">
       <div id="orbit"></div>
@@ -64,35 +69,73 @@
     </figure>
   </div></div>
   <article>
-    <section class="prose watch" id="film">
-      <h2>Watch the streets line up</h2>
-      <p>Can you trace a car’s 3.7 km drive from photos alone? We ran both methods on the 1,024 photos in the <a href="https://facebookresearch.github.io/loopmap/#lc-kitti-1024">LoopMap demo</a> and saved every iteration. The pale line shows where the car went. The colored line shows where each model thinks it went. Look for the gaps between them.</p>
-      <p><strong>LoopMap</strong> runs on the left. Our faster version runs on the right, labeled <strong>Ours</strong>. Each time the model revisits the full set of photos, it completes one <strong>iteration</strong>. We use <em>K</em> to count iterations. The video compares the models at the same elapsed time. To compare the same iteration, select <a href="#passes">By iteration</a> and switch from K = 1 to K = 3.</p>
-      <p><strong>Lower errors are better.</strong> Route error measures how far the predicted camera positions are from the real ones. Depth error measures how far off the estimated distances to surfaces are. <strong>Higher camera scores are better.</strong> They reward getting the angles between cameras right.</p>
-    </section>
-    <figure class="film" id="teaser">
-      <div class="film-switch" id="passes">
-        <button type="button" aria-controls="movie" aria-pressed="true">Timed video</button>
-        <button type="button" aria-controls="inspector" aria-pressed="false">By iteration</button>
-        <a download="faster-loopmap.mp4" href="teaser.mp4?v=iteration">Download MP4</a>
+    <section id="film">
+      <div class="prose watch" id="reconstructions">
+        <h2>3D reconstructions</h2>
+        <p>Both models start with the <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/gallery-frames.json">same photos</a>. They revisit them one iteration at a time. The replay speeds up both clocks equally. Watch how many iterations (<em>K</em>) each model completes in the same time. Green marks the shorter time and red the longer one.</p>
       </div>
-      <div id="timed-film">
-        <div class="movie-frame">
-          <video id="movie" playsinline muted controls preload="none" poster="poster.jpg?v=iteration" aria-label="LoopMap and Ours, iteration by iteration, with synchronized stopwatches">
-            <source src="teaser.mp4?v=iteration" type="video/mp4">
-            <a href="teaser.mp4?v=iteration">Download the comparison video</a>
-          </video>
-          <button id="movie-play" type="button" hidden aria-controls="movie">Play video</button>
+      <div id="teaser">
+      <figure class="gallery" id="gallery" aria-label="Compare two interactive 3D reconstructions">
+        <div class="gl-scenes" role="group" aria-label="Choose a scene">
+          <button type="button" data-id="kitti" aria-pressed="true"><img loading="lazy" src="view-kitti.webp" alt="">KITTI 00<span>1,024 photos</span></button>
+          <button type="button" data-id="lamar" aria-pressed="false"><img loading="lazy" src="view-lamar.webp" alt="">LaMAR LIN<span>512 photos</span></button>
+          <button type="button" data-id="spires" aria-pressed="false"><img loading="lazy" src="view-spires.webp" alt="">Oxford Spires<span>256 photos</span></button>
+          <button type="button" data-id="berlin" aria-pressed="false"><img loading="lazy" src="view-berlin.webp" alt="">SMERF Berlin<span>128 photos</span></button>
         </div>
-        <div class="movie-nav" role="group" aria-label="Video controls" hidden>
-          <div class="movie-skip">
-            <button type="button" data-skip="-5" aria-label="Back 5 seconds">−5 s</button>
-            <button type="button" data-skip="5" aria-label="Forward 5 seconds">+5 s</button>
+        <div class="gl-row">
+          <div class="gl-tabs" role="group" aria-label="Comparison mode">
+            <button type="button" data-axis="time" aria-pressed="true">Elapsed time</button>
+            <button type="button" data-axis="iteration" aria-pressed="false">Iteration</button>
           </div>
-          <div class="movie-chapters" role="group" aria-label="Jump to a scene"></div>
+          <div class="gl-tools" role="group" aria-label="3D controls">
+            <button type="button" data-act="out" aria-label="Zoom out">−</button>
+            <button type="button" data-act="in" aria-label="Zoom in">+</button>
+            <button type="button" data-act="home">Reset view</button>
+            <button type="button" data-act="expand" aria-label="Expand viewer">Expand</button>
+          </div>
         </div>
+        <div class="gl-stage" aria-busy="true">
+          <div class="gl-pair">
+            <div class="gl-panel">
+              <div class="gl-label"><b>LoopMap</b><output aria-live="off"></output></div>
+              <canvas tabindex="0" width="550" height="430" aria-label="LoopMap point cloud. Drag or use arrows to rotate, Shift and drag to pan, plus or minus to zoom."></canvas>
+              <div class="gl-measures"></div>
+            </div>
+            <div class="gl-panel">
+              <div class="gl-label"><b>Ours</b><output aria-live="off"></output></div>
+              <canvas tabindex="0" width="550" height="430" aria-label="Our point cloud with the same controls and viewing angle"></canvas>
+              <div class="gl-measures"></div>
+            </div>
+          </div>
+          <div id="gl-status" role="status">Loading the 3D reconstruction…</div>
+        </div>
+        <div class="gl-playback">
+          <button type="button" data-act="play" aria-pressed="false">Play</button>
+          <input id="gl-progress" type="range" min="0" max="1" value="0" aria-label="Elapsed time in seconds">
+          <output for="gl-progress"></output>
+          <button type="button" data-act="end">Final</button>
+        </div>
+        <div class="gl-options">
+          <label><input type="checkbox" checked id="gl-cloud">Points</label>
+          <label><input type="checkbox" checked id="gl-estimate">Predicted cameras</label>
+          <label><input type="checkbox" checked id="gl-reference">Reference cameras</label>
+          <a id="gl-link" href="https://facebookresearch.github.io/loopmap/#lc-kitti-1024">Compare with VGGT-Ω ↗</a>
+        </div>
+        <figcaption id="gl-caption"></figcaption>
+      </figure>
       </div>
-      <div id="inspector" hidden>
+      <div class="prose">
+        <p>Drag either scene to rotate both views. The red and blue cameras show the two estimates. Dark gray marks the reference. A higher camera score means the cameras agree more closely with the reference. Lower route and depth errors are better.</p>
+        <p>The first four scenes from <a href="https://facebookresearch.github.io/loopmap/#recon-intro">LoopMap’s gallery</a> took 32 iterations for both models. None of the four met the <a href="#stopping">camera stability test</a> in iterations 5–8. We saved time by doing less work per iteration. In the <a href="#results">benchmark with 16 to 100 views</a>, our method finished early on 78% of inputs, compared with 62% for LoopMap.</p>
+      </div>
+    </section>
+    <details class="wide experiment" id="passes">
+      <summary>Inspect the 3.7 km KITTI drive from above</summary>
+      <div class="prose">
+        <p>Look for gaps between the estimated route and the real one. Compare iteration 1 with iteration 3 to see how quickly the streets line up.</p>
+      </div>
+    <figure class="film">
+      <div id="inspector">
         <div class="inspect-tools">
           <select id="inspect-scene" aria-label="Reconstruction"></select>
           <span id="reference-key">White shows where the car drove. Color shows the prediction.</span>
@@ -124,10 +167,11 @@
       <p>For the camera score, compare two photos. Did the model get the turn between them right? Did it place the second camera in the right direction from the first? We take the larger of the two angular errors. A perfect pair earns 100 points, a 2.5° error earns 50, and 5° or more earns zero. The mean over all pairs is called <strong>AUC@5</strong>.</p>
       <p>For depth, we check pixels where the car’s laser scanner measured distance. If a wall is 10 metres away and the model says 11, the error at that pixel is 10%.</p>
     </div>
+    </details>
     <section class="scaling-intro" id="scaling" aria-label="Ours versus LoopMap">
       <div class="prose">
         <h2>How does speed change with more photos?</h2>
-        <p>We tested the same 35 scenes with 16 to 100 photos each. Every run started in a new process, without a warmup. Blue measures reconstruction once the model is ready. Orange includes opening Python and loading the model.</p>
+        <p>We tested the same 35 scenes with 16 to 100 photos each. Every run started in a new process, without a warmup. Timing starts with the model loaded and ends when the cameras, depth maps and 3D points are ready.</p>
       </div>
       <figure class="wide" data-scale></figure>
       <div class="prose">
@@ -157,7 +201,52 @@
         <h2>Which searches can we shorten?</h2>
         <p>When LoopMap looks for a match, it compares a tile with other tiles and gives more weight to closer matches. This is called <strong>attention</strong>. Doubling the number of photos gives us twice as many tiles to update and twice as many places to look. That means about four times the work.</p>
         <p>How much of that work can we skip? Finding a window corner might depend on one precise match. Estimating the color of a wall might take only a few samples. Each layer runs 16 searches in parallel, called <strong>attention heads</strong>. We checked all 304 heads in the 19 layers that compare tiles across photos.</p>
-        <p>Inspired by <a href="https://arxiv.org/abs/2509.07120">block-sparse attention</a>, we grouped tiles into blocks of 128. In a Berlin living room, 55 heads gave over 65% of their tile weight to the top fifth of the blocks. We let those heads keep checking every tile.</p>
+        <p>Try this on the original LoopMap. Pick a tile in the first photo, then switch between <strong>head 8</strong> and <strong>head 5</strong>. One often singles out a small detail. The other spreads its weight across the image.</p>
+      </div>
+      <figure class="wide" id="attention" aria-label="Explore measured LoopMap attention">
+        <div class="att-modes" role="group" aria-label="Visualization">
+          <button type="button" aria-pressed="true" data-map="photo">Photo pair</button>
+          <button type="button" aria-pressed="false" data-map="matrix">Attention matrix</button>
+        </div>
+        <div class="att-controls">
+          <select id="att-scene" aria-label="Scene">
+            <option value="nyc_living_room">New York living room</option>
+            <option value="study">Berlin study</option>
+            <option value="ai_031_008">Fountain court</option>
+          </select>
+          <select id="att-head" aria-label="Attention head">
+            <option value="0">All 16 heads · mean</option>
+            <option value="1" selected>Head 8 · focused</option>
+            <option value="2">Head 5 · broad</option>
+          </select>
+          <div class="att-steps" role="group" aria-label="Iteration">
+            Iteration
+            <button type="button" aria-pressed="false">1</button>
+            <button type="button" aria-pressed="false">2</button>
+            <button type="button" aria-pressed="true">4</button>
+            <button type="button" aria-pressed="false">8</button>
+          </div>
+        </div>
+        <div id="att-display" aria-busy="true">
+          <div class="att-panes">
+            <div><div id="att-left">Pick a tile in photo 1</div>
+              <canvas id="att-source" tabindex="0" width="512" height="288" aria-label="Choose a tile with a tap or the arrow keys"></canvas>
+            </div>
+            <div><div id="att-right">Attention on photo 2</div>
+              <canvas id="att-dest" width="512" height="288" role="img" aria-label="Weights for the selected tile"></canvas>
+            </div>
+          </div>
+          <div class="att-key">
+            <span>Less weight</span><span class="att-gradient"></span><span>More weight</span>
+            <button type="button" id="att-toggle" aria-pressed="false">Hide colors</button>
+          </div>
+          <p id="att-readout" aria-live="polite"></p>
+        </div>
+        <div id="att-loading" role="status">Loading attention weights…</div>
+      </figure>
+      <div class="prose">
+        <p>To measure how concentrated a search is, group the tiles into blocks of 128. Then ask how much of the weight goes to the most popular fifth of those blocks. Across these three scenes and four iterations, <strong>head 8 put 95–96% there</strong>. Head 5 put just <strong>25–35%</strong> there. We averaged over every tile in the first photo.</p>
+        <p>We borrowed the idea of looking for these patterns from <a href="https://arxiv.org/html/2509.07120v2">Block-Sparse Global Attention</a>. In a separate Berlin living room, 55 heads gave over 65% of their tile weight to the top fifth of the blocks. We let those heads keep checking every tile.</p>
         <p>The other heads check roughly <strong>one tile in eight from every photo</strong>. A 512 × 288 photo contains 576 tiles of 16 × 16 pixels. We keep about 72. We still use every tile when updating the camera and the 16 temporary memory slots, called registers, that each photo carries.</p>
       </div>
       <figure class="wide" data-figure="head"></figure>
@@ -217,7 +306,7 @@
       </div>
       <figure class="wide" data-figure="gate"></figure>
       <div class="prose">
-        <p>On a separate 64-view accuracy test, 24 of 35 scenes used all 32 iterations under the original rule. Adding the camera check let 11 scenes exit on camera stability. Seventeen still ran to the limit.</p>
+        <p>In a separate 64-view test with dense attention, 24 of 35 scenes used all 32 iterations under the original rule. Adding the camera check let 11 scenes exit on camera stability. Seventeen still ran to the limit.</p>
         <div class="callout"><strong>Does averaging itself help?</strong> We compared the last camera prediction with the stable average while holding the stopping rule fixed. Using a 5° tolerance for this test, averaging improved the ScanNet++ camera score in 27 of 30 scenes, by 0.168 points on average. On TartanAir, two improved, two declined and one tied. The mean gain was just 0.014 points.</div>
         <p>All 35 pairs stopped on exactly the same iteration and produced identical raw depth maps. The evaluator estimates scale from the reconstructed point cloud, so changing the cameras can still shift the reported depth error slightly.</p>
       </div>
@@ -268,8 +357,38 @@
     <section class="chapter" id="results">
       <div class="prose">
         <h2>What did the speedup cost?</h2>
-        <p>We ran each method on 64 photos from each of the same 35 scenes. For this accuracy test the MapAnything sampler picked 64 views directly. The timing curve takes subsets of 100, so the two tests see different photos.</p>
-        <p>This table uses the MapAnything evaluator. It reports changes relative to LoopMap in percentage points. Higher pose AUC@5 means more camera pairs agree within tight angular tolerances. Lower relative error means the depths or 3D points are closer to the reference.</p>
+        <p>We ran both methods on the full public <a href="https://github.com/facebookresearch/map-anything/tree/b9e220cd778b8559e8a868a553bc6890e684ae94/benchmarking/dense_n_view">MapAnything dense N-view benchmark</a>. Each method saw the same 3,840 sets of photos, with up to 32 iterations per set. That covers 48 scenes, eight input sizes and ten samples per scene and size.</p>
+        <p><strong>Higher camera scores are better.</strong> AUC@5 rewards getting the angles between cameras right. <strong>Lower errors are better.</strong> Depth measures distance to a surface. The 3D point error also reflects where the model places that surface in the scene.</p>
+      </div>
+      <figure class="wide research" id="quality">
+        <div class="quality-tools">
+          <label for="quality-views">MapAnything</label>
+          <select id="quality-views">
+            <option value="full">Full benchmark · all sizes</option>
+            <option value="long">16–100 views</option>
+            <option value="16">16 views</option>
+            <option value="24">24 views</option>
+            <option value="32">32 views</option>
+            <option value="50">50 views</option>
+            <option value="100">100 views</option>
+          </select>
+        </div>
+        <p>LoopMap → <strong>Ours</strong>. Changes are in percentage points. Green means better, orange means worse.</p>
+        <table aria-label="MapAnything camera, depth and 3D accuracy, and warm speedup">
+          <thead><tr><th scope="col">Dataset</th><th scope="col">Camera AUC@5 ↑</th><th scope="col">Depth error ↓</th><th scope="col">3D point error ↓</th><th scope="col">Warm speedup</th></tr></thead>
+          <tbody id="quality-rows"></tbody>
+        </table>
+        <figcaption id="quality-size" aria-live="polite"></figcaption>
+      </figure>
+      <div class="prose">
+        <p>With 16–100 photos, we finished <strong>2.37× faster</strong> after warmup. The average camera score rose by 0.046 points. Point error rose on 1,213 of the 2,400 sets. Most changes were small. In 2,188 sets the error moved by less than 0.1 percentage points.</p>
+        <p>A few difficult scenes drove most of the change in mean error. Try switching from <strong>50 to 100 views</strong>. On TartanAir, the average 3D point error fell by 3.70 percentage points at 50 views, then rose by 0.54 points at 100. The supermarket scene accounted for most of that reversal.</p>
+        <p>Short sequences count in the full score. Choose <strong>16–100 views</strong> to focus on larger inputs. ETH3D has fewer than 100 distinct photos per scene, so its longest sets reuse photos. <a href="index.html?v=full#full">Explore all seven metrics by scene</a>.</p>
+      </div>
+      <details class="wide experiment" id="quality-check">
+        <summary>Separate 64-view test on 35 scenes</summary>
+        <div class="prose">
+        <p>We also drew 64 photos directly from each ScanNet++ and TartanAir scene. Each number below shows how much the score changed with our method. This extra input size is outside the eight-size benchmark.</p>
       </div>
       <figure class="wide research">
         <table aria-label="Change in reconstruction quality at 64 views">
@@ -281,12 +400,12 @@
         <p>ScanNet++ gained a little in all three metrics. On TartanAir, average depth error barely moved, yet the 3D points got worse. The largest loss in point accuracy was 2.14 percentage points, even though both models ran all 32 iterations.</p>
         <p>For difficult inputs, keeping the full search and adding just the camera check and stable average was more conservative in this test. On TartanAir it raised mean pose AUC@5 by 0.065 points and reduced point error by 0.035 points. <a href="index.html#paired">Compare all four methods by dataset</a>.</p>
       </div>
+      </details>
     </section>
     <section class="chapter" id="total">
       <div class="prose">
         <h2>How much faster is the full combination?</h2>
-        <p>Across all seven input sizes, we reduced reconstruction time from 4,374 to 2,021 seconds, a <strong>2.16× speedup</strong>. Counting Python startup and model loading, the speedup was <strong>1.52×</strong>.</p>
-        <p>These are the measurements behind the opening curve. The two time columns start with the model loaded. The last column includes startup.</p>
+        <p>Across all seven input sizes, we reduced reconstruction time from 4,374 to 2,021 seconds, a <strong>2.16× speedup</strong>.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
@@ -335,18 +454,20 @@ faster-loopmap --method oneshot &#92;
     </section>
     <details class="prose notes">
       <summary>Methods and sources</summary>
-      <p>For each of seven view counts, we divided the mean time for adaptive LoopMap by the mean time for our method on the same 35 inputs. Both ran once on the same H200 per pair in separate Python processes with Triton binaries cached. The first timer starts at CPU RGB with the model ready. The other includes launching Python, importing packages and loading weights. We kept all 245 pairs, including slow shared-storage reads. We excluded image I/O, saving outputs and rendering.</p>
+      <p>For each of seven view counts, we divided the mean time for adaptive LoopMap by the mean time for our method on the same 35 inputs. Both ran once on the same H200 per pair in separate Python processes with Triton binaries cached. The timer starts with the images in CPU memory and the model loaded. We kept all 245 pairs, including slow shared-storage reads. We excluded image I/O, saving outputs and rendering.</p>
       <p>The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/components.json">method comparisons</a> rerun the 64-view inputs in randomized method order on one GPU per scene. Each row uses the ratio of the baseline mean to its own mean. Pose AUC@3 integrates the fraction of relative camera pairs within angular thresholds up to 3°. Depth AbsRel uses one scale fitted to camera centers. The separate 64-view MapAnything table reports pose AUC@5 and point-cloud scaling.</p>
       <p>Our <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/view-transfer.json">view selection test</a> gives equal weight to 30 ScanNet++ v2 scenes, five TartanAir v2 WB scenes and 48 SpatialVID-HQ clips. We sample two patch queries per image in five global blocks on each of four dense iterations. We sum attention over all keys in selected views, including special tokens. The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/head-transfer.json">head test</a> adds 11 ETH3D scenes for 350 input sets in total. It scores the top fifth of 128-patch blocks by their share of patch attention, averaged over sampled queries and iterations. The outdoor clips have no accuracy scores here.</p>
+      <p>The <a href="#attention">attention maps</a> use the original LoopMap weights with 16 photos and eight iterations. We recorded global layer 15, counting from zero. We computed attention over every tile, camera and memory slot in all 16 photos, then averaged the probabilities for the all-head view. The close-up shows just the tiles in photo 2. High weight can suggest a match, but it does not prove two tiles show the same point. The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/attention.json">measurement record</a> gives frame choices and per-head averages.</p>
       <p>For a camera exit, two consecutive changes must each stay below 0.15° RMS rotation, 0.005 normalized center motion and 0.005 change in log focal length. The latent residual must be at most 0.8 and cannot grow by more than 10% in an iteration.</p>
       <p>The six-input cache test reports medians of three new processes per method. Empty-cache mode replaces the fused time with a single run that compiles both kernels. Changing GPUs, software or kernel code may require recompilation.</p>
       <p>We built on the <a href="https://arxiv.org/abs/2612.10865">LoopMap paper</a> and <a href="https://github.com/facebookresearch/loopmap/tree/c9000a8307def5920f118fdb3dc70438f164d3f6">released implementation</a>. The attention experiments adapt ideas from the papers linked above. The diagrams illustrate the mechanisms. The accompanying measurements come from separate probes and reconstruction runs.</p>
-      <p>The accuracy table uses the released <a href="https://github.com/facebookresearch/map-anything/tree/b9e220cd778b8559e8a868a553bc6890e684ae94/benchmarking/dense_n_view">MapAnything dense N-view evaluator</a>. Its scale normalization uses the reconstructed point cloud. The timing curve uses 30 ScanNet++ v2 scenes and five TartanAir v2 WB scenes. We sampled 100 distinct images from each and used evenly spaced subsets. The 64-view accuracy experiment sampled directly at 64 views. ETH3D lacks 100 unique images per scene. The authors’ frozen 23-dataset TDX selections were unavailable. See the <a href="https://github.com/KevinXu02/faster-loopmap/tree/main/benchmarks">reproduction guide</a> for sampler offsets, timing boundaries and dataset revisions.</p>
+      <p>The benchmark uses the released <a href="https://github.com/facebookresearch/map-anything/tree/b9e220cd778b8559e8a868a553bc6890e684ae94/benchmarking/dense_n_view">MapAnything dense N-view evaluator</a>. Its scale normalization uses the reconstructed point cloud. The camera metric here averages the cumulative fractions of camera pairs within five one-degree bins. It treats opposite translation directions as equivalent. The four 3D demos use a continuous score and distinguish opposite directions. The timing curve uses 30 ScanNet++ v2 scenes and five TartanAir v2 WB scenes. We sampled 100 distinct images from each and used evenly spaced subsets. The 64-view accuracy experiment sampled directly at 64 views. ETH3D lacks 100 unique images per scene. The authors’ frozen 23-dataset TDX selections were unavailable. See the <a href="https://github.com/KevinXu02/faster-loopmap/tree/main/benchmarks">reproduction guide</a> for sampler offsets, timing boundaries and dataset revisions.</p>
+      <p>We matched original images to the first four gallery scenes using the <a href="https://facebookresearch.github.io/loopmap/#recon-intro">published reference cameras</a>. The <a href="https://github.com/cvg/vidmap">VidMap</a> data release provides phone camera poses for LaMAR LIN. We rectified the front camera images from <a href="https://huggingface.co/datasets/ori-drs/oxford_spires_dataset">Oxford Spires</a> and used the released undistorted Berlin photos. The original project did not publish its exact preprocessed input tensors. We show our own runs. For each scene we used both final reconstructions to choose a shared set of pixels, then filtered depth edges at each iteration. For the three outdoor sequences, we removed detected sky pixels with the <a href="https://github.com/facebookresearch/loopmap/blob/c9000a8307def5920f118fdb3dc70438f164d3f6/loopmap/utils/sky.py">LoopMap demo filter</a> before sampling. The filter can remove bright walls as well. Scores use the full evaluation data. Misplaced points outside the displayed region may be invisible. The official VGGT-Ω comparisons are linked separately.</p>
       <p>The drive uses left color frames from <a href="https://www.cvlibs.net/datasets/kitti/eval_odometry.php">KITTI odometry</a> sequence 00. We matched the 1,024 reference camera positions to the published viewer and reran both methods on the same frames. We fit one rotation, translation and scale per iteration to align the two routes with the reference. Route error is the root mean square distance in 3D. Depth error uses the same scale and only pixels measured by the laser scanner. These are our own scores. The indoor clips use <a href="https://smerf-3d.github.io/#data">SMERF</a> and <a href="https://github.com/apple/ml-hypersim">Hypersim</a>. We aligned both reconstructions by the camera centers and applied the same viewing path and display filters. Indoor rotation error measures which way the cameras point. Travel error measures the direction between two camera locations. We report the median across pairs in degrees. SMERF depth uses sparse COLMAP observations. Hypersim has dense reference depth. The cover cuts away near walls and the ceiling for visibility.</p>
-      <p>The film uses one fresh process per method and scene. CUDA events mark each completed iteration. The last timestamp includes final decoding and synchronization. Separate replays provided the intermediate point clouds. We checked their stopping histories and final predictions against the timed runs.</p>
+      <p>The 3D comparison shows one fresh inference per method and scene. Playback is sped up. The clocks report measured inference times. CUDA events mark each completed iteration. The last timestamp includes final decoding and synchronization. Separate replays provided the intermediate point clouds. We checked their stopping histories and final predictions against the timed runs.</p>
     </details>
   </article>
 </main>
-<footer class="bottom wrap"><a href="#top">Faster LoopMap</a><a href="index.html#paired">Full benchmarks</a><a href="https://github.com/KevinXu02/faster-loopmap">GitHub</a></footer>
+<footer class="bottom wrap"><a href="#top">Faster LoopMap</a><a href="index.html?v=full#full">Full benchmarks</a><a href="https://github.com/KevinXu02/faster-loopmap">GitHub</a></footer>
 </body>
 </html>

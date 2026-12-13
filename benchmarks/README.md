@@ -16,6 +16,27 @@ python -m pytest -q tests/test_mapanything.py
 
 Unpack the [benchmark release](https://huggingface.co/datasets/facebook/map-anything-benchmarking/tree/4e93cd6969ccf2a8836c2d256df5aaf2ffa91936) under `DATA` following [the archive manifest](mapanything_files.json). The three subdirectories are `eth3d`, `scannetppv2` and `tav2_wb`. Each scene directory must directly contain `scene_meta.json`. Scene selection happens after constructing the full epoch so filtering retains the original random walks. Each scene gets ten deterministic seeds. Missing samples raise an error.
 
+### Adaptive LoopMap versus Ours
+
+The [full paired run](../results/full.json) uses the original adaptive stopping rule and the combined method with a limit of 32 iterations. Give each of the 100 independent jobs a separate H200 or execute them in sequence. One job starts two fresh processes on the same GPU. The order alternates by shard. Keep the same evaluation environment, code revision and checkpoint throughout. Use a persistent Triton cache.
+
+```bash
+for job in $(seq 0 99)
+do
+  python -m benchmarks.full_sweep --index "$job" --output runs/full32 \
+    --checkpoint "$CKPT" --data-root "$DATA" --workers 2
+done
+python -m benchmarks.full_report runs/full32 results/full.json --reference runs/full
+python -m web.export runs
+python -m web.article
+```
+
+The reference in the last audit is the earlier four-iteration sweep described below. It provides an independent check of the ordered image identifiers. The two new runs also record SHA-256 hashes of their input RGB tensors, computed before timing. The report checks both model outputs against the released scorer’s per-set records. To audit only completed sizes while a run is in progress, add `--views 32 50 100` and write to a separate output file. Omit `--reference` when the earlier sweep is absent. The article export requires the independent check and the complete benchmark. The static exports also use the other article experiments described below.
+
+We aggregate the ten draws per scene in each dataset and view count. Each dataset and each selected size receive equal weight in the quality mean. This retains all requested inputs, including repeated images on ETH3D. The report tracks repetitions within a sample separately from repeated ordered samples across seeds. Timing covers synchronized reconstruction with the images already on the GPU. For each process and resolution it excludes the first input from both sides. Speedup uses the two total times on this common set. Image decoding, model loading and scoring are outside the timer.
+
+### Earlier four-iteration comparison
+
 ```bash
 python -m benchmarks.sweep --count
 for job in $(seq 0 65)
@@ -185,6 +206,20 @@ Open `web/index.html` locally. The page reads a static JavaScript payload. No se
 To rebuild the payload, retain the raw per-scene exports and timing logs. Use `runs/camwai` for the first hard camera sweep, `runs/transfer` for the first 16-view sweep and `runs/full` for the main sweep. Run `python -m web.export runs` after generating the gate, trajectory, combined and `oneshot` reports. The tests check all seven MapAnything metrics against the pooled result files and verify that the scene averages recover each dataset result.
 
 
+## Checking the feature change limit
+
+The [camera replay](../results/guard-ablation.json) uses the saved SMERF camera traces and `runs/replay.json`. Add `--gallery` when the [four 3D reconstructions](teaser/GALLERY.md) are available. For the [64-view evaluation](../results/guard-transfer.json), first prepare the original `oneshot` shards using the [transfer commands](GATE.md). Run the six new shards in the same MapAnything environment. These checks compare accuracy and exit decisions. Input and output hashes are outside any performance comparison.
+
+```bash
+python -m benchmarks.guard_ablation runs results/guard-ablation.json --gallery
+for i in $(seq 0 5)
+do
+  python -m benchmarks.guard_transfer run --index "$i" --checkpoint "$CKPT" \
+    --data-root "$DATA" --output runs/guard-transfer
+done
+python -m benchmarks.guard_transfer report
+```
+
 ## Combined policies and paired ablation
 
 The original combined measurements are pinned to commit `c535fe1`. Our method uses the current code, including the new shape-independent cache key for the fused Q/K kernel. To regenerate the four-policy study and the comparison with our method, reuse the `hard` scene array defined above. Run the first four methods at the original commit if matching its code hash is required. For the `oneshot` study and reporting, use the current checkout.
@@ -239,7 +274,24 @@ python -m web.orbit runs/teaser-oneshot/study
 
 For each input, use the same H200 for every method. One fresh process creates the cache. A second process uses a different number of images and a cropped resolution, followed by three rotated orders of the baseline, native stack and fused stack in separate processes. No method gets a model warmup. Triton's compilation listener counts kernel hits and misses. The report rejects any misses after the initial call or changes to the predicted poses, intrinsics or depth between repetitions. The cache check covers the fused normalization and position kernel in the combined paths. It does not cover other kernels in the independent Hybrid preset.
 
-The inference timer starts with RGB in CPU memory after loading the model and ends after CUDA synchronization. The total also includes Python startup, imports and loading weights, while excluding input file I/O and output serialization. A fresh interpreter does not imply a cold filesystem or a newly downloaded checkpoint. No measurements in the film include rendering. Browser data only include local experiments with 16 or more images. The original paper's mixed-size reference tables are labeled separately.
+The inference timer starts with RGB in CPU memory after loading the model and ends after CUDA synchronization. The total also includes Python startup, imports and loading weights, while excluding input file I/O and output serialization. A fresh interpreter does not imply a cold filesystem or a newly downloaded checkpoint. No measurements in the film include rendering. The first-call chart starts at 16 images. The full benchmark also includes the smaller input sizes in its combined score. The original paper's mixed-size reference tables are labeled separately.
+
+## Inspect actual attention
+
+[Interactive figure](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html#attention) · [Recorded metadata](../results/attention.json) · [Fixed image indices](attention_views.json)
+
+Use the original input references produced by the [film commands](teaser/README.md). Each scene directory in the source needs a `reference.npz` with the RGB images. The probes run unmodified LoopMap for eight iterations. They capture the inputs to global attention in layer 15 (zero-based) and recompute probabilities in FP32. The reference run used a single H200.
+
+```bash
+python -m benchmarks.attention_capture \
+  --manifest benchmarks/attention_views.json --checkpoint "$CKPT" \
+  --source runs/teaser-oneshot --output runs/attention
+python -m web.attention runs/attention
+```
+
+The panels follow [Figures 3 and 4 of Block-Sparse Global Attention](https://arxiv.org/html/2509.07120v2). Every softmax spans the 16 images including camera and register tokens. The mean view averages probabilities over the 16 heads after normalization. The photo overlay shows the weights in image two for a selected tile in image one. Its colors scale to the local maximum. Its numeric share uses the total weight over all 16 images, before any visualization transform. Readouts use the floating-point measurements independently of color quantization.
+
+The matrix takes a maximum over each pair of token groups. One image is represented by a camera bin, a register bin and consecutive groups of 16 patches. Color follows a fixed log scale, clipped below 2⁻¹⁸. For the concentration statistic we separately concatenate image patches in raster order, omit all special tokens and group consecutive patches into blocks of 128. The strongest fifth rounded up is measured as a fraction of total patch weight. The accelerator chooses heads from a separate calibration. It samples within photos for the broad heads and retains full attention for protected heads.
 
 ## Head and view transfer
 

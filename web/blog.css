@@ -45,7 +45,6 @@ article{font:normal 1.267rem/1.68 var(--body)}
 .wide{width:min(92%,886px);margin:33px auto 36px}
 .watch{margin-top:68px}
 .film{width:min(93%,1080px);margin:28px auto 60px}
-.film video{width:100%;background:#111a2b;aspect-ratio:16/9;display:block;border-radius:7px}
 section.chapter{margin:clamp(4rem,8vw,6.9rem) 0}
 h2{font-size:clamp(2.34rem,4.5vw,3.38rem);letter-spacing:-.046em;line-height:1.08;margin-bottom:25px}
 h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
@@ -148,11 +147,7 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
   #total .comparison th:first-child{width:13%}
 }
 .film [hidden]{display:none!important}
-.film-switch,.inspect-tools,.pass-name,.inspect-track,.pass-scores{display:flex;align-items:center;gap:12px}
-.film-switch{font:600 1rem/1.45 var(--ui);gap:22px;margin-bottom:10px;flex-wrap:wrap}
-.film-switch button{background:none;border:0;padding:8px 0;border-bottom:2px solid transparent}
-.film-switch [aria-pressed=true]{color:var(--blue);border-color:currentColor}
-.film-switch a{margin-left:auto;font-size:.92em;font-weight:500}
+.inspect-tools,.pass-name,.inspect-track,.pass-scores{display:flex;align-items:center;gap:12px}
 #inspector{background:#10151b;border-radius:8px;color:white;font:500 1rem/1.35 var(--ui);font-variant-numeric:tabular-nums;overflow:hidden}
 .inspect-tools{padding:16px 22px;justify-content:space-between;flex-wrap:wrap}
 .inspect-tools :is(select,button){background:#1c2834;border:1px solid #455665;border-radius:6px;padding:7px 12px}
@@ -183,7 +178,6 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
  .inspect-tools{gap:10px;padding:12px}
 }
 @media(max-width:720px){
- .film-switch{font-size:.96rem;gap:12px}
  #inspector{font-size:.91rem}
  .pass-name{padding:9px 10px 0}
  .pass-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:.84em}
@@ -197,15 +191,12 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
 }
 @media(max-width:540px){
  .pass-name{align-items:flex-start;flex-direction:column;gap:2px}
- .film-switch{font-size:.88rem}
- .film-switch a{font-size:.93em}
  .pass-scores{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:10px}
  .pass-scores div{display:flex;align-items:center;justify-content:space-between;gap:3px;line-height:1.22}
  .pass-scores b{margin:0;white-space:nowrap}
  .inspect-tools select{max-width:65%}
 }
 @media(max-width:370px){
- .film-switch a{margin:0}
  .pass-scores{padding:9px 5px}
  .pass-scores div{text-align:left;flex-wrap:wrap}
 }
@@ -246,28 +237,46 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
 #reference-key{flex:1;text-align:center}
 @media(max-width:720px){#reference-key{flex-basis:100%}}
 
-.movie-frame{position:relative;container-type:inline-size}
-/* Leave the recorded clocks visible above the native controls when paused. */
-@supports (width:1cqw){
- .movie-frame video:not(:fullscreen){height:calc(56.25cqw + 68px);object-fit:contain;object-position:top center;background:#10151b}
-}
-#movie-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid #ffffff70;background:#0b111be8;padding:12px 20px;color:white;border-radius:24px;white-space:nowrap;font:600 .98rem var(--ui)}
-.movie-nav,.movie-skip,.movie-chapters{display:flex;align-items:center;gap:8px}
-.movie-nav{justify-content:space-between;margin-top:13px;font:550 .94rem/1.2 var(--ui)}
-.movie-nav button{border:none;background:none;border-radius:6px;padding:10px 12px}
-.movie-skip button{background:#f2f5fa;min-width:65px;font-variant-numeric:tabular-nums}
-.movie-nav button:hover{background:#ebf0f8}
-.movie-nav button[aria-current=true]{background:#e9f0ff;color:#194dc2}
-@media(max-width:700px){
- .movie-nav{flex-direction:column;gap:6px;margin-top:9px}
- .movie-chapters{width:100%;gap:0;justify-content:space-between}
- .movie-nav button{padding:10px 5px;font-size:clamp(.76rem,3.4vw,.9rem)}
- .movie-skip button{min-width:85px}
-}
-
 .experiment{margin:0 auto 30px}
 .experiment summary{width:min(97%,708px);margin:auto;cursor:pointer;color:var(--blue);font:600 1.04rem/1.45 var(--ui)}
 .experiment[open] summary{margin-bottom:20px}
 .experiment .wide{width:100%}
 .experiment .prose{width:min(97%,708px)}
 #omitted h3{margin-top:28px}
+
+#quality .quality-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+#quality .quality-tools label{font-weight:650;font-size:1.1rem}
+#quality select{border:1px solid #bbc7de;border-radius:5px;background:#fff;padding:8px 10px;font-size:.94rem;font-weight:550;max-width:100%}
+#quality tbody tr:last-child>*{border-top:1px solid var(--ink)}
+#quality td span{display:block;white-space:nowrap}
+#quality td em{display:block;font-style:normal;font-size:.94em;font-weight:550}
+#quality .better{color:#087356}
+#quality .worse{color:#b3441c}
+#quality p,#quality figcaption{color:#384961;font-size:1rem;line-height:1.5}
+#quality figcaption{margin-top:14px}
+#quality table{margin-top:18px}
+#quality-check figure{margin-top:20px}
+@media(max-width:900px){
+ #quality table{font-size:.88rem}
+ #quality th,#quality td{padding-inline:5px}
+}
+@media(max-width:750px){
+ #quality table,#quality tbody,#quality tr{display:block}
+ #quality thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #quality tr{padding:9px 0 12px}
+ #quality tbody tr+tr{border-top:1px solid #aab5c6}
+ #quality tbody tr>*{padding:4px 0;border:none!important}
+ #quality th{display:block;width:100%;max-width:none;font-size:1.03rem;font-weight:650}
+ #quality td{display:grid;grid-template-columns:1fr auto minmax(62px,16%);gap:4px;text-align:right;align-items:center}
+ #quality td:before{content:attr(data-label);text-align:left;color:#435268}
+ #quality td:last-child b{grid-column:2/-1}
+}
+@media(max-width:430px){
+ #quality table{font-size:clamp(.735rem,3.35vw,.89rem)}
+ #quality td{grid-template-columns:1fr auto minmax(49px,16%);gap:2px}
+ #quality select{width:100%}
+}
+#passes{margin-top:38px}
+#passes .film{width:100%;margin-bottom:30px}
+.pass-panel[data-clock=fast] .pass-scores div:first-child b{color:#75e3ae}
+.pass-panel[data-clock=slow] .pass-scores div:first-child b{color:#ff9990}

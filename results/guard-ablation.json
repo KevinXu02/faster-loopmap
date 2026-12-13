@@ -1,0 +1,2029 @@
+{
+  "protocol": {
+    "inputs": "173 unique ordered Berlin and NYC calibration inputs. Dense 32-iteration camera-only traces. No depth or timing.",
+    "exit": "First eligible iteration 5\u20138 strictly before the original latent endpoint. Keep the same stable camera average. No extra dense finishing iteration.",
+    "residual": "Camera plus patch latent RMSE. Current guard requires residual <= 0.8 and <= 1.1 times previous. Remove the named condition only.",
+    "changes": "RMS rotation degrees, centered unit-radius camera displacement, RMS log focal ratio. Two consecutive transitions strictly below the three limits.",
+    "limits": [
+      0.15,
+      0.005,
+      0.005
+    ],
+    "scores": "Equal weight per input. AUC in points. Far pairs are the top graph-distance decile including ties. Hard radius >= 7, long >= 64 views. Higher/lower counts ignore changes <= 1e-5.",
+    "gallery": "Accelerated replays. Candidate stop decisions only, before the extra dense final iteration. No counterfactual quality inferred. through_16 is exploratory."
+  },
+  "max_decode_discrepancy": [
+    4.92483377456665e-06,
+    5.753245204687119e-07,
+    0.0
+  ],
+  "groups": {
+    "all": {
+      "count": 173,
+      "current": {
+        "camera_exits": 28,
+        "means": {
+          "steps": 10.763005780346822,
+          "auc3": 84.87311669424206,
+          "auc5": 90.90191911090731,
+          "far_auc5": 89.83508923885199,
+          "center_error_pct": 0.3731188621987972
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc3": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "far_auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "center_error_pct": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          }
+        }
+      },
+      "no_absolute": {
+        "camera_exits": 43,
+        "means": {
+          "steps": 8.526011560693641,
+          "auc3": 84.82116465534983,
+          "auc5": 90.86924334411735,
+          "far_auc5": 89.74299678579102,
+          "center_error_pct": 0.3734681559662684
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": -2.2369942196531793,
+            "min": -27,
+            "max": 0,
+            "higher": 0,
+            "lower": 15
+          },
+          "auc3": {
+            "mean": -0.051952038892225126,
+            "min": -2.9851665948100674,
+            "max": 0.9310374362632956,
+            "higher": 4,
+            "lower": 11
+          },
+          "auc5": {
+            "mean": -0.032675766789953355,
+            "min": -1.7910999568860433,
+            "max": 0.4674869140038851,
+            "higher": 4,
+            "lower": 11
+          },
+          "far_auc5": {
+            "mean": -0.09209245306096486,
+            "min": -5.751574950597089,
+            "max": 1.3248473317344178,
+            "higher": 3,
+            "lower": 12
+          },
+          "center_error_pct": {
+            "mean": 0.00034929376747115605,
+            "min": -0.06135052399861399,
+            "max": 0.141993527255036,
+            "higher": 8,
+            "lower": 7
+          }
+        }
+      },
+      "no_ratio": {
+        "camera_exits": 28,
+        "means": {
+          "steps": 10.763005780346822,
+          "auc3": 84.87311669424206,
+          "auc5": 90.90191911090731,
+          "far_auc5": 89.83508923885199,
+          "center_error_pct": 0.3731188621987972
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc3": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "far_auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "center_error_pct": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          }
+        }
+      },
+      "camera_only": {
+        "camera_exits": 47,
+        "means": {
+          "steps": 7.959537572254336,
+          "auc3": 84.81378413478156,
+          "auc5": 90.86485646236055,
+          "far_auc5": 89.76054819445925,
+          "center_error_pct": 0.3745412294035935
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": -2.8034682080924855,
+            "min": -27,
+            "max": 0,
+            "higher": 0,
+            "lower": 19
+          },
+          "auc3": {
+            "mean": -0.05933255946050374,
+            "min": -2.9851665948100674,
+            "max": 0.9310374362632956,
+            "higher": 4,
+            "lower": 15
+          },
+          "auc5": {
+            "mean": -0.03706264854676155,
+            "min": -1.7910999568860433,
+            "max": 0.4674869140038851,
+            "higher": 4,
+            "lower": 15
+          },
+          "far_auc5": {
+            "mean": -0.0745410443927356,
+            "min": -5.751574950597089,
+            "max": 2.0145558132815324,
+            "higher": 5,
+            "lower": 14
+          },
+          "center_error_pct": {
+            "mean": 0.001422367204796309,
+            "min": -0.06135052399861399,
+            "max": 0.141993527255036,
+            "higher": 12,
+            "lower": 7
+          }
+        }
+      }
+    },
+    "views_16_plus": {
+      "count": 134,
+      "current": {
+        "camera_exits": 28,
+        "means": {
+          "steps": 12.649253731343284,
+          "auc3": 86.61078864448416,
+          "auc5": 91.93813358463555,
+          "far_auc5": 90.93637539662885,
+          "center_error_pct": 0.3462405234350615
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc3": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "far_auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "center_error_pct": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          }
+        }
+      },
+      "no_absolute": {
+        "camera_exits": 43,
+        "means": {
+          "steps": 9.761194029850746,
+          "auc3": 86.54371623606359,
+          "auc5": 91.89594770661569,
+          "far_auc5": 90.81747991618447,
+          "center_error_pct": 0.3466914773288862
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": -2.888059701492537,
+            "min": -27,
+            "max": 0,
+            "higher": 0,
+            "lower": 15
+          },
+          "auc3": {
+            "mean": -0.06707240842055931,
+            "min": -2.9851665948100674,
+            "max": 0.9310374362632956,
+            "higher": 4,
+            "lower": 11
+          },
+          "auc5": {
+            "mean": -0.042185878019865154,
+            "min": -1.7910999568860433,
+            "max": 0.4674869140038851,
+            "higher": 4,
+            "lower": 11
+          },
+          "far_auc5": {
+            "mean": -0.11889548044438002,
+            "min": -5.751574950597089,
+            "max": 1.3248473317344178,
+            "higher": 3,
+            "lower": 12
+          },
+          "center_error_pct": {
+            "mean": 0.00045095389382470146,
+            "min": -0.06135052399861399,
+            "max": 0.141993527255036,
+            "higher": 8,
+            "lower": 7
+          }
+        }
+      },
+      "no_ratio": {
+        "camera_exits": 28,
+        "means": {
+          "steps": 12.649253731343284,
+          "auc3": 86.61078864448416,
+          "auc5": 91.93813358463555,
+          "far_auc5": 90.93637539662885,
+          "center_error_pct": 0.3462405234350615
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc3": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "far_auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "center_error_pct": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          }
+        }
+      },
+      "camera_only": {
+        "camera_exits": 47,
+        "means": {
+          "steps": 9.029850746268657,
+          "auc3": 86.53418765353888,
+          "auc5": 91.8902840458401,
+          "far_auc5": 90.84013957065912,
+          "center_error_pct": 0.3480768631845373
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": -3.6194029850746268,
+            "min": -27,
+            "max": 0,
+            "higher": 0,
+            "lower": 19
+          },
+          "auc3": {
+            "mean": -0.07660099094527721,
+            "min": -2.9851665948100674,
+            "max": 0.9310374362632956,
+            "higher": 4,
+            "lower": 15
+          },
+          "auc5": {
+            "mean": -0.04784953879544589,
+            "min": -1.7910999568860433,
+            "max": 0.4674869140038851,
+            "higher": 4,
+            "lower": 15
+          },
+          "far_auc5": {
+            "mean": -0.0962358259697258,
+            "min": -5.751574950597089,
+            "max": 2.0145558132815324,
+            "higher": 5,
+            "lower": 14
+          },
+          "center_error_pct": {
+            "mean": 0.0018363397494758316,
+            "min": -0.06135052399861399,
+            "max": 0.141993527255036,
+            "higher": 12,
+            "lower": 7
+          }
+        }
+      }
+    },
+    "hard": {
+      "count": 68,
+      "current": {
+        "camera_exits": 22,
+        "means": {
+          "steps": 18.66176470588235,
+          "auc3": 85.5097799352891,
+          "auc5": 91.28773494530047,
+          "far_auc5": 89.78171140841212,
+          "center_error_pct": 0.3659621240467912
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc3": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "far_auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "center_error_pct": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          }
+        }
+      },
+      "no_absolute": {
+        "camera_exits": 34,
+        "means": {
+          "steps": 14.117647058823529,
+          "auc3": 85.39238885272596,
+          "auc5": 91.21341029654373,
+          "far_auc5": 89.60232763230493,
+          "center_error_pct": 0.366785627421545
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": -4.544117647058823,
+            "min": -27,
+            "max": 0,
+            "higher": 0,
+            "lower": 12
+          },
+          "auc3": {
+            "mean": -0.11739108256314064,
+            "min": -2.9851665948100674,
+            "max": 0.9310374362632956,
+            "higher": 4,
+            "lower": 8
+          },
+          "auc5": {
+            "mean": -0.07432464875672948,
+            "min": -1.7910999568860433,
+            "max": 0.4674869140038851,
+            "higher": 4,
+            "lower": 8
+          },
+          "far_auc5": {
+            "mean": -0.17938377610718662,
+            "min": -5.751574950597089,
+            "max": 1.3248473317344178,
+            "higher": 3,
+            "lower": 9
+          },
+          "center_error_pct": {
+            "mean": 0.0008235033747538358,
+            "min": -0.06135052399861399,
+            "max": 0.141993527255036,
+            "higher": 6,
+            "lower": 6
+          }
+        }
+      },
+      "no_ratio": {
+        "camera_exits": 22,
+        "means": {
+          "steps": 18.66176470588235,
+          "auc3": 85.5097799352891,
+          "auc5": 91.28773494530047,
+          "far_auc5": 89.78171140841212,
+          "center_error_pct": 0.3659621240467912
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc3": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "far_auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "center_error_pct": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          }
+        }
+      },
+      "camera_only": {
+        "camera_exits": 38,
+        "means": {
+          "steps": 12.676470588235293,
+          "auc3": 85.37361194010371,
+          "auc5": 91.20224955325068,
+          "far_auc5": 89.64698048082852,
+          "center_error_pct": 0.369515652490034
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": -5.985294117647059,
+            "min": -27,
+            "max": 0,
+            "higher": 0,
+            "lower": 16
+          },
+          "auc3": {
+            "mean": -0.13616799518537887,
+            "min": -2.9851665948100674,
+            "max": 0.9310374362632956,
+            "higher": 4,
+            "lower": 12
+          },
+          "auc5": {
+            "mean": -0.08548539204978563,
+            "min": -1.7910999568860433,
+            "max": 0.4674869140038851,
+            "higher": 4,
+            "lower": 12
+          },
+          "far_auc5": {
+            "mean": -0.1347309275836033,
+            "min": -5.751574950597089,
+            "max": 2.0145558132815324,
+            "higher": 5,
+            "lower": 11
+          },
+          "center_error_pct": {
+            "mean": 0.0035535284432428277,
+            "min": -0.06135052399861399,
+            "max": 0.141993527255036,
+            "higher": 10,
+            "lower": 6
+          }
+        }
+      }
+    },
+    "long": {
+      "count": 54,
+      "current": {
+        "camera_exits": 12,
+        "means": {
+          "steps": 15.685185185185185,
+          "auc3": 87.82690194757595,
+          "auc5": 92.68398024819425,
+          "far_auc5": 91.79103558250381,
+          "center_error_pct": 0.3027476049296644
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc3": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "far_auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "center_error_pct": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          }
+        }
+      },
+      "no_absolute": {
+        "camera_exits": 21,
+        "means": {
+          "steps": 11.314814814814815,
+          "auc3": 87.75855770788593,
+          "auc5": 92.64308060198603,
+          "far_auc5": 91.73076326590537,
+          "center_error_pct": 0.30293214397882723
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": -4.37037037037037,
+            "min": -27,
+            "max": 0,
+            "higher": 0,
+            "lower": 9
+          },
+          "auc3": {
+            "mean": -0.06834423969001203,
+            "min": -1.4923953072091933,
+            "max": 0.778585890379702,
+            "higher": 3,
+            "lower": 6
+          },
+          "auc5": {
+            "mean": -0.040899646208222444,
+            "min": -0.8954371843255302,
+            "max": 0.4674869140038851,
+            "higher": 3,
+            "lower": 6
+          },
+          "far_auc5": {
+            "mean": -0.06027231659845132,
+            "min": -2.4296221278794405,
+            "max": 1.3248473317344178,
+            "higher": 3,
+            "lower": 6
+          },
+          "center_error_pct": {
+            "mean": 0.00018453904916286104,
+            "min": -0.06135052399861399,
+            "max": 0.02826508043080414,
+            "higher": 6,
+            "lower": 3
+          }
+        }
+      },
+      "no_ratio": {
+        "camera_exits": 12,
+        "means": {
+          "steps": 15.685185185185185,
+          "auc3": 87.82690194757595,
+          "auc5": 92.68398024819425,
+          "far_auc5": 91.79103558250381,
+          "center_error_pct": 0.3027476049296644
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc3": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "far_auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "center_error_pct": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          }
+        }
+      },
+      "camera_only": {
+        "camera_exits": 23,
+        "means": {
+          "steps": 10.38888888888889,
+          "auc3": 87.74673455165846,
+          "auc5": 92.63599336021576,
+          "far_auc5": 91.71689897506366,
+          "center_error_pct": 0.3053242900939144
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": -5.296296296296297,
+            "min": -27,
+            "max": 0,
+            "higher": 0,
+            "lower": 11
+          },
+          "auc3": {
+            "mean": -0.08016739591747779,
+            "min": -1.4923953072091933,
+            "max": 0.778585890379702,
+            "higher": 3,
+            "lower": 8
+          },
+          "auc5": {
+            "mean": -0.047986887978500405,
+            "min": -0.8954371843255302,
+            "max": 0.4674869140038851,
+            "higher": 3,
+            "lower": 8
+          },
+          "far_auc5": {
+            "mean": -0.07413660744016261,
+            "min": -2.4296221278794405,
+            "max": 1.3248473317344178,
+            "higher": 3,
+            "lower": 8
+          },
+          "center_error_pct": {
+            "mean": 0.002576685164250036,
+            "min": -0.06135052399861399,
+            "max": 0.07097164039909326,
+            "higher": 8,
+            "lower": 3
+          }
+        }
+      }
+    },
+    "long_hard": {
+      "count": 36,
+      "current": {
+        "camera_exits": 12,
+        "means": {
+          "steps": 19.86111111111111,
+          "auc3": 86.36345961826187,
+          "auc5": 91.8110026503497,
+          "far_auc5": 90.08532791317445,
+          "center_error_pct": 0.34336776359528326
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc3": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "far_auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "center_error_pct": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          }
+        }
+      },
+      "no_absolute": {
+        "camera_exits": 19,
+        "means": {
+          "steps": 14.805555555555555,
+          "auc3": 86.26612057854022,
+          "auc5": 91.75264196378005,
+          "far_auc5": 90.00161309632557,
+          "center_error_pct": 0.34336726477713114
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": -5.055555555555555,
+            "min": -27,
+            "max": 0,
+            "higher": 0,
+            "lower": 7
+          },
+          "auc3": {
+            "mean": -0.09733903972164665,
+            "min": -1.4923953072091933,
+            "max": 0.778585890379702,
+            "higher": 3,
+            "lower": 4
+          },
+          "auc5": {
+            "mean": -0.05836068656965823,
+            "min": -0.8954371843255302,
+            "max": 0.4674869140038851,
+            "higher": 3,
+            "lower": 4
+          },
+          "far_auc5": {
+            "mean": -0.08371481684887488,
+            "min": -2.4296221278794405,
+            "max": 1.3248473317344178,
+            "higher": 3,
+            "lower": 4
+          },
+          "center_error_pct": {
+            "mean": -4.988181521155111e-07,
+            "min": -0.06135052399861399,
+            "max": 0.02826508043080414,
+            "higher": 4,
+            "lower": 3
+          }
+        }
+      },
+      "no_ratio": {
+        "camera_exits": 12,
+        "means": {
+          "steps": 19.86111111111111,
+          "auc3": 86.36345961826187,
+          "auc5": 91.8110026503497,
+          "far_auc5": 90.08532791317445,
+          "center_error_pct": 0.34336776359528326
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc3": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "far_auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "center_error_pct": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          }
+        }
+      },
+      "camera_only": {
+        "camera_exits": 21,
+        "means": {
+          "steps": 13.416666666666666,
+          "auc3": 86.24838584419903,
+          "auc5": 91.74201110112463,
+          "far_auc5": 89.980816660063,
+          "center_error_pct": 0.3469554839497619
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": -6.444444444444445,
+            "min": -27,
+            "max": 0,
+            "higher": 0,
+            "lower": 9
+          },
+          "auc3": {
+            "mean": -0.11507377406284529,
+            "min": -1.4923953072091933,
+            "max": 0.778585890379702,
+            "higher": 3,
+            "lower": 6
+          },
+          "auc5": {
+            "mean": -0.06899154922507517,
+            "min": -0.8954371843255302,
+            "max": 0.4674869140038851,
+            "higher": 3,
+            "lower": 6
+          },
+          "far_auc5": {
+            "mean": -0.1045112531114418,
+            "min": -2.4296221278794405,
+            "max": 1.3248473317344178,
+            "higher": 3,
+            "lower": 6
+          },
+          "center_error_pct": {
+            "mean": 0.0035877203544786465,
+            "min": -0.06135052399861399,
+            "max": 0.07097164039909326,
+            "higher": 6,
+            "lower": 3
+          }
+        }
+      }
+    },
+    "affected": {
+      "count": 15,
+      "current": {
+        "camera_exits": 0,
+        "means": {
+          "steps": 32.0,
+          "auc3": 85.76676539438118,
+          "auc5": 91.43301911133409,
+          "far_auc5": 90.42176899232982,
+          "center_error_pct": 0.3391119462306114
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc3": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "far_auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "center_error_pct": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          }
+        }
+      },
+      "no_absolute": {
+        "camera_exits": 15,
+        "means": {
+          "steps": 6.2,
+          "auc3": 85.16758521249086,
+          "auc5": 91.0561586010233,
+          "far_auc5": 89.35963603369336,
+          "center_error_pct": 0.3431404676821121
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": -25.8,
+            "min": -27,
+            "max": -24,
+            "higher": 0,
+            "lower": 15
+          },
+          "auc3": {
+            "mean": -0.5991801818903297,
+            "min": -2.9851665948100674,
+            "max": 0.9310374362632956,
+            "higher": 4,
+            "lower": 11
+          },
+          "auc5": {
+            "mean": -0.37686051031079537,
+            "min": -1.7910999568860433,
+            "max": 0.4674869140038851,
+            "higher": 4,
+            "lower": 11
+          },
+          "far_auc5": {
+            "mean": -1.0621329586364614,
+            "min": -5.751574950597089,
+            "max": 1.3248473317344178,
+            "higher": 3,
+            "lower": 12
+          },
+          "center_error_pct": {
+            "mean": 0.004028521451500666,
+            "min": -0.06135052399861399,
+            "max": 0.141993527255036,
+            "higher": 8,
+            "lower": 7
+          }
+        }
+      },
+      "no_ratio": {
+        "camera_exits": 0,
+        "means": {
+          "steps": 32.0,
+          "auc3": 85.76676539438118,
+          "auc5": 91.43301911133409,
+          "far_auc5": 90.42176899232982,
+          "center_error_pct": 0.3391119462306114
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc3": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "far_auc5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          },
+          "center_error_pct": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "higher": 0,
+            "lower": 0
+          }
+        }
+      },
+      "camera_only": {
+        "camera_exits": 15,
+        "means": {
+          "steps": 6.2,
+          "auc3": 85.16758521249086,
+          "auc5": 91.0561586010233,
+          "far_auc5": 89.35963603369336,
+          "center_error_pct": 0.3431404676821121
+        },
+        "delta_vs_current": {
+          "steps": {
+            "mean": -25.8,
+            "min": -27,
+            "max": -24,
+            "higher": 0,
+            "lower": 15
+          },
+          "auc3": {
+            "mean": -0.5991801818903297,
+            "min": -2.9851665948100674,
+            "max": 0.9310374362632956,
+            "higher": 4,
+            "lower": 11
+          },
+          "auc5": {
+            "mean": -0.37686051031079537,
+            "min": -1.7910999568860433,
+            "max": 0.4674869140038851,
+            "higher": 4,
+            "lower": 11
+          },
+          "far_auc5": {
+            "mean": -1.0621329586364614,
+            "min": -5.751574950597089,
+            "max": 1.3248473317344178,
+            "higher": 3,
+            "lower": 12
+          },
+          "center_error_pct": {
+            "mean": 0.004028521451500666,
+            "min": -0.06135052399861399,
+            "max": 0.141993527255036,
+            "higher": 8,
+            "lower": 7
+          }
+        }
+      }
+    }
+  },
+  "affected": [
+    {
+      "city": "berlin",
+      "sample": 42,
+      "radius": 7,
+      "views": 16,
+      "residual": 0.9714474081993103,
+      "current": {
+        "steps": 32,
+        "used": 1,
+        "auc1": 38.65714365399809,
+        "auc3": 79.19377906648027,
+        "auc5": 87.51626743988817,
+        "auc30": 97.91937790664804,
+        "far_auc5": 86.70517962034624,
+        "center_error_pct": 0.6362459226754217
+      },
+      "no_absolute": {
+        "steps": 8,
+        "used": 3,
+        "auc1": 31.642436824056368,
+        "auc3": 76.20861247167021,
+        "auc5": 85.72516748300212,
+        "auc30": 97.62086124716703,
+        "far_auc5": 80.95360466974915,
+        "center_error_pct": 0.7782394499304577
+      }
+    },
+    {
+      "city": "berlin",
+      "sample": 57,
+      "radius": 6,
+      "views": 24,
+      "residual": 1.0480436086654663,
+      "current": {
+        "steps": 32,
+        "used": 2,
+        "auc1": 47.88641577860017,
+        "auc3": 81.75570519756525,
+        "auc5": 89.05342311853916,
+        "auc30": 98.17557051975652,
+        "far_auc5": 87.87450652426031,
+        "center_error_pct": 0.517797617269646
+      },
+      "no_absolute": {
+        "steps": 8,
+        "used": 3,
+        "auc1": 44.245991141666025,
+        "auc3": 80.93697959678524,
+        "auc5": 88.56218775807115,
+        "auc30": 98.09369795967852,
+        "far_auc5": 84.38158060975896,
+        "center_error_pct": 0.5122441434506245
+      }
+    },
+    {
+      "city": "berlin",
+      "sample": 84,
+      "radius": 7,
+      "views": 48,
+      "residual": 2.625767469406128,
+      "current": {
+        "steps": 32,
+        "used": 30,
+        "auc1": 64.56013896646988,
+        "auc3": 87.95857926288726,
+        "auc5": 92.77514755773234,
+        "auc30": 98.79585792628873,
+        "far_auc5": 91.70561459598743,
+        "center_error_pct": 0.3318316837980062
+      },
+      "no_absolute": {
+        "steps": 5,
+        "used": 3,
+        "auc1": 62.42894965577347,
+        "auc3": 87.2731803186659,
+        "auc5": 92.36390819119954,
+        "auc30": 98.72731803186659,
+        "far_auc5": 91.38736009884873,
+        "center_error_pct": 0.30325636412570656
+      }
+    },
+    {
+      "city": "berlin",
+      "sample": 85,
+      "radius": 7,
+      "views": 48,
+      "residual": 2.6242763996124268,
+      "current": {
+        "steps": 32,
+        "used": 30,
+        "auc1": 64.71967220068802,
+        "auc3": 88.00871126867047,
+        "auc5": 92.8052267612023,
+        "auc30": 98.80087112686705,
+        "far_auc5": 91.77351248072759,
+        "center_error_pct": 0.33493182443316255
+      },
+      "no_absolute": {
+        "steps": 5,
+        "used": 3,
+        "auc1": 62.33617852561492,
+        "auc3": 87.21668567840531,
+        "auc5": 92.33001140704319,
+        "auc30": 98.72166856784055,
+        "far_auc5": 91.36683657619432,
+        "center_error_pct": 0.30099821530574095
+      }
+    },
+    {
+      "city": "berlin",
+      "sample": 126,
+      "radius": 12,
+      "views": 128,
+      "residual": 1.919048547744751,
+      "current": {
+        "steps": 32,
+        "used": 1,
+        "auc1": 49.75766410995105,
+        "auc3": 82.84150101813309,
+        "auc5": 89.7045652311038,
+        "auc30": 98.28409420518398,
+        "far_auc5": 88.08441358018743,
+        "center_error_pct": 0.3849858089638993
+      },
+      "no_absolute": {
+        "steps": 6,
+        "used": 3,
+        "auc1": 51.61932703224916,
+        "auc3": 83.62008690851279,
+        "auc5": 90.17205214510768,
+        "auc30": 98.36200869085128,
+        "far_auc5": 89.40926091192185,
+        "center_error_pct": 0.36658211477367286
+      }
+    },
+    {
+      "city": "berlin",
+      "sample": 127,
+      "radius": 12,
+      "views": 128,
+      "residual": 1.9197086095809937,
+      "current": {
+        "steps": 32,
+        "used": 1,
+        "auc1": 51.537068562663755,
+        "auc3": 83.48533077661948,
+        "auc5": 90.09012806399697,
+        "auc30": 98.34835467733282,
+        "far_auc5": 88.65287735511778,
+        "center_error_pct": 0.36918553966747675
+      },
+      "no_absolute": {
+        "steps": 6,
+        "used": 3,
+        "auc1": 52.603865403784646,
+        "auc3": 83.94083252777972,
+        "auc5": 90.36449951666782,
+        "auc30": 98.39408325277797,
+        "far_auc5": 89.62143392304785,
+        "center_error_pct": 0.35494765202697565
+      }
+    },
+    {
+      "city": "berlin",
+      "sample": 132,
+      "radius": 10,
+      "views": 128,
+      "residual": 1.4755544662475586,
+      "current": {
+        "steps": 32,
+        "used": 2,
+        "auc1": 60.729213696258036,
+        "auc3": 86.82888035677587,
+        "auc5": 92.09732821406553,
+        "auc30": 98.68288803567758,
+        "far_auc5": 91.45098135537387,
+        "center_error_pct": 0.34307961495583794
+      },
+      "no_absolute": {
+        "steps": 6,
+        "used": 3,
+        "auc1": 57.75711646162268,
+        "auc3": 85.79471976107398,
+        "auc5": 91.4768318566444,
+        "auc30": 98.5794719761074,
+        "far_auc5": 90.52673981777545,
+        "center_error_pct": 0.3568952375351812
+      }
+    },
+    {
+      "city": "berlin",
+      "sample": 133,
+      "radius": 10,
+      "views": 128,
+      "residual": 1.4745137691497803,
+      "current": {
+        "steps": 32,
+        "used": 2,
+        "auc1": 60.430739561679644,
+        "auc3": 86.73010250641796,
+        "auc5": 92.03806150385078,
+        "auc30": 98.6730102506418,
+        "far_auc5": 91.40364465062761,
+        "center_error_pct": 0.33773834423314086
+      },
+      "no_absolute": {
+        "steps": 6,
+        "used": 3,
+        "auc1": 57.24837843671856,
+        "auc3": 85.61782080820285,
+        "auc5": 91.37069248492172,
+        "auc30": 98.56178208082028,
+        "far_auc5": 90.51981686150125,
+        "center_error_pct": 0.36169560696997044
+      }
+    },
+    {
+      "city": "nyc",
+      "sample": 57,
+      "radius": 7,
+      "views": 24,
+      "residual": 1.1142959594726562,
+      "current": {
+        "steps": 32,
+        "used": 2,
+        "auc1": 38.7934535133817,
+        "auc3": 72.74805098610858,
+        "auc5": 83.28377605995023,
+        "auc30": 97.14064045043799,
+        "far_auc5": 85.86975356751844,
+        "center_error_pct": 0.44802653204115983
+      },
+      "no_absolute": {
+        "steps": 7,
+        "used": 3,
+        "auc1": 39.63529825200751,
+        "auc3": 73.67908842237188,
+        "auc5": 83.57634003334688,
+        "auc30": 97.19576134878056,
+        "far_auc5": 83.7679191350842,
+        "center_error_pct": 0.4687456721861805
+      }
+    },
+    {
+      "city": "nyc",
+      "sample": 92,
+      "radius": 10,
+      "views": 48,
+      "residual": 1.064751148223877,
+      "current": {
+        "steps": 32,
+        "used": 27,
+        "auc1": 59.869225617986665,
+        "auc3": 86.51296153041528,
+        "auc5": 91.90777691824917,
+        "auc30": 98.65129615304154,
+        "far_auc5": 89.35024670208561,
+        "center_error_pct": 0.3361346052879352
+      },
+      "no_absolute": {
+        "steps": 8,
+        "used": 3,
+        "auc1": 57.47805832051023,
+        "auc3": 85.56612703913429,
+        "auc5": 91.33967622348057,
+        "auc30": 98.55661270391344,
+        "far_auc5": 88.74422311805972,
+        "center_error_pct": 0.29194705362433676
+      }
+    },
+    {
+      "city": "nyc",
+      "sample": 114,
+      "radius": 3,
+      "views": 96,
+      "residual": 0.8467626571655273,
+      "current": {
+        "steps": 32,
+        "used": 30,
+        "auc1": 75.61116297371721,
+        "auc3": 91.63460288612771,
+        "auc5": 94.96098454276415,
+        "auc30": 99.15757475996651,
+        "far_auc5": 95.12257967903508,
+        "center_error_pct": 0.202846161255519
+      },
+      "no_absolute": {
+        "steps": 5,
+        "used": 3,
+        "auc1": 75.20362485581592,
+        "auc3": 91.51528947602465,
+        "auc5": 94.89194098358884,
+        "auc30": 99.14694694453398,
+        "far_auc5": 95.00200126256428,
+        "center_error_pct": 0.20818592246745118
+      }
+    },
+    {
+      "city": "nyc",
+      "sample": 115,
+      "radius": 3,
+      "views": 96,
+      "residual": 0.8472519516944885,
+      "current": {
+        "steps": 32,
+        "used": 30,
+        "auc1": 75.62942420806252,
+        "auc3": 91.6339761455026,
+        "auc5": 94.96115406998943,
+        "auc30": 99.15715086372525,
+        "far_auc5": 95.11209250124921,
+        "center_error_pct": 0.20345713682323555
+      },
+      "no_absolute": {
+        "steps": 5,
+        "used": 3,
+        "auc1": 75.36925416847646,
+        "auc3": 91.56690604232429,
+        "auc5": 94.92260145042843,
+        "auc30": 99.15115570188647,
+        "far_auc5": 94.99169922796314,
+        "center_error_pct": 0.208100441719574
+      }
+    },
+    {
+      "city": "nyc",
+      "sample": 116,
+      "radius": 8,
+      "views": 96,
+      "residual": 1.9382543563842773,
+      "current": {
+        "steps": 32,
+        "used": 30,
+        "auc1": 67.26040241359073,
+        "auc3": 88.88622131629732,
+        "auc5": 93.3317327897784,
+        "auc30": 98.88862213162973,
+        "far_auc5": 90.10977927568334,
+        "center_error_pct": 0.1761270914503767
+      },
+      "no_absolute": {
+        "steps": 5,
+        "used": 3,
+        "auc1": 64.14617065049954,
+        "auc3": 87.57693617914809,
+        "auc5": 92.54616170748886,
+        "auc30": 98.75769361791481,
+        "far_auc5": 88.43802120727268,
+        "center_error_pct": 0.20406327407926506
+      }
+    },
+    {
+      "city": "nyc",
+      "sample": 117,
+      "radius": 8,
+      "views": 96,
+      "residual": 1.9373047351837158,
+      "current": {
+        "steps": 32,
+        "used": 13,
+        "auc1": 67.41857602617807,
+        "auc3": 89.00125552794111,
+        "auc5": 93.40075331676468,
+        "auc30": 98.90012555279411,
+        "far_auc5": 90.69355034945177,
+        "center_error_pct": 0.17803423673009452
+      },
+      "no_absolute": {
+        "steps": 5,
+        "used": 3,
+        "auc1": 63.91575543717497,
+        "auc3": 87.50886022073192,
+        "auc5": 92.50531613243915,
+        "auc30": 98.7508860220732,
+        "far_auc5": 88.26392822157233,
+        "center_error_pct": 0.20629931716089867
+      }
+    },
+    {
+      "city": "nyc",
+      "sample": 126,
+      "radius": 12,
+      "views": 128,
+      "residual": 1.5326368808746338,
+      "current": {
+        "steps": 32,
+        "used": 3,
+        "auc1": 68.13504823653828,
+        "auc3": 89.28182306977567,
+        "auc5": 93.56896108213628,
+        "auc30": 98.92816018035604,
+        "far_auc5": 92.41780264729563,
+        "center_error_pct": 0.28625707387425947
+      },
+      "no_absolute": {
+        "steps": 8,
+        "used": 3,
+        "auc1": 68.72526779541636,
+        "auc3": 89.49165273653188,
+        "auc5": 93.69499164191912,
+        "auc30": 98.9491652736532,
+        "far_auc5": 93.02011486408652,
+        "center_error_pct": 0.22490654987564548
+      }
+    }
+  ],
+  "identical_endpoints": {
+    "min_inclusive": 0.7302627563476562,
+    "max_exclusive": 0.8040685653686523
+  },
+  "sweep": {
+    "0.4": {
+      "steps": 12.45664739884393,
+      "auc3": 84.9235961503838,
+      "auc5": 90.93220384584885,
+      "far_auc5": 89.88091809329491,
+      "center_error_pct": 0.3726139548206164
+    },
+    "0.6": {
+      "steps": 11.514450867052023,
+      "auc3": 84.89932311432338,
+      "auc5": 90.9176429629561,
+      "far_auc5": 89.8547246294793,
+      "center_error_pct": 0.37252295447422107
+    },
+    "0.8": {
+      "steps": 10.763005780346822,
+      "auc3": 84.87311669424206,
+      "auc5": 90.90191911090731,
+      "far_auc5": 89.83508923885199,
+      "center_error_pct": 0.3731188621987972
+    },
+    "1.0": {
+      "steps": 10.3121387283237,
+      "auc3": 84.85478403465771,
+      "auc5": 90.89094398873607,
+      "far_auc5": 89.80045024093086,
+      "center_error_pct": 0.37399733961708226
+    },
+    "1.2": {
+      "steps": 9.890173410404625,
+      "auc3": 84.84996020427738,
+      "auc5": 90.88651178017052,
+      "far_auc5": 89.76460755924901,
+      "center_error_pct": 0.37382958305443714
+    },
+    "1.6": {
+      "steps": 8.872832369942197,
+      "auc3": 84.8416321332713,
+      "auc5": 90.88152383087024,
+      "far_auc5": 89.75822387306893,
+      "center_error_pct": 0.37348717059883974
+    },
+    "2.0": {
+      "steps": 8.560693641618498,
+      "auc3": 84.8251624841191,
+      "auc5": 90.87164204137892,
+      "far_auc5": 89.7471252068272,
+      "center_error_pct": 0.3732982106080475
+    },
+    "unbounded": {
+      "steps": 8.526011560693641,
+      "auc3": 84.82116465534983,
+      "auc5": 90.86924334411735,
+      "far_auc5": 89.74299678579102,
+      "center_error_pct": 0.3734681559662684
+    }
+  },
+  "gallery": {
+    "berlin": {
+      "residuals_5_to_16": [
+        2.1991734504699707,
+        2.4596543312072754,
+        2.003155469894409,
+        1.7236768007278442,
+        1.7690634727478027,
+        2.009777784347534,
+        1.870901107788086,
+        1.9733362197875977,
+        2.2881617546081543,
+        2.062831163406372,
+        1.7614682912826538,
+        1.7542052268981934
+      ],
+      "camera_changes_4_to_16": [
+        [
+          0.31370896100997925,
+          0.005850503221154213,
+          0.001242414815351367
+        ],
+        [
+          0.15426315367221832,
+          0.0028120900969952345,
+          0.0007985646952874959
+        ],
+        [
+          0.19079826772212982,
+          0.003084212774410844,
+          0.000738469127099961
+        ],
+        [
+          0.1377154141664505,
+          0.002037940314039588,
+          0.0010327695636078715
+        ],
+        [
+          0.1610322892665863,
+          0.0019760450813919306,
+          0.0005787325208075345
+        ],
+        [
+          0.16183814406394958,
+          0.002963693579658866,
+          0.0006807869067415595
+        ],
+        [
+          0.1691245585680008,
+          0.0026247724890708923,
+          0.0008290222031064332
+        ],
+        [
+          0.11261982470750809,
+          0.001931524369865656,
+          0.0008751512505114079
+        ],
+        [
+          0.12648716568946838,
+          0.002328906673938036,
+          0.0007140601519495249
+        ],
+        [
+          0.4555950462818146,
+          0.00882685836404562,
+          0.0008141821599565446
+        ],
+        [
+          0.4457053542137146,
+          0.00840037316083908,
+          0.0007256877142935991
+        ],
+        [
+          0.10198890417814255,
+          0.0019850810058414936,
+          0.0006834454834461212
+        ],
+        [
+          0.11435641348361969,
+          0.001793189556337893,
+          0.0009769026655703783
+        ]
+      ],
+      "stable_pairs": [
+        12,
+        16
+      ],
+      "through_8": {
+        "current": null,
+        "no_absolute": null,
+        "no_ratio": null,
+        "camera_only": null
+      },
+      "through_16": {
+        "current": null,
+        "no_absolute": 12,
+        "no_ratio": null,
+        "camera_only": 12
+      }
+    },
+    "lamar": {
+      "residuals_5_to_16": [
+        2.4479637145996094,
+        2.5818119049072266,
+        2.5109519958496094,
+        2.0777065753936768,
+        1.8999477624893188,
+        1.884168028831482,
+        1.9208872318267822,
+        1.9864602088928223,
+        2.042287826538086,
+        1.914909839630127,
+        1.6235668659210205,
+        1.3883616924285889
+      ],
+      "camera_changes_4_to_16": [
+        [
+          9.77900218963623,
+          0.19144423305988312,
+          0.008564647287130356
+        ],
+        [
+          1.058968186378479,
+          0.031025715172290802,
+          0.004234018735587597
+        ],
+        [
+          1.886678695678711,
+          0.023926693946123123,
+          0.0029477900825440884
+        ],
+        [
+          1.220699667930603,
+          0.012482834979891777,
+          0.0022155705373734236
+        ],
+        [
+          0.82211834192276,
+          0.029836246743798256,
+          0.0020693179685622454
+        ],
+        [
+          0.6566363573074341,
+          0.03716585412621498,
+          0.0016597475623711944
+        ],
+        [
+          1.1662424802780151,
+          0.020565487444400787,
+          0.0015236495528370142
+        ],
+        [
+          0.4119744598865509,
+          0.013683801516890526,
+          0.0015065991319715977
+        ],
+        [
+          1.0758416652679443,
+          0.032393679022789,
+          0.0016046182718127966
+        ],
+        [
+          0.6943021416664124,
+          0.04650641232728958,
+          0.0017534556100144982
+        ],
+        [
+          1.0827373266220093,
+          0.024017643183469772,
+          0.0025558897759765387
+        ],
+        [
+          0.47932714223861694,
+          0.03684002161026001,
+          0.0014353926526382565
+        ],
+        [
+          0.5870322585105896,
+          0.024751311168074608,
+          0.001450272393412888
+        ]
+      ],
+      "stable_pairs": [],
+      "through_8": {
+        "current": null,
+        "no_absolute": null,
+        "no_ratio": null,
+        "camera_only": null
+      },
+      "through_16": {
+        "current": null,
+        "no_absolute": null,
+        "no_ratio": null,
+        "camera_only": null
+      }
+    },
+    "spires": {
+      "residuals_5_to_16": [
+        1.7494876384735107,
+        1.773402452468872,
+        1.6921041011810303,
+        1.7526195049285889,
+        2.133580446243286,
+        2.714215040206909,
+        2.7005791664123535,
+        2.726024866104126,
+        2.2148687839508057,
+        1.76517653465271,
+        1.6706241369247437,
+        1.8710739612579346
+      ],
+      "camera_changes_4_to_16": [
+        [
+          0.499640554189682,
+          0.01331463735550642,
+          0.0027641053311526775
+        ],
+        [
+          0.4295695424079895,
+          0.006000009831041098,
+          0.0028856517747044563
+        ],
+        [
+          0.24265025556087494,
+          0.0037436624988913536,
+          0.0026665804907679558
+        ],
+        [
+          0.215285062789917,
+          0.002796855289489031,
+          0.0014561337884515524
+        ],
+        [
+          0.15910199284553528,
+          0.0017901136307045817,
+          0.0009605509112589061
+        ],
+        [
+          0.16011622548103333,
+          0.001954278675839305,
+          0.0010631870245561004
+        ],
+        [
+          0.1925530582666397,
+          0.0033650908153504133,
+          0.001286977087147534
+        ],
+        [
+          0.1605973094701767,
+          0.0026493584737181664,
+          0.000970848894212395
+        ],
+        [
+          0.16754257678985596,
+          0.002296146471053362,
+          0.001227039028890431
+        ],
+        [
+          0.1985999345779419,
+          0.0022951378487050533,
+          0.0008982352446764708
+        ],
+        [
+          0.14771008491516113,
+          0.0017194491811096668,
+          0.0009010418434627354
+        ],
+        [
+          0.13820132613182068,
+          0.0018352688057348132,
+          0.001504241954535246
+        ],
+        [
+          0.12885499000549316,
+          0.0021488952916115522,
+          0.0007425896474160254
+        ]
+      ],
+      "stable_pairs": [
+        15,
+        16
+      ],
+      "through_8": {
+        "current": null,
+        "no_absolute": null,
+        "no_ratio": null,
+        "camera_only": null
+      },
+      "through_16": {
+        "current": null,
+        "no_absolute": 15,
+        "no_ratio": null,
+        "camera_only": 15
+      }
+    },
+    "kitti": {
+      "residuals_5_to_16": [
+        2.0153064727783203,
+        2.1567962169647217,
+        2.0970821380615234,
+        2.013847827911377,
+        2.2541470527648926,
+        2.512618064880371,
+        2.0793161392211914,
+        1.9264659881591797,
+        1.855015754699707,
+        1.5125401020050049,
+        1.2583849430084229,
+        1.1438567638397217
+      ],
+      "camera_changes_4_to_16": [
+        [
+          1.1498287916183472,
+          0.016407836228609085,
+          0.005886679980903864
+        ],
+        [
+          0.690072774887085,
+          0.016735387966036797,
+          0.006065088324248791
+        ],
+        [
+          0.5244283080101013,
+          0.009063363075256348,
+          0.002647056942805648
+        ],
+        [
+          0.6246791481971741,
+          0.007490409538149834,
+          0.005063803866505623
+        ],
+        [
+          0.3640678822994232,
+          0.005331648979336023,
+          0.003697311971336603
+        ],
+        [
+          0.3772708773612976,
+          0.006776356138288975,
+          0.004075698088854551
+        ],
+        [
+          0.32137995958328247,
+          0.006220662966370583,
+          0.004679674282670021
+        ],
+        [
+          0.3999943733215332,
+          0.005437876563519239,
+          0.005386522971093655
+        ],
+        [
+          0.30839860439300537,
+          0.00447639636695385,
+          0.003012943547219038
+        ],
+        [
+          0.4339260756969452,
+          0.00697359861806035,
+          0.002688214648514986
+        ],
+        [
+          0.3417920172214508,
+          0.006099951919168234,
+          0.002210309263318777
+        ],
+        [
+          0.255083292722702,
+          0.004533635918051004,
+          0.002915342804044485
+        ],
+        [
+          0.27479761838912964,
+          0.004078444093465805,
+          0.002130440901964903
+        ]
+      ],
+      "stable_pairs": [],
+      "through_8": {
+        "current": null,
+        "no_absolute": null,
+        "no_ratio": null,
+        "camera_only": null
+      },
+      "through_16": {
+        "current": null,
+        "no_absolute": null,
+        "no_ratio": null,
+        "camera_only": null
+      }
+    }
+  }
+}

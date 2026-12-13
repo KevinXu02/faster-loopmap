@@ -6,11 +6,21 @@ For noncommercial research under the [FAIR license](LICENSE).
 
 [Open the private interactive benchmark](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site) or open [web/index.html](web/index.html) from a local checkout. Switch datasets, compare changes against the baseline, inspect the worst scenes and export CSV.
 
-[Read the illustrated guide](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html) · [Speed by view count](results/scale.json) · [Fusion and cache trials](results/oneshot-startup.json) · [Quality and throughput](results/oneshot.json)
+[Read the illustrated guide](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html) · [Speed by view count](results/scale.json) · [Fusion and cache trials](results/oneshot-startup.json) · [Full MapAnything benchmark](results/full.json)
+
+## Full MapAnything evaluation
+
+Across 3,840 paired inputs, the camera score changed by +0.010 points, relative depth error by −0.067 percentage points and 3D point error by −0.207 percentage points. Reconstruction ran **2.34× faster** on the 3,710 matched inputs timed after warmup. With 16–100 views the speedup was **2.37×**. The [dataset breakdown](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-all#results) shows where point accuracy fell even as camera accuracy rose. See the [complete dashboard](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/index.html?v=gallery-all#full) for individual scenes.
+
+## Interactive 3D reconstructions
+
+[Compare by iteration or elapsed time](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-all#gallery) · [Explore attention](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-all#attention) · [Reproduce the four scenes](benchmarks/teaser/GALLERY.md)
+
+We matched [1,920 original photographs](results/gallery-frames.json) to the first four scenes on the [LoopMap project page](https://facebookresearch.github.io/loopmap/#recon-intro). The gallery replays both first inferences on a shared clock. Orbit, pan and zoom both reconstructions together, or switch to the same iteration. [See the four speedups and accuracy changes](RESULTS.md#four-interactive-reconstructions). The separate attention viewer shows measured weights in the unmodified model.
 
 ## Watch the loop converge
 
-[Inspect every iteration](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=iteration#passes) · [Watch the timed film](web/teaser.mp4) · [Reproduce the drive](benchmarks/teaser/README.md)
+[Inspect every iteration](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=gallery-all#passes) · [Download the earlier film](web/teaser.mp4) · [Reproduce the drive](benchmarks/teaser/README.md)
 
 We ran both methods on the 1,024 images used in the [LoopMap KITTI 00 demo](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). Switch from iteration 1 to iteration 3 to see the predicted streets line up with the measured route. LoopMap’s route error fell from 80.53 to 3.75 metres. Both methods kept running for all 32 iterations. Our method took 418.98 seconds versus 775.54 for LoopMap (1.85×) on the same H200. [Compare the final accuracy](RESULTS.md#replaying-the-kitti-00-drive).
 
@@ -18,11 +28,11 @@ We ran both methods on the 1,024 images used in the [LoopMap KITTI 00 demo](http
 
 ## First-call speed by view count
 
-[![First-call and startup-inclusive speedups over LoopMap for 16 to 100 images on the same 35 scenes](results/scale.jpg)](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html#scaling)
+[![First-reconstruction speedup over LoopMap for 16 to 100 images on the same 35 scenes](results/scale.svg)](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html#scaling)
 
-**Including Python startup and model loading**, mean time fell from 17.50 to 13.91 seconds at 32 views (1.26×), from 30.59 to 20.29 at 64 (1.51×) and from 56.70 to 31.34 at 100 (1.81×). After loading the model the corresponding first-inference speedups were 1.94×, 2.04× and 2.27×.
+Mean first-call latency dropped from 7.78 to 4.02 seconds at 32 views, 20.48 to 10.05 at 64 and 42.56 to 18.74 at 100. Across all seven sizes the speedup was **2.16×**. The timer starts with the model loaded.
 
-The same 35 scenes contribute at every size. Each method runs once in a fresh process on the same H200 per pair, with Triton kernels cached on disk. The two curves separate reconstruction from the cost of starting Python and loading the model. [Explore each dataset](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#scale) or [inspect all 245 pairs](results/scale-pairs.json).
+The same 35 scenes contribute at every size. Each method runs once in a fresh process on the same H200 per pair, with Triton kernels cached on disk. [Explore each dataset](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#scale) or [inspect all 245 pairs](results/scale-pairs.json).
 
 ## Choosing a configuration
 

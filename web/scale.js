@@ -1,13 +1,6 @@
-/* Two measured timing scopes over the same ordered view counts.
- * Load the classic script that defines SCALING before this file.
- */
 (() => {
   'use strict';
   const labels = {all:'All scenes',scannetppv2:'ScanNet++ v2',tav2_wb:'TartanAir v2 WB'};
-  const scopes = [
-    {name:'First inference', id:'speedup', wins:'wins', median:'median_ratio', before:'baseline_s', after:'faster_s'},
-    {name:'With startup', id:'total_speedup', wins:'total_wins', median:'total_median_ratio', before:'total_baseline_s', after:'total_faster_s'}
-  ];
   const fmt = x => x.toFixed(2);
   const ratio = x => fmt(x)+'×';
   const seconds = x => fmt(x)+' s';
@@ -21,7 +14,7 @@
       if (subset?.length) groups[key] = subset;
     }
     const sets = Object.values(groups);
-    const top = Math.max(1,...sets.flatMap(points=>points.flatMap(p=>scopes.map(s=>p[s.id]))));
+    const top = Math.max(1,...sets.flatMap(points=>points.map(p=>p.speedup)));
     // Use the same zero and the same vertical scale when switching datasets.
     const step = top<=1.65 ? .25 : top<=3.3 ? .5 : Math.ceil(top/6);
     const maxY = step*Math.ceil(top*1.04/step);
@@ -36,7 +29,7 @@
         <select aria-label="Filter speedup by dataset"></select>
       </div>
       <div class="sc-key">
-        ${scopes.map(s=>`<span class="sc-${s.id}"><i></i>${s.name}</span>`).join('')}
+        <span class="sc-speedup"><i></i>Ours</span>
         <span class="sc-stock"><i></i>1× LoopMap</span>
       </div>
       <div class="sc-chart" tabindex="0" role="slider" aria-label="Number of input views" aria-orientation="horizontal" aria-valuemin="${low}" aria-valuemax="${high}">
@@ -48,7 +41,7 @@
           <b></b>
           <button type="button" aria-label="Next view count"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
         </div>
-        ${scopes.map(s=>`<div class="sc-value sc-${s.id}"><span>${s.name}</span><b></b><small></small><em></em><em class="sc-median"></em></div>`).join('')}
+        <div class="sc-value sc-speedup"><b></b><small></small><em></em></div>
       </div>
       <details class="sc-check">
         <summary>Iterations and accuracy <span></span></summary>
@@ -64,7 +57,7 @@
     const chart = find('.sc-chart'), svg=chart.firstElementChild;
     const [prev,next] = root.querySelectorAll('.sc-choice button');
     const target = find('.sc-choice b');
-    const readouts = Array.from(root.querySelectorAll('.sc-value'));
+    const readout = find('.sc-value');
     for (const [key,values] of Object.entries(groups)) {
       const count=values[0].scenes;
       select.add(new Option(key==='all'?`All ${count} scenes`:`${labels[key]} · ${count} scenes`,key));
@@ -77,19 +70,12 @@
       next.disabled = current===points.length-1;
       target.textContent=`${p.views} views`;
       chart.setAttribute('aria-valuenow',p.views);
-      let description=`${p.views} views across ${p.scenes} scenes.`;
-      scopes.forEach((s,i)=>{
-        const times=seconds(p[s.before])+' → '+seconds(p[s.after]);
-        readouts[i].querySelector('b').textContent=ratio(p[s.id]);
-        readouts[i].querySelector('small').textContent=times;
-        const count=p[s.wins];
-        const wins=Number.isInteger(count)?`${count} of ${p.scenes} scenes faster`:'';
-        readouts[i].querySelector('em').textContent=wins;
-        const middle='Median speedup '+ratio(p[s.median]);
-        readouts[i].querySelector('.sc-median').textContent=middle;
-        description+=' '+s.name+' '+ratio(p[s.id])+', '+times+'. '+wins+'. '+middle+'.';
-      });
-      chart.setAttribute('aria-valuetext',description);
+      const times=seconds(p.baseline_s)+' → '+seconds(p.faster_s);
+      const wins=`${p.wins} of ${p.scenes} scenes faster`;
+      readout.querySelector('b').textContent=ratio(p.speedup);
+      readout.querySelector('small').textContent=times;
+      readout.querySelector('em').textContent=wins;
+      chart.setAttribute('aria-valuetext',`${p.views} views. ${ratio(p.speedup)}. ${times}. ${wins}.`);
       find('.sc-check summary span').textContent='at '+p.views+' views';
       const values = root.querySelectorAll('.sc-check dd');
       ['passes','auc3','absrel_pct'].forEach((field,i)=>{
@@ -125,33 +111,23 @@
         content+=tick(x0-8,y(k)+4,k+'×','end',k===1?'class="sc-one"':'');
       }
       content+=`<g class="sc-marker"><path d="M0 ${y0}V${y1}"/></g>`;
-      for (const s of scopes) {
-        const path=points.map((p,i)=>`${coords[i]} ${y(p[s.id])}`).join('L');
-        content+=`<path class="sc-line sc-${s.id}" data-line="${s.id}" d="M${path}"/>`;
-      }
+      const path=points.map((p,i)=>`${coords[i]} ${y(p.speedup)}`).join('L');
+      content+=`<path class="sc-line sc-speedup" data-line="speedup" d="M${path}"/>`;
       points.forEach((p,i)=>{
-        const xx=coords[i], a=y(p.speedup), b=y(p.total_speedup);
+        const xx=coords[i], a=y(p.speedup);
         content+=`<g data-count="${p.views}">
           <circle class="sc-speedup" cx="${xx}" cy="${a}" r="4"/>
-          <rect class="sc-total_speedup" x="${xx-3.7}" y="${b-3.7}" width="7.4" height="7.4" rx="1"/>
           ${tick(xx,y1+20,p.views)}
         </g>`;
         if (annotate) {
           const labelX = i===0 ? xx+15 : xx;
-          content+=tick(labelX,a+(a<=b?-13:25),ratio(p.speedup),'middle','class="sc-label sc-speedup"');
-          content+=tick(labelX,b+(b<a?-13:25),ratio(p.total_speedup),'middle','class="sc-label sc-total_speedup"');
+          content+=tick(labelX,a-13,ratio(p.speedup),'middle','class="sc-label sc-speedup"');
         }
       });
       content+=tick((x0+x1)/2,height-5,'Input views','middle','class="sc-axis"');
       if (!small && !annotate) {
         const p = points[points.length-1];
-        const end=scopes.map(s=>({id:s.id, yy:y(p[s.id])})).sort((a,b)=>a.yy-b.yy);
-        const extra=Math.max(0,(23-end[1].yy+end[0].yy)/2);
-        end.forEach(({id,yy},i)=>{
-          const dy=yy+(i===0?-extra:extra);
-          content+=`<path class="sc-tail sc-${id}" d="M${x1+6} ${yy}L${x1+14} ${dy}"/>`;
-          content+=tick(x1+18,dy+5,ratio(p[id]),'start',`class="sc-end sc-${id}"`);
-        });
+        content+=tick(x1+10,y(p.speedup)+5,ratio(p.speedup),'start','class="sc-end sc-speedup"');
       }
       svg.innerHTML=content;
       show(current);

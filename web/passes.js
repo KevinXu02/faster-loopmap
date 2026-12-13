@@ -2,9 +2,9 @@
 (() => {
   'use strict';
   const id = s=>document.getElementById(s);
-  const movie=id('movie'), viewer=id('inspector'), slider=id('inspect-pass');
+  const viewer=id('inspector'), slider=id('inspect-pass');
   const select=id('inspect-scene'), play=id('inspect-play'), zoom=id('inspect-zoom');
-  const buttons=[...document.querySelectorAll('.film-switch button')];
+  const detail=id('passes');
   const prev=id('inspect-prev'), next=id('inspect-next');
   const rooms={nyc_living_room:'New York living room',study:'Berlin study',ai_031_008:'Fountain court'};
   const names=['LoopMap','Ours'], keys=['loopmap','faster'];
@@ -24,7 +24,7 @@
       ' metres</strong> after the third. Both methods ran all '+base.scores.length+
       ' iterations. Overall, our method ran <strong>'+ratio+'× faster</strong>.';
     id('drive-final').innerHTML=[base,fast].map((row,i)=>
-      '<tr><th scope="row">'+names[i]+'</th><td>'+time(row).toFixed(1)+' s</td><td>'+
+      '<tr><th scope="row">'+names[i]+'</th><td class="'+(time(row)<time(i?base:fast)?'clock-fast':'clock-slow')+'">'+time(row).toFixed(1)+' s</td><td>'+
       last(row).ate_m.toFixed(2)+' m</td><td>'+last(row).auc5.toFixed(2)+'</td><td>'+
       last(row).depth_pct.toFixed(2)+'%</td></tr>').join('');
   }
@@ -95,6 +95,10 @@
     viewer.querySelector('output').value='Iteration '+num+' / '+count;
     prev.disabled=num===1;
     next.disabled=num===count;
+    const times = keys.map(key=>{
+      const data=track.methods[key];
+      return road() ? data.seconds[num-1] : data[Math.min(num,data.length)-1][0];
+    });
     panels.forEach((p,i)=>{
       const data=track.methods[keys[i]];
       const n=road()?data.seconds.length:data.length;
@@ -118,6 +122,7 @@
         values=[['Rotation error ↓',turn.toFixed(3)+'°'],['Travel error ↓',travel.toFixed(3)+'°'],['Depth error ↓',depth.toFixed(3)+'%']];
       }
       values.unshift(['Time ↓',time.toFixed(2)+' s']);
+      p.dataset.clock=times[i]===times[1-i] ? 'tie' : times[i]<times[1-i] ? 'fast':'slow';
       p.querySelector('.pass-scores').innerHTML=values.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('');
     });
   }
@@ -137,23 +142,13 @@
   id('inspect-panels').addEventListener('pointerdown',focus);
   zoom.addEventListener('click',()=>setZoom(!zoomed));
   function stop(){clearInterval(timer);timer=null;play.textContent='Play iterations';}
-  function mode(inspect){
-    buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===Number(inspect))));
-    viewer.hidden=!inspect;
-    movie.hidden=inspect;
-    id('timed-film').hidden=inspect;
-    if(inspect){
-      movie.pause();
-      if(!ready)choose();
-    }else stop();
-  }
-  buttons.forEach((btn,i)=>btn.addEventListener('click',()=>{
-    mode(Boolean(i));
-    history.replaceState(null,'',i?'#passes':'#film');
-  }));
+  detail.addEventListener('toggle',()=>{
+    if(!detail.open)stop();
+    else if(!ready)choose();
+  });
   function followHash(){
-    if(location.hash==='#passes')mode(true);
-    else if(location.hash==='#film'||location.hash==='#teaser')mode(false);
+    if(location.hash==='#passes')detail.open=true;
+    if(detail.open && !ready)choose();
   }
   window.addEventListener('hashchange',followHash);
   select.addEventListener('change',choose);

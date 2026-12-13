@@ -49,9 +49,9 @@
       const ds=filter.value;
       if (final) {
         const points=(ds==='all'?SCALING:SCALING.datasets[ds]).points;
-        thead.innerHTML='<tr><th scope="col">Views</th><th scope="col">LoopMap</th><th scope="col">Ours</th><th scope="col">Speedup</th><th scope="col">With<br>startup</th></tr>';
+        thead.innerHTML='<tr><th scope="col">Views</th><th scope="col">LoopMap</th><th scope="col">Ours</th><th scope="col">Speedup</th></tr>';
         tbody.innerHTML=points.map(p=>row(p.views,
-          cell(fixed(p.baseline_s)+' s')+cell(fixed(p.faster_s)+' s')+speedCell(p.speedup)+cell(speed(p.total_speedup))
+          cell(fixed(p.baseline_s)+' s')+cell(fixed(p.faster_s)+' s')+speedCell(p.speedup)
         )).join('');
         return;
       }

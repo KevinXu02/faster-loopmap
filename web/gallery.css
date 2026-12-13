@@ -1,0 +1,106 @@
+.gallery{font:normal 1rem/1.4 var(--ui);font-variant-numeric:tabular-nums;width:min(94%,1150px);margin:32px auto}
+.gallery [hidden]{display:none!important}
+.gallery button{border:1px solid #c6d1e2;background:white;border-radius:5px;font-size:.93rem;font-weight:600;line-height:1.24;min-height:37px;padding:6px 12px}
+.gallery button:hover{border-color:var(--blue);color:var(--blue)}
+.gl-scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gl-scenes button{text-align:left;display:block;padding:5px 5px 9px;font-size:1rem;border-radius:7px;border-color:transparent}
+.gl-scenes button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:#f4f7ff}
+.gl-scenes button span{color:var(--muted);font-weight:400;margin-left:9px;font-size:.875rem;display:inline-block}
+.gl-scenes img{display:block;aspect-ratio:3.65;width:100%;object-fit:cover;border-radius:4px;margin:0 0 9px;background:#eff2f7}
+.gl-row,.gl-tabs,.gl-tools,.gl-label,.gl-playback,.gl-options,.gl-measures{display:flex;gap:10px;align-items:center}
+.gl-row,.gl-options,.gl-measures{flex-wrap:wrap}
+.gl-row{justify-content:space-between;margin:17px 0 12px}
+.gl-tabs{gap:2px;background:#f1f3f8;padding:3px;border-radius:6px}
+.gl-tabs button{border-color:transparent;background:transparent}
+.gl-tabs button[aria-pressed=true]{color:var(--blue);background:#fff;box-shadow:0 1px 3px #132b5421;border-color:#d7e0f2}
+.gl-tools{gap:5px}
+.gl-tools button:nth-child(-n+2){font-size:1.2rem;padding:3px 10px;min-width:36px}
+.gl-stage{position:relative}
+.gl-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gl-panel{border-radius:6px;overflow:hidden;background:#edf1f5;position:relative;--color:#c7302d}
+.gl-panel+.gl-panel{--color:#205be0}
+.gl-panel canvas{cursor:grab;display:block;width:100%;aspect-ratio:1.24;height:auto;touch-action:none}
+.gl-panel canvas:active{cursor:grabbing}
+.gl-panel canvas:focus-visible{outline-offset:-4px}
+.gl-label,.gl-measures{justify-content:space-between;background:#f3f6fa;padding:10px 15px}
+.gl-label{position:relative;border-bottom:2px solid #dce2eb}
+.gl-label::after{content:"";position:absolute;bottom:-2px;left:0;right:0;height:3px;transform:scaleX(var(--progress,0));transform-origin:left;background:var(--progress-ink,#6e7789)}
+.gl-panel[data-clock=fast]{--progress-ink:#138052}
+.gl-panel[data-clock=slow]{--progress-ink:#c63b35}
+.clock-fast{color:#076841;background:#dbf2e8}
+.clock-slow{color:#ac221b;background:#fbe6e4}
+.gl-clock{display:inline-flex;align-items:center;gap:7px;color:#4d5d74}
+.gl-label output{display:flex;align-items:center;flex:1;gap:12px;justify-content:space-between}
+.gl-label b{font-size:1.2rem;color:var(--color);letter-spacing:-.025em}
+.gl-label output{font-size:1rem;white-space:nowrap}
+.gl-label strong{display:inline-block;border-radius:4px;padding:2px 7px;font-size:1.08rem;line-height:1.35}
+.gl-measures{border-top:1px solid #dce2eb;font-size:.92rem;gap:3px 15px}
+.gl-playback{padding:14px 0;gap:16px}
+.gl-playback button{min-width:72px}
+.gallery [data-act=play]{color:white;background:var(--blue);border-color:transparent}
+.gl-playback input{flex:1;min-width:0;height:26px;cursor:pointer;margin:0}
+.gl-playback output{font-weight:600;min-width:123px;text-align:center}
+.gl-options{gap:10px 20px;border-top:1px solid var(--line);padding:12px 0;font-size:.93rem}
+.gl-options label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.gl-options input{width:16px;height:16px;margin:0}
+.gl-options a{margin-left:auto}
+#gl-caption{color:#354968;margin:4px 0}
+#gl-status{position:absolute;inset:0;background:#f5f7fbd9;display:grid;place-items:center;padding:24px;text-align:center;font-weight:600}
+.gallery.gl-max{position:fixed;inset:0;margin:0;background:white;z-index:30;overflow:auto;padding:1.5vh 2%;width:100%}
+.gallery.gl-max .gl-scenes{display:none}
+.gallery.gl-max canvas{height:calc(100dvh - 300px);min-height:300px}
+body:has(.gl-max){overflow:hidden}
+@media(max-width:1080px){
+ .gl-scenes button span{display:block;margin:4px 0 0}
+ .gl-measures{font-size:.85rem}
+}
+@media(max-width:740px){
+ .gl-scenes{gap:5px}
+ .gallery .gl-scenes button{font-size:.85rem;padding:4px 4px 7px}
+ .gl-scenes button span{font-size:.78rem}
+ .gl-scenes img{aspect-ratio:1.55;margin-bottom:6px}
+ .gl-measures{font-size:.81rem;padding:7px;flex-direction:column}
+ .gl-row{gap:6px;margin-top:10px}
+ .gl-tools{gap:4px}
+ .gl-row button{font-size:.84rem;padding:6px 8px}
+ .gl-label{padding:7px 5px;gap:2px 5px;display:grid;grid-template-columns:auto 1fr}
+ .gl-label output{display:contents}
+ .gl-label output>span:first-child{text-align:right}
+ .gl-clock{grid-column:1/-1;justify-self:center;gap:3px}
+ .gl-label b{font-size:1rem}
+ .gl-label output{font-size:.83rem}
+ .gl-label strong{font-size:.88rem;padding:2px 4px}
+ .gl-pair{gap:4px}
+ .gl-panel canvas{aspect-ratio:.74}
+ .gl-options{font-size:.85rem;gap:7px 14px}
+ .gl-options a{margin:2px 0}
+ .gl-playback{gap:8px}
+ .gl-playback output{font-size:.85rem;min-width:60px}
+ .gl-playback button{min-width:56px;font-size:.85rem;padding:6px}
+ #gl-caption{font-size:.94rem}
+ .gallery.gl-max .gl-pair{grid-template-columns:1fr}
+ .gallery.gl-max canvas{height:calc(50dvh - 148px);min-height:155px}
+ .gallery.gl-max .gl-label,.gallery.gl-max .gl-measures{flex-direction:row}
+}
+@media(max-width:520px){
+ .gl-scenes{grid-template-columns:repeat(2,1fr)}
+ .gl-scenes button span{font-size:.75rem;margin-top:2px}
+ .gl-scenes img{float:left;width:36%;aspect-ratio:1;margin:0 7px 0 0}
+ .gallery .gl-scenes button{min-height:54px;line-height:1.2;padding:3px;font-size:.8rem}
+ .gl-tools{margin-left:auto}
+ .gl-tabs{width:100%}
+ .gl-tabs button{flex:1}
+ .gl-tools{width:100%}
+ .gl-tools button:nth-child(n+3){flex:1}
+ .gl-playback output{max-width:68px}
+}
+@media(min-width:741px) and (max-width:930px){
+ .gl-label{padding:8px;gap:8px}
+ .gl-label output,.gl-label strong{font-size:.9rem}
+ .gl-label b{font-size:1.04rem}
+ .gl-label output{gap:3px}
+}
+@media(max-width:365px){
+ .gl-label output,.gl-clock strong{font-size:.74rem}
+ .gl-label b{font-size:.88rem}
+}
