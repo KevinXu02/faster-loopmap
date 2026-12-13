@@ -11,8 +11,8 @@ from loopmap.cli._arguments import image_paths, patch_multiple, positive_int
 from loopmap.cli.infer import video_frames
 
 from . import HEAD, HYBRID, reconstruct
-from .ensemble import reconstruct_ensemble
-from .ensemble.window import WINDOWS
+from .ensemble import OUTPUTS, reconstruct_ensemble
+from .stack import reconstruct_stack
 
 ALIASES = {"head": HEAD, "hybrid": HYBRID}
 
@@ -24,7 +24,7 @@ def main(argv=None):
     p.add_argument("--output", type=Path, required=True)
     p.add_argument(
         "--method",
-        choices=("dense", "camera", *ALIASES, HEAD, HYBRID),
+        choices=("dense", "camera", "stack", *ALIASES, HEAD, HYBRID),
         default="hybrid",
     )
     p.add_argument("--long-side", type=patch_multiple, default=512)
@@ -41,8 +41,8 @@ def main(argv=None):
     )
     p.add_argument(
         "--window",
-        choices=WINDOWS,
-        help="Average all passes from 3, last 3 or stable suffix",
+        choices=OUTPUTS,
+        help="Use final camera only (last) or average from 3, last 3 or stable suffix",
     )
     p.add_argument(
         "--fused", action="store_true", help="Fuse dense camera mode"
@@ -59,6 +59,9 @@ def main(argv=None):
         p.error("Use a new .npz destination")
     method = ALIASES.get(args.method, args.method)
     camera = method == "camera"
+    stack = method == "stack"
+    if stack and args.max_steps and args.max_steps < 3:
+        p.error("Stack requires at least three passes")
     if camera and (
         (args.max_steps and args.steps)
         or (args.max_steps or args.steps or 8) < 3
@@ -83,7 +86,11 @@ def main(argv=None):
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
     mapper = LoopMapper.from_checkpoint(args.checkpoint)
-    if camera:
+    if stack:
+        result = reconstruct_stack(
+            mapper, images, max_steps=args.max_steps or 32
+        )
+    elif camera:
         result = reconstruct_ensemble(
             mapper,
             images,
@@ -106,9 +113,9 @@ def main(argv=None):
             frames=np.array([p.name for p in paths]),
             method=method,
             adaptive=not camera or args.max_steps is not None,
-            fused=camera and args.fused or method in (HEAD, HYBRID),
-            window=window if camera else "",
-            early_exit=args.early_exit,
+            fused=camera and args.fused or method in (HEAD, HYBRID, "stack"),
+            window=window if camera else ("stable" if stack else ""),
+            early_exit=args.early_exit or stack,
             exit_reason=getattr(result, "exit_reason", ""),
             averaged_cameras=getattr(result, "averaged_cameras", 1),
             max_steps=args.max_steps or args.steps or (8 if camera else 32),

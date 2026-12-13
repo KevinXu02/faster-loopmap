@@ -5,7 +5,11 @@ from contextlib import nullcontext
 from dataclasses import dataclass
 
 import torch
-from loopmap.inference import LoopResult, Reconstruction
+from loopmap.inference import (
+    LoopResult,
+    Reconstruction,
+    decode_cameras_and_points,
+)
 from loopmap.models.adaptive_stopping import (
     AdaptiveStoppingConfig,
     latent_stopping_signal,
@@ -23,6 +27,9 @@ from .window import WINDOWS, suffix_length
 class EnsembleResult(LoopResult):
     exit_reason: str = "cap"
     averaged_cameras: int = 1
+
+
+OUTPUTS = (*WINDOWS, "last")
 
 
 def may_exit(cameras, size_hw, signals):
@@ -87,13 +94,16 @@ def reconstruct_ensemble(
     latent residual allow an extra exit on passes 5 through 8. If the
     check fails the original rule stays active until the cap.
 
+    With window="last", keep the original final prediction. Only compute
+    intermediate camera predictions for possible early exits.
+
     With fused=True only dense Triton optimizations are enabled. Neither
     attention sampling nor latent averaging is applied.
     """
     if early_exit and not adaptive:
         raise ValueError("Early exit requires adaptive stopping")
-    if window not in WINDOWS:
-        raise ValueError(f"Choose one of {WINDOWS}")
+    if window not in OUTPUTS:
+        raise ValueError(f"Choose one of {OUTPUTS}")
     if not isinstance(steps, int) or steps < 3:
         raise ValueError("Camera averaging starts at pass 3")
     model = mapper.model
@@ -138,7 +148,7 @@ def reconstruct_ensemble(
                 cameras.append(last)
                 del outputs
                 break
-            if k >= 3:
+            if k >= 3 and (window != "last" or (early_exit and k <= 8)):
                 cameras.append(
                     model.camera_head(outputs, patch_token_start=start)
                 )
@@ -153,16 +163,26 @@ def reconstruct_ensemble(
                     del outputs
                     break
             del outputs
-        depth = depth[0].float()
-        if not (torch.isfinite(depth) & (depth > 0)).all():
-            raise ValueError("Invalid final depth")
-        size = tuple(depth.shape[-2:])
-        encoded = torch.cat(cameras, dim=0)
-        length = suffix_length(encoded, size, window)
-        c2w, K = average_cameras(encoded[-length:], size)
-        camera_points = pixel_rays(K, *size) * depth.unsqueeze(-1)
-        points = torch.einsum("vij,vhwj->vhwi", c2w[:, :3, :3], camera_points)
-        points += c2w[:, None, None, :3, 3]
+        if window == "last":
+            poses, intrinsics, world = decode_cameras_and_points(
+                cameras[-1], depth
+            )
+            c2w, K, points = poses[0], intrinsics[0], world[0]
+            depth = depth[0].float()
+            length = 1
+        else:
+            depth = depth[0].float()
+            if not (torch.isfinite(depth) & (depth > 0)).all():
+                raise ValueError("Invalid final depth")
+            size = tuple(depth.shape[-2:])
+            encoded = torch.cat(cameras, dim=0)
+            length = suffix_length(encoded, size, window)
+            c2w, K = average_cameras(encoded[-length:], size)
+            camera_points = pixel_rays(K, *size) * depth.unsqueeze(-1)
+            points = torch.einsum(
+                "vij,vhwj->vhwi", c2w[:, :3, :3], camera_points
+            )
+            points += c2w[:, None, None, :3, 3]
     result = Reconstruction(c2w, K, depth, points, k)
     return EnsembleResult(
         {k: result},

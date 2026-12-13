@@ -16,6 +16,7 @@ POLICIES = (
     "adaptive-stable",
     "adaptive-fused",
     "adaptive-gate",
+    "adaptive-gate-last",
 )
 
 
@@ -32,9 +33,9 @@ def predict(mapper, images, *, method, max_steps):
             images,
             steps=max_steps,
             adaptive=True,
-            window="stable",
+            window="last" if method == "adaptive-gate-last" else "stable",
             fused=method == "adaptive-fused",
-            early_exit=method == "adaptive-gate",
+            early_exit=method in ("adaptive-gate", "adaptive-gate-last"),
         )
     return reconstruct_ensemble(mapper, images, steps=max_steps, window=method)
 

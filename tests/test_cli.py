@@ -7,7 +7,8 @@ from PIL import Image
 from faster_loopmap import cli
 
 
-def test_camera_cli(tmp_path, tiny_model, monkeypatch):
+@pytest.mark.parametrize("window", ["last", "stable"])
+def test_camera_cli(tmp_path, tiny_model, monkeypatch, window):
     folder = tmp_path / "images"
     folder.mkdir()
     for i in range(3):
@@ -30,7 +31,7 @@ def test_camera_cli(tmp_path, tiny_model, monkeypatch):
         "--steps",
         "5",
         "--window",
-        "stable",
+        window,
         "--long-side",
         "48",
         "--output",
@@ -42,7 +43,7 @@ def test_camera_cli(tmp_path, tiny_model, monkeypatch):
     with np.load(dest, allow_pickle=False) as saved:
         assert saved["refinement_steps"] == 5
         assert saved["frames"].tolist() == ["0.png", "1.png", "2.png"]
-        assert saved["window"] == "stable"
+        assert saved["window"] == window
         assert torch.from_numpy(saved["depth"]).isfinite().all()
     with pytest.raises(SystemExit):
         cli.main(argv)

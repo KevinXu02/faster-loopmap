@@ -145,8 +145,9 @@ def test_gate_requires_both_stability_and_low_residual():
     ("residual", "k", "reason"),
     [(0.7, 5, "camera"), (1.0, 10, "cap"), (0.1, 2, "latent")],
 )
+@pytest.mark.parametrize("window", ["stable", "last"])
 def test_gate_causality_and_decode(
-    tiny_model, monkeypatch, residual, k, reason
+    tiny_model, monkeypatch, residual, k, reason, window
 ):
     import faster_loopmap.ensemble as ensemble
 
@@ -159,6 +160,12 @@ def test_gate_causality_and_decode(
     mapper = LoopMapper(tiny_model, device="cpu")
     images = torch.rand(3, 3, 32, 48)
     baseline = mapper.loop(images, max_steps=k, adaptive_stopping=False).primary
+    if window == "last":
+        monkeypatch.setattr(
+            ensemble,
+            "average_cameras",
+            lambda *_: pytest.fail("Should not align or average"),
+        )
     poses, depths = [], []
     with (
         tiny_model.camera_head.register_forward_hook(
@@ -173,13 +180,23 @@ def test_gate_causality_and_decode(
             images,
             adaptive=True,
             early_exit=True,
-            window="stable",
+            window=window,
             steps=10,
         )
     assert result.exit_reason == reason
     assert result.executed_steps == k
-    assert len(poses) == max(k - 2, 1)
+    assert len(poses) == (7 if k == 10 and window == "last" else max(k - 2, 1))
     assert len(depths) == 1
     torch.testing.assert_close(
         result.primary.depth, baseline.depth, rtol=0, atol=0
     )
+
+    if window == "last":
+        assert result.averaged_cameras == 1
+        for attr in ("points", "camera_to_world", "intrinsics"):
+            torch.testing.assert_close(
+                getattr(result.primary, attr),
+                getattr(baseline, attr),
+                rtol=0,
+                atol=0,
+            )
