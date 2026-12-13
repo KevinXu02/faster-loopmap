@@ -143,3 +143,61 @@ iterations differ.
   one sample per 2 × 2 or 2 × 4 tile. The offset shifts by photo and layer.
   An odd last row uses horizontal tiles of the same area. Both keep full
   attention for focused heads and special queries, and correct sample weights.
+
+## How many early layers should pool patches?
+
+The [100-view follow-up](../results/early-pool.json) varies the number of
+global patch layers that pool similar keys and values within each image.
+Each pooled layer also keeps all local patches. Layer indices 2, 6 and 9
+only exchange camera and register information. They stay unchanged.
+
+| Method | Pooled layer indices (zero-based) | Camera and register queries in pooled layers |
+|---|---|---|
+| `oneshot` | None | Full attention throughout |
+| `pool2` | 0, 1 | Pooled |
+| `pool4` | 0, 1, 3, 4 | Pooled |
+| `focus-pool` | 0, 1, 3, 4, 5, 7, 8 | Pooled |
+| `pool7-exact` | 0, 1, 3, 4, 5, 7, 8 | Recomputed against all keys |
+
+All five keep full attention for the 55 focused heads, which first appear
+at layer index 10. Only intermediate iterations use pooling. The initial
+and final iterations, camera checks at iterations 5–31, stable camera
+average and single depth decode follow the combined method.
+
+Use the same cached inputs and checkpoint as above. Each scene runs in
+randomized method order on one H200. Each measurement starts with a fresh
+process and a loaded model. Timing includes the transfer of CPU RGB to the
+GPU and ends after synchronization. The local scores use AUC@3 and depth
+AbsRel in percent with scale fitted from camera centers.
+
+```bash
+set -e
+out=runs/early-pool
+for i in {0..34}; do
+  python -m benchmarks.components --input runs/scale-inputs \
+    --checkpoint "$CKPT" --index "$i" --views 100 --output "$out/v100" \
+    --methods oneshot pool2 pool4 focus-pool pool7-exact
+done
+```
+
+For the separate accuracy check, use the [MapAnything environment](README.md#mapanything-dense-n-view).
+The loop below runs all ten 100-view draws for each TartanAir WB scene.
+The evaluator uses AUC@5 and point-cloud scale for depth. The report checks
+ordered frame IDs, RGB hashes, scorer and checkpoint against the by-head
+control in [the full benchmark](../results/full.json). Draw 0 overlaps the
+timing study. The other 45 sets use different selections in the same scenes.
+No speed estimates use the MapAnything evaluation jobs.
+
+```bash
+set -e
+export OPENCV_IO_ENABLE_OPENEXR=1
+out=runs/early-pool
+python -c 'from benchmarks.pool_eval import tasks; [print(*t) for t in tasks()]' > "$out/tasks.txt"
+while read -r method scene offset; do
+  python -m benchmarks.pool_eval --workers 2 --data-root "$DATA" \
+    --checkpoint "$CKPT" --output "$out/wai/$method/$scene/$offset" \
+    --method "$method" --steps 32 --scenes "$scene" --views 100 \
+    --sets-per-scene 2 --seed-offset "$offset"
+done < "$out/tasks.txt"
+python -m benchmarks.pool_report "$out"
+```

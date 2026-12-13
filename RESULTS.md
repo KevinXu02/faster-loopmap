@@ -115,6 +115,41 @@ Early pooling used Hybrid’s patch groups before layer index nine and the usual
 
 On the five TartanAir scenes at 100 views, by-head sampling, Hybrid, Full + Hybrid and early pooling all used the same iteration counts. Mean time was 37.80 s for the by-head control. Full + Hybrid took 46.89 s and lost 0.481 camera points. Early pooling took 35.67 s (1.06× faster), but lost 0.318 camera points and increased depth AbsRel by 0.144 percentage points. The largest depth regression was on OldScandinavia (5.269% → 6.012%). The by-head schedule remains the one used in the full benchmark. This follow-up used local AUC@3 and camera-scale depth, with no MapAnything aggregation.
 
+## Early pooling with 100 photos
+
+[Reproduction steps](benchmarks/GATE.md#how-many-early-layers-should-pool-patches) · [Matched measurements](results/early-pool.json)
+
+The early layers have no heads on the list of 55. Instead of sampling one in eight patches in these layers, we group similar patches within each image, average their keys and values, and weight each group by its size. Every query can still see the original patches in its own image. For the last row, the camera and register queries also see every patch from every other image.
+
+Each of the 35 scenes has one 100-view draw. We timed a fresh process for each method on the same H200 per scene with cached Triton kernels. The comparison uses a fresh by-head control. The local AUC@3 and camera-scale depth AbsRel columns show differences from this control.
+
+| Pooled global layers | Time (s) ↓ | Faster scenes | Δ AUC@3 ↑ | Δ depth (pp) ↓ |
+|---|---:|---:|---:|---:|
+| None (by head) | 17.21 | — | — | — |
+| First 2 | 16.98 | 27/35 | −0.057 | +0.041 |
+| First 4 | 16.86 | 30/35 | −0.027 | +0.027 |
+| First 7 | 16.61 | 31/35 | −0.030 | +0.016 |
+| First 7, full camera and register queries | 16.75 | 28/35 | +0.007 | −0.003 |
+
+All methods ran 32 iterations on the 15 inputs that reached 32 with the control. On these inputs, pooling seven layers cut mean time from 29.14 to 27.86 seconds. Restoring full camera and register queries took 28.25 seconds. On a separate input, seven-layer pooling increased the iteration count from 24 to 32. Restoring the full queries matched the control's iteration count on all 35 inputs.
+
+The by-head control reproduced the earlier output hashes on all 35 inputs. Repeating seven-layer pooling on the same five TartanAir draws as the [previous experiment](results/head-mix.json) produced different hashes on four. Parallel reductions in pooling can vary. The largest changes between repeats were 0.466 points in AUC@3 and 0.221 percentage points in depth AbsRel. Small differences from single runs need further checks.
+
+### MapAnything accuracy on 50 TartanAir sets
+
+We scored three variants on all ten 100-view draws in each of the five TartanAir WB scenes. Ordered frame IDs and RGB hashes matched the by-head control in [the full benchmark](results/full.json). Five sets overlap the timing study. The upstream scorer uses AUC@5 and fits depth scale from the point cloud.
+
+| Pooled layers | AUC@5 ↑ | Depth AbsRel ↓ | Point AbsRel ↓ | Worst depth change (pp) |
+|---|---:|---:|---:|---:|
+| None (by head) | 96.871 | 3.116% | 7.020% | — |
+| First 4 | 96.943 | 3.053% | 6.371% | +3.557 |
+| First 7 | 96.934 | 3.263% | 6.759% | +13.547 |
+| First 7, full camera and register queries | 96.846 | 3.241% | 6.551% | +12.312 |
+
+Four layers gave the best means here, with a median paired change of +0.002 points in AUC@5 and −0.001 percentage points in depth error. Two Supermarket draws explain almost the entire mean depth improvement. Depth error rose by 3.557 percentage points on draw 5 and fell by 6.726 on draw 7. The other 48 inputs averaged +0.0003 percentage points. All 50 count in the table.
+
+Seven layers improved depth on 32 of 50 inputs, but on Supermarket draw 5 the error rose from 15.28% to 28.83%. Full camera and register queries still gave 27.60%. All variants ran 32 iterations on that input. We kept by-head sampling as the default. Four-layer pooling is an experimental option for a small additional speedup.
+
 ## Choosing the patch sampling rate
 
 When many patches contribute similar features, a sample can approximate their weighted average. The 55 heads with the most concentrated attention still compare every patch. For a sampling fraction *f* on the other 249 heads, the share of global patch-to-patch comparisons is (55 + 249 × *f*) / 304. This count excludes camera and register tokens, within-image layers and decoding.

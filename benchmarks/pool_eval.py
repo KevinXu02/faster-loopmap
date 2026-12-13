@@ -3,7 +3,7 @@
 import hashlib
 from pathlib import Path
 
-METHODS = ("pool4", "focus-pool")
+METHODS = ("pool4", "focus-pool", "pool7-exact")
 SETS = 2
 
 
