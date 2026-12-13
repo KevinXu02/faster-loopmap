@@ -172,10 +172,19 @@ def export():
         raise ValueError("Incomplete article comparisons")
     report = read("components")
     record = read("teaser")
+    mix = read("head-mix")
+    variants = {
+        **mix["groups"],
+        "tav2_wb_100": mix["tartanair_100"],
+    }
     data = dict(
         film=film(record),
         chapters=chapter_starts(record),
         components={k: report[k] for k in ("tables", "groups")},
+        headMix={
+            key: {"methods": group["methods"], "n": group["count"]}
+            for key, group in variants.items()
+        },
         cases=cases,
         table=table,
         full=quality_table(read("full")),

@@ -1,4 +1,4 @@
-"""First-call ablations on the same 64-view inputs as the speed curve."""
+"""First-call ablations on the same inputs as the speed curve."""
 
 import argparse
 import hashlib
@@ -31,7 +31,14 @@ ADAPTIVE = ("adaptive", "last", "stable", "stack", "native", "oneshot")
 SEARCH = ("shared", "near", "merge")
 SOLVERS = ("adaptive8", "aitken", "anderson", "broyden")
 METHODS = FIXED + ADAPTIVE + SEARCH + SOLVERS
-EXTRA = ("late", "avg2+full", "avg4+full", "head+full")
+HEAD_MIX = (
+    "hybrid-only",
+    "focus-hybrid",
+    "focus-pool",
+    "focus-grid4",
+    "focus-grid8",
+)
+EXTRA = (*HEAD_MIX, "late", "avg2+full", "avg4+full", "head+full")
 KERNELS = {
     *EXTRA,
     "fused4",
@@ -48,6 +55,10 @@ KERNELS = {
 def predict(mapper, images, method):
     from torch.nn.attention import SDPBackend, sdpa_kernel
 
+    if method in HEAD_MIX:
+        from .head_mix import predict as mixed_predict
+
+        return mixed_predict(mapper, images, method)
     if method in SEARCH:
         from .view_variants import infer
 
@@ -201,11 +212,11 @@ def launch(args):
     scene = cohort()[args.index]
     path = args.output / scene
     path.mkdir(parents=True, exist_ok=True)
-    idx = np.rint(np.linspace(0, 99, 64)).astype(int)
+    idx = np.rint(np.linspace(0, 99, args.views)).astype(int)
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
         with np.load(args.input / (scene + ".npz")) as z:
-            if len(set(z["ids"][idx].tolist())) != 64:
+            if len(set(z["ids"][idx].tolist())) != args.views:
                 raise ValueError("Repeated views")
             rgb = z["images"][idx]
             if rgb.dtype == np.uint8:
@@ -255,7 +266,7 @@ def launch(args):
                     continue
                 row.update(
                     scene=scene,
-                    views=64,
+                    views=args.views,
                     order=methods.index(method),
                     job=os.getenv("SLURM_JOB_ID"),
                 )
@@ -281,6 +292,7 @@ if __name__ == "__main__":
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--output", type=Path)
     p.add_argument("--checkpoint", type=Path, required=True)
+    p.add_argument("--views", type=int, choices=(64, 100), default=64)
     p.add_argument("--index", type=int, choices=range(35))
     p.add_argument("--method", choices=METHODS + EXTRA)
     p.add_argument(

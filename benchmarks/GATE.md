@@ -104,3 +104,42 @@ plus six variants that switch to dense attention for iteration four.
 `warm` contains only these calls. `first` contains only fresh processes.
 The two reports use different image draws and metrics. Do not combine
 their camera or depth deltas.
+
+## Hybrid and grids on the remaining attention heads
+
+Use the [same cached H200 setup and 100-view inputs](README.md#first-call-speed-by-view-count)
+as the scaling study. Each index launches the six methods in randomized order,
+in separate processes on one GPU. Use a new output directory for each view
+count. The 100-view comparison covers all five TartanAir scenes.
+
+```bash
+methods=(oneshot hybrid-only focus-hybrid focus-pool focus-grid4 focus-grid8)
+for i in {0..34}; do
+  python -m benchmarks.components --input runs/scale-inputs \
+    --checkpoint "$CKPT" --index "$i" --methods "${methods[@]}" \
+    --views 64 --output runs/mix64
+done
+for i in {30..34}; do
+  python -m benchmarks.components --input runs/scale-inputs \
+    --checkpoint "$CKPT" --index "$i" --methods "${methods[@]}" \
+    --views 100 --output runs/mix100
+done
+python -m benchmarks.head_mix_report runs/mix64 runs/mix100
+```
+
+All six use the 32-iteration adaptive schedule with full attention in the
+first and last iterations. The original by-head control must match the
+prediction hashes from the scaling and component studies. Only the middle
+iterations differ.
+
+- `hybrid-only` uses the original Hybrid layer schedule on every head.
+- `focus-hybrid` keeps full attention on all 55 focused heads. The rest
+  follow Hybrid, including its treatment of camera and register queries.
+  Hybrid already covers 37 of the 55 in its four full layers.
+- `focus-pool` uses Hybrid’s patch pooling before layer index nine.
+  The protected list starts at layer ten. All later layers use the same
+  by-head sampler as `oneshot`.
+- `focus-grid4` and `focus-grid8` replace the jittered patch samples with
+  one sample per 2 × 2 or 2 × 4 tile. The offset shifts by photo and layer.
+  An odd last row uses horizontal tiles of the same area. Both keep full
+  attention for focused heads and special queries, and correct sample weights.

@@ -94,6 +94,27 @@ We ran 840 fresh first calls at 64 views. Each scene used a random method order 
 - At four iterations, protecting the focused heads and correcting sampled weights cut mean time from 4.01 to 2.64 seconds (1.52×). AUC@3 fell 0.39 points.
 - On a [separate 64-view draw](benchmarks/GATE.md), stable camera averaging changed AUC@5 by +0.194 points on ScanNet++ and +0.014 on TartanAir. Both variants used identical stopping decisions and raw depth.
 
+## Which sampler should the other heads use?
+
+[Reproduce the experiment](benchmarks/GATE.md#hybrid-and-grids-on-the-remaining-attention-heads) · [Paired results](results/head-mix.json)
+
+We reran all six middle-iteration policies on the same 35 inputs at 64 views. Every method used the same full first and last iterations, fused kernels, camera checks at iterations 5–31, stable camera averaging and a single depth decode. We timed one fresh process per method on the same H200 per scene. The by-head control reproduced the original camera and depth hashes. Times below are from this experiment alone.
+
+| Middle iterations | Mean iterations | Time (s) ↓ | AUC@3 ↑ | Depth AbsRel % ↓ |
+|---|---:|---:|---:|---:|
+| By head | 18.06 | 9.22 | 88.174 | 2.499 |
+| Hybrid | 19.37 | 10.68 | 87.306 | 2.551 |
+| Full + Hybrid | 18.09 | 10.35 | 87.661 | 2.504 |
+| Early pooling | 17.66 | 8.65 | 88.254 | 2.500 |
+| Full + grid ¼ | 17.80 | 9.82 | 88.401 | 2.491 |
+| Full + grid ⅛ | 17.97 | 9.00 | 88.280 | 2.483 |
+
+Of the 55 focused heads, 37 already receive full attention in Hybrid’s four dense layers. Keeping full attention for all 55 improved Hybrid’s AUC@3 by 0.354 points. Compared with by-head sampling, the resulting policy took 12.3% longer and lost 0.513 points. On the 31 inputs with identical iteration counts, it took 15.6% longer.
+
+Early pooling used Hybrid’s patch groups before layer index nine and the usual by-head policy thereafter. It ran faster on 29 inputs. Only one input changed its iteration count, dropping 14 iterations and gaining 3.09 AUC@3 points. On the other 34 inputs, iteration counts matched. Early pooling ran 1.04× faster on those 34 and changed AUC@3 by −0.008 points. The shifted ⅛ grid improved mean time but ran faster on only 17 inputs.
+
+On the five TartanAir scenes at 100 views, by-head sampling, Hybrid, Full + Hybrid and early pooling all used the same iteration counts. Mean time was 37.80 s for the by-head control. Full + Hybrid took 46.89 s and lost 0.481 camera points. Early pooling took 35.67 s (1.06× faster), but lost 0.318 camera points and increased depth AbsRel by 0.144 percentage points. The largest depth regression was on OldScandinavia (5.269% → 6.012%). The by-head schedule remains the one used in the full benchmark. This follow-up used local AUC@3 and camera-scale depth, with no MapAnything aggregation.
+
 ## Choosing the patch sampling rate
 
 When many patches contribute similar features, a sample can approximate their weighted average. The 55 heads with the most concentrated attention still compare every patch. For a sampling fraction *f* on the other 249 heads, the share of global patch-to-patch comparisons is (55 + 249 × *f*) / 304. This count excludes camera and register tokens, within-image layers and decoding.

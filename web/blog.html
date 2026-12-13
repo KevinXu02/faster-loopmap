@@ -15,12 +15,12 @@
   <script defer src="attention.js?v=heads32"></script>
   <script defer src="scale-data.js?v=window31"></script>
   <script defer src="scale.js?v=maps"></script>
-  <script defer src="article-data.js?v=window31"></script>
+  <script defer src="article-data.js?v=focus"></script>
   <script defer src="quality.js?v=public32"></script>
   <script defer src="blog.js?v=maps"></script>
   <script defer src="refinement-data.js?v=refine"></script>
   <script defer src="refinement.js?v=refine"></script>
-  <script defer src="comparisons.js?v=lists"></script>
+  <script defer src="comparisons.js?v=focus"></script>
   <script defer src="figures.js?v=window31"></script>
   <script defer src="orbit-data.js"></script>
   <script defer src="orbit.js"></script>
@@ -329,8 +329,9 @@
     <section class="chapter" id="together">
       <div class="prose">
         <h2>How the pieces fit together</h2>
-        <p>The first iteration has to find matches from scratch. The last is our chance to recover any details we missed. We spend the full search on those two iterations and save work in between.</p>
-        <p>In the middle iterations we keep the 55 focused heads dense, sample the other heads and correct their weights. We track cameras from iteration three. When either stopping rule fires, we run one final full iteration within the limit of 32. We average the recent cameras that agree and decode depth once.</p>
+        <p><strong>Full attention → by-head sampling → full attention.</strong> The first iteration looks for matches across all patches. The last gives every patch a chance to recover a missed match. We borrowed that final step from the Hybrid experiment.</p>
+        <p>In every middle iteration, we choose what to keep <strong>by head</strong>. The 55 focused heads see every patch. For the other 249 heads, each patch compares itself with one in eight patches per photo. We multiply each sampled patch’s weight by eight. Hybrid’s pooling and shifted grids are separate experiments.</p>
+        <p>We use fused GPU kernels throughout. We start reading cameras at iteration three and checking stability at five. Either stopping rule can trigger the final full iteration. We then average the recent camera estimates that agree and decode depth once.</p>
       </div>
       <figure class="wide" data-figure="stack"></figure>
       <div class="prose">
@@ -339,6 +340,17 @@
         <p>Sampling can change when the cameras settle, so multiplying the individual speedups would be misleading. We timed the complete method on the same 35 inputs at 64 views. Mean time fell from <strong>20.54 to 9.05 seconds</strong>, a <strong>2.27× speedup</strong>. The independent timing sweep at the top measured 2.24× at this size.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
+      <details class="wide experiment" id="head-mix">
+        <summary>What if the other 249 heads use Hybrid?</summary>
+        <div class="prose">
+          <p>Hybrid already looks at every patch in four layers. Those layers contain 37 of the 55 focused heads. We kept all patches for the remaining 18 as well, then let Hybrid choose the candidates for the other 249 heads. The table calls this <strong>Full + Hybrid</strong>.</p>
+          <p>We also tried two simpler changes. <strong>Early pooling</strong> uses Hybrid’s patch groups in the early layers, then switches back to our by-head sampler. The <strong>grid</strong> variants keep all 55 focused heads intact and sample a quarter or an eighth of the patches on a grid that shifts across photos and layers.</p>
+          <p>We reran all six methods on the same 35 scenes with 64 photos each. Protecting the focused heads improved Hybrid’s AUC@3 by 0.35 points. But Hybrid still compares every patch in four layers and keeps a denser grid in later layers. It took <strong>10.35 seconds</strong> with the extra protection, versus <strong>9.22 seconds</strong> for by-head sampling, and scored 0.51 points lower.</p>
+          <p>Early pooling cut mean time to <strong>8.65 seconds</strong> and ran faster on 29 of 35 scenes. Its mean gain of 0.08 camera points came from one scene. On the other 34, both methods ran the same number of iterations. Early pooling was 1.04× faster and changed the score by −0.01 points.</p>
+          <p>Switch to <strong>100 views · TartanAir</strong> to see why we kept the original by-head sampler. With the same iteration counts on all five scenes, early pooling was 1.06× faster, but it lost 0.32 camera points and increased depth error by 0.14 percentage points. The table uses the by-head run from this experiment as its baseline.</p>
+        </div>
+        <figure class="wide comparison" data-head-mix aria-label="Alternative samplers for the middle iterations"></figure>
+      </details>
     </section>
     <section class="chapter" id="startup">
       <div class="prose">
@@ -421,7 +433,7 @@
     <section class="chapter" id="total">
       <div class="prose">
         <h2>How much faster is the full combination?</h2>
-        <p>Across 35 scenes and seven input sizes, total first-call time fell from 4,366 to 1,834 seconds, a <strong>2.38× speedup</strong>.</p>
+        <p>Across 35 scenes and seven input sizes, total first-call time for the <a href="#together">combined method</a> fell from 4,366 to 1,834 seconds, a <strong>2.38× speedup</strong>.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>

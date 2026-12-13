@@ -1206,6 +1206,268 @@ const MEASURED = {
       }
     }
   },
+  "headMix": {
+    "all": {
+      "methods": {
+        "oneshot": {
+          "first_s": 9.224321170969468,
+          "passes": 18.057142857142857,
+          "auc3": 88.17356988419093,
+          "depth_pct": 2.4989968363930344,
+          "speedup_vs_head": 1.0,
+          "faster": 0,
+          "delta_auc3": 0.0,
+          "delta_depth_pp": 0.0
+        },
+        "hybrid-only": {
+          "first_s": 10.676080426174615,
+          "passes": 19.37142857142857,
+          "auc3": 87.30642238516916,
+          "depth_pct": 2.550527359010219,
+          "speedup_vs_head": 0.8640175797434179,
+          "faster": 3,
+          "delta_auc3": -0.8671474990217689,
+          "delta_depth_pp": 0.051530522617184715
+        },
+        "focus-hybrid": {
+          "first_s": 10.35455211297875,
+          "passes": 18.085714285714285,
+          "auc3": 87.66067344205482,
+          "depth_pct": 2.5040932238457514,
+          "speedup_vs_head": 0.8908469502420474,
+          "faster": 4,
+          "delta_auc3": -0.5128964421361104,
+          "delta_depth_pp": 0.0050963874527170105
+        },
+        "focus-pool": {
+          "first_s": 8.646647493807333,
+          "passes": 17.65714285714286,
+          "auc3": 88.25412031061565,
+          "depth_pct": 2.499556158772841,
+          "speedup_vs_head": 1.0668089774188043,
+          "faster": 29,
+          "delta_auc3": 0.08055042642472188,
+          "delta_depth_pp": 0.0005593223798068259
+        },
+        "focus-grid4": {
+          "first_s": 9.822419311305774,
+          "passes": 17.8,
+          "auc3": 88.40130783102647,
+          "depth_pct": 2.4914555861422127,
+          "speedup_vs_head": 0.9391088772144063,
+          "faster": 5,
+          "delta_auc3": 0.22773794683554627,
+          "delta_depth_pp": -0.007541250250821641
+        },
+        "focus-grid8": {
+          "first_s": 8.999233679859234,
+          "passes": 17.97142857142857,
+          "auc3": 88.2801868826025,
+          "depth_pct": 2.482543989375643,
+          "speedup_vs_head": 1.0250118509105939,
+          "faster": 17,
+          "delta_auc3": 0.10661699841156747,
+          "delta_depth_pp": -0.01645284701739147
+        }
+      },
+      "n": 35
+    },
+    "scannetppv2": {
+      "methods": {
+        "oneshot": {
+          "first_s": 7.17905617361733,
+          "passes": 15.866666666666667,
+          "auc3": 88.7369377418482,
+          "depth_pct": 2.428828568035061,
+          "speedup_vs_head": 1.0,
+          "faster": 0,
+          "delta_auc3": 0.0,
+          "delta_depth_pp": 0.0
+        },
+        "hybrid-only": {
+          "first_s": 8.30032454415535,
+          "passes": 17.4,
+          "auc3": 87.8114728935408,
+          "depth_pct": 2.4578229709248385,
+          "speedup_vs_head": 0.8649127073799111,
+          "faster": 3,
+          "delta_auc3": -0.9254648483073993,
+          "delta_depth_pp": 0.028994402889777504
+        },
+        "focus-hybrid": {
+          "first_s": 8.280879825213924,
+          "passes": 16.6,
+          "auc3": 88.08671507492815,
+          "depth_pct": 2.451008214060397,
+          "speedup_vs_head": 0.8669436491226788,
+          "faster": 3,
+          "delta_auc3": -0.6502226669200439,
+          "delta_depth_pp": 0.022179646025335842
+        },
+        "focus-pool": {
+          "first_s": 6.910309002315626,
+          "passes": 15.866666666666667,
+          "auc3": 88.71277648838641,
+          "depth_pct": 2.4308097408628724,
+          "speedup_vs_head": 1.038890760342504,
+          "faster": 24,
+          "delta_auc3": -0.024161253461784327,
+          "delta_depth_pp": 0.001981172827811406
+        },
+        "focus-grid4": {
+          "first_s": 7.831253060644182,
+          "passes": 16.266666666666666,
+          "auc3": 88.87376512692643,
+          "depth_pct": 2.428334650736738,
+          "speedup_vs_head": 0.9167187061921859,
+          "faster": 4,
+          "delta_auc3": 0.13682738507823444,
+          "delta_depth_pp": -0.0004939172983231543
+        },
+        "focus-grid8": {
+          "first_s": 7.313956930208951,
+          "passes": 16.433333333333334,
+          "auc3": 88.75480432380287,
+          "depth_pct": 2.4264980607144793,
+          "speedup_vs_head": 0.9815557080963332,
+          "faster": 16,
+          "delta_auc3": 0.01786658195467794,
+          "delta_depth_pp": -0.0023305073205817095
+        }
+      },
+      "n": 30
+    },
+    "tav2_wb": {
+      "methods": {
+        "oneshot": {
+          "first_s": 21.495911155082286,
+          "passes": 31.2,
+          "auc3": 84.79336273824728,
+          "depth_pct": 2.9200064465408735,
+          "speedup_vs_head": 1.0,
+          "faster": 0,
+          "delta_auc3": 0.0,
+          "delta_depth_pp": 0.0
+        },
+        "hybrid-only": {
+          "first_s": 24.93061571829021,
+          "passes": 31.2,
+          "auc3": 84.27611933493937,
+          "depth_pct": 3.1067536875225024,
+          "speedup_vs_head": 0.8622294530540587,
+          "faster": 0,
+          "delta_auc3": -0.5172434033079156,
+          "delta_depth_pp": 0.18674724098162887
+        },
+        "focus-hybrid": {
+          "first_s": 22.796585839567705,
+          "passes": 27.0,
+          "auc3": 85.10442364481474,
+          "depth_pct": 2.8226032825578784,
+          "speedup_vs_head": 0.9429443209768782,
+          "faster": 1,
+          "delta_auc3": 0.3110609065674623,
+          "delta_depth_pp": -0.09740316398299509
+        },
+        "focus-pool": {
+          "first_s": 19.064678442757575,
+          "passes": 28.4,
+          "auc3": 85.50218324399111,
+          "depth_pct": 2.912034666232654,
+          "speedup_vs_head": 1.127525503229681,
+          "faster": 5,
+          "delta_auc3": 0.7088205057438302,
+          "delta_depth_pp": -0.007971780308219323
+        },
+        "focus-grid4": {
+          "first_s": 21.769416815275328,
+          "passes": 27.0,
+          "auc3": 85.56656405562669,
+          "depth_pct": 2.870181198575064,
+          "speedup_vs_head": 0.9874362431242932,
+          "faster": 1,
+          "delta_auc3": 0.773201317379403,
+          "delta_depth_pp": -0.04982524796580945
+        },
+        "focus-grid8": {
+          "first_s": 19.11089417776093,
+          "passes": 27.2,
+          "auc3": 85.43248223540016,
+          "depth_pct": 2.8188195613426243,
+          "speedup_vs_head": 1.1247988165879106,
+          "faster": 1,
+          "delta_auc3": 0.6391194971528762,
+          "delta_depth_pp": -0.10118688519824914
+        }
+      },
+      "n": 5
+    },
+    "tav2_wb_100": {
+      "methods": {
+        "oneshot": {
+          "first_s": 37.804700766084714,
+          "passes": 27.0,
+          "auc3": 86.75324204387496,
+          "depth_pct": 2.6774184626161563,
+          "speedup_vs_head": 1.0,
+          "faster": 0,
+          "delta_auc3": 0.0,
+          "delta_depth_pp": 0.0
+        },
+        "hybrid-only": {
+          "first_s": 44.81320074568502,
+          "passes": 27.0,
+          "auc3": 85.40334814542992,
+          "depth_pct": 2.750215558825361,
+          "speedup_vs_head": 0.8436063511871523,
+          "faster": 0,
+          "delta_auc3": -1.3498938984450461,
+          "delta_depth_pp": 0.0727970962092046
+        },
+        "focus-hybrid": {
+          "first_s": 46.887030793214215,
+          "passes": 27.0,
+          "auc3": 86.27187600214472,
+          "depth_pct": 2.7454134250668067,
+          "speedup_vs_head": 0.8062933422424362,
+          "faster": 0,
+          "delta_auc3": -0.4813660417302401,
+          "delta_depth_pp": 0.0679949624506504
+        },
+        "focus-pool": {
+          "first_s": 35.66614253525622,
+          "passes": 27.0,
+          "auc3": 86.43552135791349,
+          "depth_pct": 2.8212579904713633,
+          "speedup_vs_head": 1.0599604577005914,
+          "faster": 5,
+          "delta_auc3": -0.3177206859614756,
+          "delta_depth_pp": 0.14383952785520693
+        },
+        "focus-grid4": {
+          "first_s": 44.09424953716807,
+          "passes": 26.8,
+          "auc3": 86.84872455765067,
+          "depth_pct": 2.682472307560336,
+          "speedup_vs_head": 0.8573612469403352,
+          "faster": 1,
+          "delta_auc3": 0.09548251377570693,
+          "delta_depth_pp": 0.005053844944179708
+        },
+        "focus-grid8": {
+          "first_s": 37.53256934368983,
+          "passes": 26.8,
+          "auc3": 86.60374927622945,
+          "depth_pct": 2.8495503152621584,
+          "speedup_vs_head": 1.0072505407211254,
+          "faster": 4,
+          "delta_auc3": -0.149492767645512,
+          "delta_depth_pp": 0.17213185264600206
+        }
+      },
+      "n": 5
+    }
+  },
   "cases": [
     {
       "scene": "ai_031_008",
