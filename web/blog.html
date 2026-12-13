@@ -39,7 +39,7 @@
         <a href="#gallery">3D reconstructions</a>
         <a href="#scaling">Speedup by view count</a>
         <a href="#loop">LoopMap preliminaries</a>
-        <a href="#sampling">Sampling by attention head</a>
+        <a href="#sampling">Speeding up cross-view attention</a>
         <a href="#attention">Explore attention maps</a>
         <a href="#hybrid">Can another iteration fix a missed match?</a>
         <a href="#fusion">Fusing GPU operations</a>
@@ -165,7 +165,12 @@
 
     <section class="chapter" id="sampling">
       <div class="prose">
-        <h2>Which attention heads need every patch?</h2>
+        <h2>Speeding up cross-view attention</h2>
+        <p>Some difficult scenes need all 32 iterations. How can we make each one cheaper?</p>
+        <p>In the 19 layers that match patches across photos, each patch compares itself with every patch in every photo. Going from 32 to 64 photos at the same resolution doubles both the number of patches looking for a match and the number of candidates each one considers. That means <strong>four times as many patch comparisons</strong> in every iteration.</p>
+        <p>We made cross-view attention <strong>sparse</strong>. Every patch still gets an update, but some heads compare it with only a sample of the candidates.</p>
+        <p>To isolate the speedup from attention, we fixed both methods at four iterations. Across 35 scenes with 64 photos each, mean reconstruction time on an H200 fell from <strong>4.01 to 2.64 seconds</strong>. That’s a <strong>1.52× speedup</strong> at a cost of 0.39 AUC@3 points.</p>
+        <h3>Which attention heads need every patch?</h3>
         <p>Some attention heads look for a precise match, like the same window corner in two photos. Others spread their attention over a large area, like a stretch of wall. The difference matters because each head updates a patch using a weighted average of what it finds.</p>
         <p>Skip the corner and a focused head can lose most of the evidence for its update. On the wall, many patches may carry similar information. A sample of them can give a broad head nearly the same average at a fraction of the cost.</p>
         <p>Select a patch in the first photo. Compare where <strong>Head 8</strong> puts most of its weight with the wider pattern in <strong>Head 5</strong>.</p>
@@ -222,7 +227,7 @@
       <div class="prose">
         <p>Sampling also changes the balance between patches and the 17 camera and register tokens in each photo. Those tokens carry information across views, so we keep all their connections. With fewer patches competing for attention, the 17 tokens can get too much weight.</p>
         <p>Each sampled patch represents eight candidates, so we <strong>multiply its weight by eight</strong> before normalizing all weights to sum to one. This restores the original balance exactly when the scores are equal. It cannot bring back a missing corner, which is why we keep the full search for focused heads.</p>
-        <p>Compared with full attention, sampling every head cost 18.31 AUC@3 points. Keeping the 55 heads at full resolution without correcting the weights cost 9.67 points. With both changes, the loss fell to <strong>0.39 points</strong> and four iterations ran <strong>1.52× faster</strong>.</p>
+        <p>Both choices mattered. Sampling every head cost 18.31 AUC@3 points compared with full attention. Keeping all candidates for the 55 focused heads without correcting the weights cost 9.67 points. With both changes, the loss fell to <strong>0.39 points</strong>.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
