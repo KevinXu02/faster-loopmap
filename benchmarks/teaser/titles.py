@@ -25,7 +25,7 @@ DEPTH_COLORS = (
     (7, 12, 36),
 )
 METHODS = ("loopmap", "faster")
-LABELS = ("LoopMap", "Faster LoopMap")
+LABELS = ("LoopMap", "Ours")
 
 
 @lru_cache
@@ -81,6 +81,7 @@ def chapter(shot, index, record):
     for i, (method, label) in enumerate(zip(METHODS, LABELS, strict=True)):
         rec = record["methods"][method]
         m = rec["metrics"]
+        count = rec["passes"][0]
         x0 = i * (WIDTH - PANEL_W)
         color = ACCENT if i else FG
         draw.ellipse((x0 + 36, 114, x0 + 50, 128), fill=color)
@@ -89,7 +90,7 @@ def chapter(shot, index, record):
             draw,
             x0 + 763,
             130,
-            f"{rec['passes'][0]} passes",
+            f"{count} iteration{'s' if count != 1 else ''}",
             21,
             "mono",
             MUTED,

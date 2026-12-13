@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How to accelerate LoopMap’s recurrent attention and decide when to stop.">
   <title>Making LoopMap faster</title>
-  <link rel="stylesheet" href="blog.css?v=seek">
-  <link rel="stylesheet" href="figures.css">
+  <link rel="stylesheet" href="blog.css?v=iteration">
+  <link rel="stylesheet" href="figures.css?v=iteration">
   <link rel="stylesheet" href="orbit.css">
   <link rel="stylesheet" href="scale.css">
-  <script defer src="scale-data.js?v=seek"></script>
-  <script defer src="scale.js"></script>
-  <script defer src="article-data.js?v=seek"></script>
+  <script defer src="scale-data.js?v=iteration"></script>
+  <script defer src="scale.js?v=iteration"></script>
+  <script defer src="article-data.js?v=iteration"></script>
   <script defer src="route-data.js"></script>
-  <script defer src="passes.js?v=seek"></script>
-  <script defer src="movie.js?v=seek"></script>
-  <script defer src="blog.js"></script>
-  <script defer src="comparisons.js?v=seek"></script>
-  <script defer src="figures.js?v=seek"></script>
+  <script defer src="passes.js?v=iteration"></script>
+  <script defer src="movie.js?v=iteration"></script>
+  <script defer src="blog.js?v=iteration"></script>
+  <script defer src="comparisons.js?v=iteration"></script>
+  <script defer src="figures.js?v=iteration"></script>
   <script defer src="orbit-data.js"></script>
   <script defer src="orbit.js"></script>
 </head>
@@ -33,20 +33,19 @@
       <a class="source" href="https://github.com/KevinXu02/faster-loopmap">Code</a>
       <details class="toc"><summary>Contents</summary><nav aria-label="Article sections">
         <a href="#film">Side-by-side video</a>
-        <a href="#passes">Inspect each pass</a>
+        <a href="#passes">By iteration</a>
         <a href="#scaling">Speedup by view count</a>
         <a href="#loop">What goes around the loop</a>
-        <a href="#selection">Which views matter?</a>
         <a href="#sampling">Sampling by attention head</a>
         <a href="#hybrid">Taking different paths by layer</a>
         <a href="#fusion">Fusing GPU operations</a>
         <a href="#cameras">Averaging cameras</a>
         <a href="#stopping">Knowing when to stop</a>
-        <a href="#solvers">Shortcuts that fell short</a>
         <a href="#together">The combined method</a>
         <a href="#startup">First-call costs</a>
         <a href="#results">What did we lose?</a>
         <a href="#total">Combined speedup</a>
+        <a href="#omitted">What we left out</a>
         <a href="#reproduce">Reproduce the experiments</a>
       </nav></details>
     </div>
@@ -67,21 +66,21 @@
   <article>
     <section class="prose watch" id="film">
       <h2>Watch the streets line up</h2>
-      <p>Can you trace a car’s 3.7 km drive from photos alone? We reran both models on the 1,024 photos in the <a href="https://facebookresearch.github.io/loopmap/#lc-kitti-1024">LoopMap demo</a> and saved every pass. The pale line shows where the car went. The colored line shows where each model thinks it went. Look for the gaps between them.</p>
-      <p><strong>LoopMap</strong> runs on the left. Our faster version runs on the right, labeled <strong>Ours</strong>. Each trip through all the photos counts as one <strong>pass</strong>. We call the number of passes <em>K</em>. The video compares the models at the same elapsed time. To compare the same pass, select <a href="#passes">Inspect each pass</a> and switch from K = 1 to K = 3.</p>
+      <p>Can you trace a car’s 3.7 km drive from photos alone? We ran both methods on the 1,024 photos in the <a href="https://facebookresearch.github.io/loopmap/#lc-kitti-1024">LoopMap demo</a> and saved every iteration. The pale line shows where the car went. The colored line shows where each model thinks it went. Look for the gaps between them.</p>
+      <p><strong>LoopMap</strong> runs on the left. Our faster version runs on the right, labeled <strong>Ours</strong>. Each time the model revisits the full set of photos, it completes one <strong>iteration</strong>. We use <em>K</em> to count iterations. The video compares the models at the same elapsed time. To compare the same iteration, select <a href="#passes">By iteration</a> and switch from K = 1 to K = 3.</p>
       <p><strong>Lower errors are better.</strong> Route error measures how far the predicted camera positions are from the real ones. Depth error measures how far off the estimated distances to surfaces are. <strong>Higher camera scores are better.</strong> They reward getting the angles between cameras right.</p>
     </section>
     <figure class="film" id="teaser">
       <div class="film-switch" id="passes">
         <button type="button" aria-controls="movie" aria-pressed="true">Timed video</button>
-        <button type="button" aria-controls="inspector" aria-pressed="false">Inspect each pass</button>
-        <a download="faster-loopmap.mp4" href="teaser.mp4?v=seek">Download MP4</a>
+        <button type="button" aria-controls="inspector" aria-pressed="false">By iteration</button>
+        <a download="faster-loopmap.mp4" href="teaser.mp4?v=iteration">Download MP4</a>
       </div>
       <div id="timed-film">
         <div class="movie-frame">
-          <video id="movie" playsinline muted controls preload="none" poster="poster.jpg?v=seek" aria-label="LoopMap and Ours, pass by pass, with synchronized stopwatches">
-            <source src="teaser.mp4?v=seek" type="video/mp4">
-            <a href="teaser.mp4?v=seek">Download the comparison video</a>
+          <video id="movie" playsinline muted controls preload="none" poster="poster.jpg?v=iteration" aria-label="LoopMap and Ours, iteration by iteration, with synchronized stopwatches">
+            <source src="teaser.mp4?v=iteration" type="video/mp4">
+            <a href="teaser.mp4?v=iteration">Download the comparison video</a>
           </video>
           <button id="movie-play" type="button" hidden aria-controls="movie">Play video</button>
         </div>
@@ -101,15 +100,15 @@
         </div>
         <div id="inspect-panels"></div>
         <div class="inspect-tools inspector-controls">
-          <button type="button" id="inspect-play">Play passes</button>
+          <button type="button" id="inspect-play">Play iterations</button>
           <div class="inspect-track">
-            <button type="button" id="inspect-prev" aria-label="Previous pass">−</button>
-            <input type="range" id="inspect-pass" aria-label="Pass number" min="1" max="32" step="1" value="1">
-            <button type="button" id="inspect-next" aria-label="Next pass">+</button>
+            <button type="button" id="inspect-prev" aria-label="Previous iteration">−</button>
+            <input type="range" id="inspect-pass" aria-label="Iteration number" min="1" max="32" step="1" value="1">
+            <button type="button" id="inspect-next" aria-label="Next iteration">+</button>
           </div>
           <output for="inspect-pass"></output>
         </div>
-        <div id="inspect-jumps" role="group" aria-label="Jump to a pass"></div>
+        <div id="inspect-jumps" role="group" aria-label="Jump to an iteration"></div>
         <p id="inspect-hint"></p>
       </div>
     </figure>
@@ -119,9 +118,9 @@
         <thead><tr><th scope="col">KITTI 00</th><th scope="col">Time ↓</th><th scope="col">Route error ↓</th><th scope="col">Camera score ↑</th><th scope="col">Depth error ↓</th></tr></thead>
         <tbody id="drive-final"></tbody>
       </table>
-      <p>LoopMap finished the first pass sooner, in 26.0 seconds against our 31.8. We pulled ahead on pass two. Doing less work on the middle passes saved almost six minutes over the full drive.</p>
+      <p>LoopMap finished the first iteration in 26.0 seconds. Our method took 31.8 seconds. We pulled ahead on iteration two. Doing less work on the middle iterations saved almost six minutes over the full drive.</p>
       <p>Our method placed the cameras slightly closer to their measured positions, reducing route error by 1.4 centimetres. LoopMap had the higher camera score by 0.27 points and the lower depth error by 0.025 percentage points. The last two predictions still disagreed, so we used only the final one.</p>
-      <p>More passes helped different measurements at different times. From pass 8 to 32, LoopMap’s route error fell from 2.58 to 2.38 metres, but its camera score dropped from 66.05 to 62.03. Getting the position of a camera right doesn’t guarantee that it points in the right direction.</p>
+      <p>More iterations helped different measurements at different times. From iteration 8 to 32, LoopMap’s route error fell from 2.58 to 2.38 metres, but its camera score dropped from 66.05 to 62.03. Getting the position of a camera right doesn’t guarantee that it points in the right direction.</p>
       <p>For the camera score, compare two photos. Did the model get the turn between them right? Did it place the second camera in the right direction from the first? We take the larger of the two angular errors. A perfect pair earns 100 points, a 2.5° error earns 50, and 5° or more earns zero. The mean over all pairs is called <strong>AUC@5</strong>.</p>
       <p>For depth, we check pixels where the car’s laser scanner measured distance. If a wall is 10 metres away and the model says 11, the error at that pixel is 10%.</p>
     </div>
@@ -133,39 +132,22 @@
       <figure class="wide" data-scale></figure>
       <div class="prose">
         <p id="scale-finding"></p>
-        <p>Why does the blue line dip at 64 views? At 50 views the original averaged 26.0 passes and ours used 18.8. At 64 views the gap narrowed to 24.6 versus 20.1. The stopping rule responds to the particular photographs it sees.</p>
-        <p>On the five TartanAir scenes at 64 views, both models needed all 32 passes. We still cut mean time from 42.29 to 22.33 seconds. Even when we cannot stop early, making each pass cheaper helps.</p>
+        <p>Why does the blue line dip at 64 views? At 50 views the original averaged 26.0 iterations and ours used 18.8. At 64 views the gap narrowed to 24.6 versus 20.1. The stopping rule responds to the particular photographs it sees.</p>
+        <p>On the five TartanAir scenes at 64 views, both models needed all 32 iterations. We still cut mean time from 42.29 to 22.33 seconds. Even when we cannot stop early, making each iteration cheaper helps.</p>
       </div>
     </section>
     <section class="chapter" id="loop">
       <div class="prose">
-        <h2>What changes on each pass?</h2>
+        <h2>What changes with each iteration?</h2>
         <p>Imagine two photos of an intersection. Each shows a similar window. Does it belong to the same building? The answer affects where the two cameras could have been. Better camera estimates, in turn, make it easier to tell which windows match.</p>
-        <p>LoopMap cuts each photo into little square tiles called <strong>patches</strong>. It describes each tile with a list of numbers called a <strong>token</strong>. On the first pass it compares tiles inside each photo and across photos. It does this 24 times, using a different pair of layers each time. A layer is one stage of the calculation.</p>
-        <p>Here is the loop. The model keeps the original descriptions, labeled <em>x</em>₀ below. It mixes them with the updated descriptions from the end of the previous pass, labeled <em>z</em>. It then runs the same 24 pairs of layers again. This lets the model revisit a bad match while keeping the original evidence.</p>
+        <p>LoopMap cuts each photo into little square tiles called <strong>patches</strong>. It describes each tile with a list of numbers called a <strong>token</strong>. On the first iteration it compares tiles inside each photo and across photos. It does this 24 times, using a different pair of layers each time. A layer is one stage of the calculation.</p>
+        <p>Here is the loop. The model keeps the original descriptions, labeled <em>x</em>₀ below. It mixes them with the updated descriptions from the end of the previous iteration, labeled <em>z</em>. It then runs the same 24 pairs of layers again. This lets the model revisit a bad match while keeping the original evidence.</p>
       </div>
       <figure class="wide" data-figure="loop"></figure>
       <div class="prose">
-        <p>What goes back into the loop is the model’s working memory, often called the <strong>latent state</strong>. The model has separate readouts for cameras and depth. We can ask for a camera estimate after each pass while waiting until the end to calculate depth for every pixel.</p>
-        <p>We can save time in two ways. Compare fewer tiles on each pass, or stop when the next pass is unlikely to help. To see what is at stake, start by changing only the number of passes.</p>
+        <p>What goes back into the loop is the model’s working memory, often called the <strong>latent state</strong>. The model has separate readouts for cameras and depth. We can ask for a camera estimate after each iteration while waiting until the end to calculate depth for every pixel.</p>
+        <p>We can save time in two ways. Compare fewer tiles on each iteration, or stop when the next iteration is unlikely to help. To see what is at stake, start by changing only the number of iterations.</p>
         <p>The method tables use the same 35 scenes with 64 photos each. Every timing is a fresh first call after loading. Speedup compares each row with the first row. <strong>AUC@3</strong> gives more credit to camera pairs with smaller angular errors, up to 3°. Higher is better. <strong>Depth error</strong> is the average percentage by which distances are off. Lower is better. Select <strong>Show changes</strong> for differences in percentage points.</p>
-      </div>
-      <figure class="wide comparison" data-comparison></figure>
-    </section>
-
-    <section class="chapter" id="selection">
-      <div class="prose">
-        <h2>Which photos help identify a window?</h2>
-        <p>To update a window tile, the model scores how well it matches each candidate. It gives more weight to some candidates than others, then uses their information to update its estimate. This weighted search is called <strong>attention</strong>. If ten candidates get 40% of the weight between them, they capture 40% of the attention.</p>
-        <p>At 512 × 288 pixels, one photo has 576 tiles, each 16 pixels wide and 16 pixels high. It also has a slot for its camera and 16 extra slots for temporary calculations, called <strong>registers</strong>. A search that can look everywhere in 96 photos has this many candidates per tile.</p>
-        <div class="formula">96 × (576 + 1 + 16) = 56,928 candidates</div>
-        <p>Double the number of photos and you get twice as many searches with twice as many candidates. Two papers suggested ways to save work. <a href="https://arxiv.org/abs/2605.23892">Good Token Hunting</a> inspired us to select fewer views. <a href="https://arxiv.org/abs/2509.02560">FastVGGT</a> suggested grouping similar tiles so they can share an update.</p>
-      </div>
-      <figure class="wide" data-figure="selection"></figure>
-      <div class="prose">
-        <p>We measured where the original model looked on 83 scenes and video clips. With 96 photos per scene, one shared set of 25 diverse photos captured <strong>27.96%</strong> of the weight on average. Letting each photo pick its 25 closest visual neighbors captured <strong>36.87%</strong>. That share grew in 82 of 83 scenes. At 64 views it rose from 41.12% to 50.54% and grew in every scene.</p>
-        <p>Would the neighbors still win if the shared set always included the photo asking the question? Yes. Keeping the budget at 25, they led by 7.37 percentage points at 96 views.</p>
-        <p>Then we actually restricted the search in five middle layers. This time we measured the finished reconstruction. Choosing neighbors took slightly longer than a full search. It also <strong>lowered the camera score in all 35 scenes</strong> compared with the shared set, from 83.63 to 19.37 on average. Picking only close neighbors can leave two photos with very different sets of landmarks. The test measures the damage, but it cannot tell us exactly which missing matches caused it.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
@@ -173,29 +155,29 @@
     <section class="chapter" id="sampling">
       <div class="prose">
         <h2>Which searches can we shorten?</h2>
-        <p>Imagine looking for the exact corner of a window versus the color of a wall. For the corner, skipping the right tile could ruin the match. For the wall, a few samples spread across the surface might be enough.</p>
-        <p>Each layer runs 16 searches in parallel. These are its <strong>attention heads</strong>. We checked the 19 layers that search across every photo, giving 304 searches to examine. Inspired by <a href="https://arxiv.org/abs/2509.07120">block-sparse attention</a>, we looked for searches that gave most of their weight to a small part of the scene.</p>
-        <p>We grouped tiles into blocks of 128 and found which blocks received the most attention. In a Berlin living room, 55 of the 304 searches gave more than 65% of their attention to the top fifth of the blocks. We let those 55 keep searching every tile. For the other searches, we sample roughly one tile in eight from each photo. In the window example, that cuts the list from 576 tiles per photo to about 72. Every photo still contributes.</p>
-        <p>There is one more safeguard. A tile looking for a match gets the shorter list. When the model updates a camera or one of its temporary storage slots, it can still look at <strong>every tile in every photo</strong>. These updates are cheap because there are only 17 such slots in a photo.</p>
+        <p>When LoopMap looks for a match, it compares a tile with other tiles and gives more weight to closer matches. This is called <strong>attention</strong>. Doubling the number of photos gives us twice as many tiles to update and twice as many places to look. That means about four times the work.</p>
+        <p>How much of that work can we skip? Finding a window corner might depend on one precise match. Estimating the color of a wall might take only a few samples. Each layer runs 16 searches in parallel, called <strong>attention heads</strong>. We checked all 304 heads in the 19 layers that compare tiles across photos.</p>
+        <p>Inspired by <a href="https://arxiv.org/abs/2509.07120">block-sparse attention</a>, we grouped tiles into blocks of 128. In a Berlin living room, 55 heads gave over 65% of their tile weight to the top fifth of the blocks. We let those heads keep checking every tile.</p>
+        <p>The other heads check roughly <strong>one tile in eight from every photo</strong>. A 512 × 288 photo contains 576 tiles of 16 × 16 pixels. We keep about 72. We still use every tile when updating the camera and the 16 temporary memory slots, called registers, that each photo carries.</p>
       </div>
       <figure class="wide" data-figure="head"></figure>
       <div class="prose">
         <p>Sampling also changes the balance of votes. Suppose eight tiles and one camera slot are equally useful. The tiles get eight ninths of the weight. Keep just one tile and they get only half. Giving the surviving tile eight votes restores the original balance. We call this <strong>weight correction</strong>.</p>
         <p>We kept the list of 55 fixed and tested it on <strong>94 other scenes and clips</strong>. Of those, 83 had enough photos to compare 16 through 96 views. On average, 48.3 of the 55 qualified again at 16 views and 49.0 at 96. The 36 outdoor clips averaged 49.5 at 96 views.</p>
         <p>That count misses a weakness. All 55 qualified on the TartanAir sequences at 96 views, but an average of 24.8 additional heads also needed close attention by our criterion. We still sample those heads.</p>
-        <p>With both safeguards, four passes ran <strong>1.54× faster</strong> than a full search on the same optimized GPU code. The camera score fell by 0.39 points. Sampling every head cost 18.31 points. Keeping the protected heads but dropping weight correction cost 9.68 points.</p>
+        <p>With both safeguards, four iterations ran <strong>1.54× faster</strong> than a full search on the same optimized GPU code. The camera score fell by 0.39 points. Sampling every head cost 18.31 points. Keeping the protected heads but dropping weight correction cost 9.68 points.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
 
     <section class="chapter" id="hybrid">
       <div class="prose">
-        <h2>Can a final full pass fix a shortcut?</h2>
+        <h2>Can a final full iteration fix a shortcut?</h2>
         <p>Instead of deciding separately for each head, we tried a rule for each layer. Early layers keep detail in the current photo and group similar tiles in other photos, following <a href="https://arxiv.org/abs/2610.37000">GPA-VGGT</a>. Four layers important for matching see every tile. The others sample a grid that shifts from photo to photo. We call this combination <strong>Hybrid</strong>.</p>
       </div>
       <figure class="wide" data-figure="hybrid"></figure>
       <div class="prose">
-        <p>A small detail skipped on an early pass might become important later. We gave Hybrid one more chance to see it by restoring every tile on the final pass. Both versions get four passes. A <strong>dense finish</strong> means the fourth pass does the full search. It recovered 1.66 camera points at a cost of about 0.32 seconds. We kept that final check in our method.</p>
+        <p>A small detail skipped on an early iteration might become important later. We gave Hybrid one more chance to see it by restoring every tile on the final iteration. Both versions get four iterations. A <strong>dense finish</strong> means the fourth iteration does the full search. It recovered 1.66 camera points at a cost of about 0.32 seconds. We kept that final check in our method.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
@@ -208,7 +190,7 @@
       <figure class="wide" data-figure="fusion"></figure>
       <div class="prose">
         <p>We used Triton, a tool for writing GPU programs, to combine those operations. The intermediate numbers stay close to the computation. This is called <strong>fusion</strong>. We also combine a multiplication with an addition and skip copying tiles through layers that only update the extra slots.</p>
-        <p>To isolate this change, we kept the same attention implementation and ran four passes with every tile. This saved about 0.19 seconds. Small changes in rounding can still affect a later pass.</p>
+        <p>To isolate this change, we kept the same attention implementation and ran four iterations with every tile. This saved about 0.19 seconds. Small changes in rounding can still affect a later iteration.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
@@ -217,12 +199,12 @@
       <div class="prose">
         <h2>When does averaging help?</h2>
         <p>If the model places a camera a little to the left and then a little to the right, the average may be closer. But if the path is still straightening out, the first guesses can pull the estimate back toward the wrong street.</p>
-        <p>Starting on pass three, we read out camera positions, directions and lens settings. At the end we walk backward through those estimates. We stop at the first large change and average only the recent estimates that agree. If the last estimate stands alone, we use it as it is.</p>
+        <p>Starting on iteration three, we read out camera positions, directions and lens settings. At the end we walk backward through those estimates. We stop at the first large change and average only the recent estimates that agree. If the last estimate stands alone, we use it as it is.</p>
       </div>
       <figure class="wide" data-figure="ensemble"></figure>
       <div class="prose">
-        <p>There is no built-in metre stick in the photos. One pass can describe a street twice as long as another. Before averaging, we put the first camera at the same origin, line up the axes and rescale both paths to the same size. Then we put the result back in the last pass’s units.</p>
-        <p>With a fixed budget of eight passes, the stable average gained 0.30 camera points for about 0.03 extra seconds. All three methods calculated pixel depths just once, at the end. Changing camera positions can still affect how those distances line up with the reference measurements.</p>
+        <p>There is no built-in metre stick in the photos. One estimate can make a street look twice as long as another. Before averaging, we put the first camera at the same origin, line up the axes and rescale both paths to the same size. Then we put the result back in the last iteration’s units.</p>
+        <p>With a fixed budget of eight iterations, the stable average gained 0.30 camera points for about 0.03 extra seconds. All three methods calculated pixel depths just once, at the end. Changing camera positions can still affect how those distances line up with the reference measurements.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
@@ -230,39 +212,27 @@
     <section class="chapter" id="stopping">
       <div class="prose">
         <h2>When can we stop?</h2>
-        <p>LoopMap checks how much its internal numbers changed since the previous pass. It measures the change for camera slots and image tiles separately, then adds them. When the total drops below 0.2, it stops. Otherwise it can keep going for up to 32 passes.</p>
-        <p>On passes five through eight, we also check whether camera positions, directions and lens settings have barely moved twice in a row. We allow an early exit only if the internal changes are small enough too. A camera that seems stuck while the rest of the scene is changing gets more time.</p>
+        <p>LoopMap checks how much its internal numbers changed since the previous iteration. It measures the change for camera slots and image tiles separately, then adds them. When the total drops below 0.2, it stops. Otherwise it can keep going for up to 32 iterations.</p>
+        <p>During iterations five through eight, we also check whether camera positions, directions and lens settings have barely moved twice in a row. We allow an early exit only if the internal changes are small enough too. A camera that seems stuck while the rest of the scene is changing gets more time.</p>
       </div>
       <figure class="wide" data-figure="gate"></figure>
       <div class="prose">
-        <p>On a separate 64-view accuracy test, 24 of 35 scenes used all 32 passes under the original rule. Adding the camera check let 11 scenes exit on camera stability. Seventeen still ran to the limit.</p>
+        <p>On a separate 64-view accuracy test, 24 of 35 scenes used all 32 iterations under the original rule. Adding the camera check let 11 scenes exit on camera stability. Seventeen still ran to the limit.</p>
         <div class="callout"><strong>Does averaging itself help?</strong> We compared the last camera prediction with the stable average while holding the stopping rule fixed. Using a 5° tolerance for this test, averaging improved the ScanNet++ camera score in 27 of 30 scenes, by 0.168 points on average. On TartanAir, two improved, two declined and one tied. The mean gain was just 0.014 points.</div>
-        <p>All 35 pairs stopped on exactly the same pass and produced identical raw depth maps. The evaluator estimates scale from the reconstructed point cloud, so changing the cameras can still shift the reported depth error slightly.</p>
+        <p>All 35 pairs stopped on exactly the same iteration and produced identical raw depth maps. The evaluator estimates scale from the reconstructed point cloud, so changing the cameras can still shift the reported depth error slightly.</p>
       </div>
       <div class="prose"><p>Back on the timing inputs, the middle row adds the early exit. The last row adds averaging too.</p></div>
-      <figure class="wide comparison" data-comparison></figure>
-    </section>
-
-    <section class="chapter" id="solvers">
-      <div class="prose">
-        <h2>Can we jump straight to the answer?</h2>
-        <p>If another pass gives exactly the same numbers back, the loop has reached a <strong>fixed point</strong>. Can we predict where that will happen? Aitken uses recent changes to estimate the next jump. Anderson mixes a few earlier guesses to make the next change smaller. Broyden learns how a change in the guess affects the next correction.</p>
-      </div>
-      <figure class="wide" data-figure="shortcuts"></figure>
-      <div class="prose">
-        <p>All three methods need to save and combine earlier estimates. That extra work pays off only if it lets the model skip enough passes. To test that, we used the original stopping rule with an eight-pass limit. We saw differences of at most 3% in mean time and no improvement in the mean camera score. We left these solvers out of our final method.</p>
-      </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
 
     <section class="chapter" id="together">
       <div class="prose">
         <h2>How the pieces fit together</h2>
-        <p>Our method begins with a full search. On the middle passes it samples tiles, protects the 55 focused searches and corrects the weights. It checks cameras from pass three. When either stopping rule fires, it spends one final pass searching every tile, still within the 32-pass budget. It averages the recent camera estimates that agree and computes depth once.</p>
+        <p>Our method begins with a full search. On the middle iterations it samples tiles, protects the 55 focused searches and corrects the weights. It checks cameras from iteration three. When either stopping rule fires, it spends one final iteration searching every tile, still within the 32-iteration budget. It averages the recent camera estimates that agree and computes depth once.</p>
       </div>
       <figure class="wide" data-figure="stack"></figure>
       <div class="prose">
-        <p>In this example the cameras settle on pass five, so pass six does the final check. That check costs time. On an easy scene, our method can even use more passes than LoopMap.</p>
+        <p>Here the cameras settle at iteration five, so iteration six does the final check. That check costs time. On an easy scene, our method can even use more iterations than LoopMap.</p>
         <p>We timed the complete method directly. The last two rows follow the same rules. Only the last one combines the GPU operations. Small numerical differences can change when they stop. The full combination took 9.82 seconds against 20.51, or <strong>2.09×</strong>. The independent 64-view run on the opening curve measured 2.04× with identical final predictions.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
@@ -273,7 +243,7 @@
         <p>Some layers keep four full searches, others keep ten. A GPU library called cuDNN can spend seconds preparing a plan for each of those sizes. If we only measure the second run, that cost disappears. We skip cuDNN for this part of the calculation and use FlashAttention where possible.</p>
         <p>Triton has its own setup cost. The first run builds two programs and saves them on disk. In our 245 fresh processes, all 490 requests reused those files. A new process did not have to rebuild them.</p>
       </div>
-      <div class="prose"><p>Both versions below reuse the saved programs. Changing how the GPU chooses an attention program reduced the first call from 13.74 to 9.82 seconds. It also changed the mean number of passes, so the whole difference cannot be attributed to setup.</p></div>
+      <div class="prose"><p>Both versions below reuse the saved programs. Changing how the GPU chooses an attention program reduced the first call from 13.74 to 9.82 seconds. It also changed the mean number of iterations, so the whole difference cannot be attributed to setup.</p></div>
       <figure class="wide comparison" data-comparison></figure>
       <details class="cache-trials wide"><summary>Inspect individual cache trials</summary>
       <figure class="wide case" aria-label="First inference timing across six measured inputs">
@@ -308,7 +278,7 @@
         </table>
       </figure>
       <div class="prose">
-        <p>ScanNet++ gained a little in all three metrics. On TartanAir, average depth error barely moved, yet the 3D points got worse. The largest loss in point accuracy was 2.14 percentage points, even though both models ran all 32 passes.</p>
+        <p>ScanNet++ gained a little in all three metrics. On TartanAir, average depth error barely moved, yet the 3D points got worse. The largest loss in point accuracy was 2.14 percentage points, even though both models ran all 32 iterations.</p>
         <p>For difficult inputs, keeping the full search and adding just the camera check and stable average was more conservative in this test. On TartanAir it raised mean pose AUC@5 by 0.065 points and reduced point error by 0.035 points. <a href="index.html#paired">Compare all four methods by dataset</a>.</p>
       </div>
     </section>
@@ -320,6 +290,38 @@
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
+    <div id="omitted">
+      <div class="prose"><h2>What we left out</h2></div>
+      <section id="selection">
+        <div class="prose">
+          <h3>Searching only similar photos</h3>
+          <p>We tried letting each photo search its 25 closest visual neighbors. Compared with using the same 25 diverse photos for everyone, the camera score fell from <strong>83.63 to 19.37</strong>. All 35 scenes got worse. The search also took slightly longer.</p>
+        </div>
+        <details class="wide experiment">
+          <summary>View selection and tile merging</summary>
+          <div class="prose">
+            <p>Why try this? In 83 scenes with 96 photos each, the nearest 25 captured 36.87% of the model’s attention, compared with 27.96% for a shared selection. This advantage held in 82 scenes. It failed to predict how well cameras would line up when we restricted the search in five layers.</p>
+            <p>The table compares four iterations on 64 photos per scene. We adapted photo selection from <a href="https://arxiv.org/abs/2605.23892">Good Token Hunting</a> and tried sharing one update across similar tiles following <a href="https://arxiv.org/abs/2509.02560">FastVGGT</a>.</p>
+          </div>
+          <figure class="wide" data-figure="selection"></figure>
+          <figure class="wide comparison" data-comparison></figure>
+        </details>
+      </section>
+      <section id="solvers">
+        <div class="prose">
+          <h3>Predicting where the loop will settle</h3>
+          <p>We tried three ways to predict a later state from earlier iterations. With an eight-iteration limit, all three changed mean time by less than 3%. None improved the mean camera score.</p>
+        </div>
+        <details class="wide experiment">
+          <summary>Aitken, Anderson and Broyden</summary>
+          <div class="prose">
+            <p>A <strong>fixed point</strong> is a state that stays the same after another iteration. Aitken uses recent changes to estimate how far to jump. Anderson combines past estimates to reduce the next change. Broyden estimates how the next correction depends on the current state.</p>
+          </div>
+          <figure class="wide" data-figure="shortcuts"></figure>
+          <figure class="wide comparison" data-comparison></figure>
+        </details>
+      </section>
+    </div>
     <section class="chapter" id="reproduce">
       <div class="prose">
         <h2>Try it on a room</h2>
@@ -335,13 +337,13 @@ faster-loopmap --method oneshot &#92;
       <summary>Methods and sources</summary>
       <p>For each of seven view counts, we divided the mean time for adaptive LoopMap by the mean time for our method on the same 35 inputs. Both ran once on the same H200 per pair in separate Python processes with Triton binaries cached. The first timer starts at CPU RGB with the model ready. The other includes launching Python, importing packages and loading weights. We kept all 245 pairs, including slow shared-storage reads. We excluded image I/O, saving outputs and rendering.</p>
       <p>The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/components.json">method comparisons</a> rerun the 64-view inputs in randomized method order on one GPU per scene. Each row uses the ratio of the baseline mean to its own mean. Pose AUC@3 integrates the fraction of relative camera pairs within angular thresholds up to 3°. Depth AbsRel uses one scale fitted to camera centers. The separate 64-view MapAnything table reports pose AUC@5 and point-cloud scaling.</p>
-      <p>Our <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/view-transfer.json">view selection test</a> gives equal weight to 30 ScanNet++ v2 scenes, five TartanAir v2 WB scenes and 48 SpatialVID-HQ clips. We sample two patch queries per image in five global blocks on each of four dense passes. We sum attention over all keys in selected views, including special tokens. The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/head-transfer.json">head test</a> adds 11 ETH3D scenes for 350 input sets in total. It scores the top fifth of 128-patch blocks by their share of patch attention, averaged over sampled queries and passes. The outdoor clips have no accuracy scores here.</p>
-      <p>For a camera exit, two consecutive changes must each stay below 0.15° RMS rotation, 0.005 normalized center motion and 0.005 change in log focal length. The latent residual must be at most 0.8 and cannot grow by more than 10% in a pass.</p>
+      <p>Our <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/view-transfer.json">view selection test</a> gives equal weight to 30 ScanNet++ v2 scenes, five TartanAir v2 WB scenes and 48 SpatialVID-HQ clips. We sample two patch queries per image in five global blocks on each of four dense iterations. We sum attention over all keys in selected views, including special tokens. The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/head-transfer.json">head test</a> adds 11 ETH3D scenes for 350 input sets in total. It scores the top fifth of 128-patch blocks by their share of patch attention, averaged over sampled queries and iterations. The outdoor clips have no accuracy scores here.</p>
+      <p>For a camera exit, two consecutive changes must each stay below 0.15° RMS rotation, 0.005 normalized center motion and 0.005 change in log focal length. The latent residual must be at most 0.8 and cannot grow by more than 10% in an iteration.</p>
       <p>The six-input cache test reports medians of three new processes per method. Empty-cache mode replaces the fused time with a single run that compiles both kernels. Changing GPUs, software or kernel code may require recompilation.</p>
       <p>We built on the <a href="https://arxiv.org/abs/2612.10865">LoopMap paper</a> and <a href="https://github.com/facebookresearch/loopmap/tree/c9000a8307def5920f118fdb3dc70438f164d3f6">released implementation</a>. The attention experiments adapt ideas from the papers linked above. The diagrams illustrate the mechanisms. The accompanying measurements come from separate probes and reconstruction runs.</p>
       <p>The accuracy table uses the released <a href="https://github.com/facebookresearch/map-anything/tree/b9e220cd778b8559e8a868a553bc6890e684ae94/benchmarking/dense_n_view">MapAnything dense N-view evaluator</a>. Its scale normalization uses the reconstructed point cloud. The timing curve uses 30 ScanNet++ v2 scenes and five TartanAir v2 WB scenes. We sampled 100 distinct images from each and used evenly spaced subsets. The 64-view accuracy experiment sampled directly at 64 views. ETH3D lacks 100 unique images per scene. The authors’ frozen 23-dataset TDX selections were unavailable. See the <a href="https://github.com/KevinXu02/faster-loopmap/tree/main/benchmarks">reproduction guide</a> for sampler offsets, timing boundaries and dataset revisions.</p>
-      <p>The drive uses left color frames from <a href="https://www.cvlibs.net/datasets/kitti/eval_odometry.php">KITTI odometry</a> sequence 00. We matched the 1,024 reference camera positions to the published viewer and reran both methods on the same frames. We fit one rotation, translation and scale per pass to align the two routes with the reference. Route error is the root mean square distance in 3D. Depth error uses the same scale and only pixels measured by the laser scanner. These are our own scores. The indoor clips use <a href="https://smerf-3d.github.io/#data">SMERF</a> and <a href="https://github.com/apple/ml-hypersim">Hypersim</a>. We aligned both reconstructions by the camera centers and applied the same viewing path and display filters. Indoor rotation error measures which way the cameras point. Travel error measures the direction between two camera locations. We report the median across pairs in degrees. SMERF depth uses sparse COLMAP observations. Hypersim has dense reference depth. The cover cuts away near walls and the ceiling for visibility.</p>
-      <p>The film uses one fresh process per method and scene. CUDA events mark each completed pass. The last timestamp includes final decoding and synchronization. Separate replays provided the intermediate point clouds. We checked their stopping histories and final predictions against the timed runs.</p>
+      <p>The drive uses left color frames from <a href="https://www.cvlibs.net/datasets/kitti/eval_odometry.php">KITTI odometry</a> sequence 00. We matched the 1,024 reference camera positions to the published viewer and reran both methods on the same frames. We fit one rotation, translation and scale per iteration to align the two routes with the reference. Route error is the root mean square distance in 3D. Depth error uses the same scale and only pixels measured by the laser scanner. These are our own scores. The indoor clips use <a href="https://smerf-3d.github.io/#data">SMERF</a> and <a href="https://github.com/apple/ml-hypersim">Hypersim</a>. We aligned both reconstructions by the camera centers and applied the same viewing path and display filters. Indoor rotation error measures which way the cameras point. Travel error measures the direction between two camera locations. We report the median across pairs in degrees. SMERF depth uses sparse COLMAP observations. Hypersim has dense reference depth. The cover cuts away near walls and the ceiling for visibility.</p>
+      <p>The film uses one fresh process per method and scene. CUDA events mark each completed iteration. The last timestamp includes final decoding and synchronization. Separate replays provided the intermediate point clouds. We checked their stopping histories and final predictions against the timed runs.</p>
     </details>
   </article>
 </main>

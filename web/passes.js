@@ -19,10 +19,10 @@
     const time=row=>row.seconds.at(-1);
     const last=row=>row.scores.at(-1);
     const ratio=(time(base)/time(fast)).toFixed(2);
-    id('drive-finding').innerHTML='After one pass, LoopMap’s route error was <strong>'+base.scores[0].ate_m.toFixed(2)+
-      ' metres</strong>. It fell to <strong>'+base.scores[2].ate_m.toFixed(2)+
-      ' metres</strong> by pass three. Both methods kept working for all '+base.scores.length+
-      ' passes. Overall, our method ran <strong>'+ratio+'× faster</strong>.';
+    id('drive-finding').innerHTML='LoopMap’s route error fell from <strong>'+base.scores[0].ate_m.toFixed(2)+
+      ' metres</strong> after the first iteration to <strong>'+base.scores[2].ate_m.toFixed(2)+
+      ' metres</strong> after the third. Both methods ran all '+base.scores.length+
+      ' iterations. Overall, our method ran <strong>'+ratio+'× faster</strong>.';
     id('drive-final').innerHTML=[base,fast].map((row,i)=>
       '<tr><th scope="row">'+names[i]+'</th><td>'+time(row).toFixed(1)+' s</td><td>'+
       last(row).ate_m.toFixed(2)+' m</td><td>'+last(row).auc5.toFixed(2)+'</td><td>'+
@@ -62,7 +62,7 @@
     }));
     viewer.classList.toggle('driving',road());
     id('inspect-hint').textContent=road()
-      ? 'Try passes 1 and 3. A better reconstruction has smaller errors ↓ and a higher camera score ↑.'
+      ? 'Compare iterations 1 and 3. A better reconstruction has smaller errors ↓ and a higher camera score ↑.'
       : 'Lower is better for all three errors. Rotation measures where the cameras point. Travel measures the direction between pairs of camera positions.';
     panels=keys.map((key,i)=>{
       const p=panel(i), img=p.querySelector('.pass-image');
@@ -92,14 +92,14 @@
     num=Math.max(1,Math.min(pass,count));
     slider.value=num;
     for(const btn of jumps.children)btn.setAttribute('aria-pressed',String(Number(btn.dataset.pass)===num));
-    viewer.querySelector('output').value='Pass '+num+' / '+count;
+    viewer.querySelector('output').value='Iteration '+num+' / '+count;
     prev.disabled=num===1;
     next.disabled=num===count;
     panels.forEach((p,i)=>{
       const data=track.methods[keys[i]];
       const n=road()?data.seconds.length:data.length;
       const k=Math.min(num,n)-1;
-      p.querySelector('.pass-name span').textContent='Pass '+(k+1)+(k+1===n?' · Done':'');
+      p.querySelector('.pass-name span').textContent='Iteration '+(k+1)+(k+1===n?' · Done':'');
       const img=p.querySelector('.pass-image');
       let time,values;
       if (road()) {
@@ -136,7 +136,7 @@
   id('inspect-panels').addEventListener('pointermove',focus);
   id('inspect-panels').addEventListener('pointerdown',focus);
   zoom.addEventListener('click',()=>setZoom(!zoomed));
-  function stop(){clearInterval(timer);timer=null;play.textContent='Play passes';}
+  function stop(){clearInterval(timer);timer=null;play.textContent='Play iterations';}
   function mode(inspect){
     buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===Number(inspect))));
     viewer.hidden=!inspect;

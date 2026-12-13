@@ -7,10 +7,10 @@
   <title>Faster LoopMap · 逐数据集评测</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="scale.css">
-  <script src="scale-data.js?v=seek" defer></script>
-  <script src="scale.js" defer></script>
+  <script src="scale-data.js?v=iteration" defer></script>
+  <script src="scale.js?v=iteration" defer></script>
   <script src="data.js" defer></script>
-  <script src="app.js?v=seek" defer></script>
+  <script src="app.js?v=iteration" defer></script>
 </head>
 <body>
 <header>
@@ -61,7 +61,7 @@
       <p>30 个 ScanNet++ v2 和 5 个 TartanAir v2 WB 场景，各从 100 张不同的图像中等间距取样。每档取原版平均耗时除以 Ours 平均耗时。首次推理从 CPU 上的图像到同步后的三维结果，含启动的曲线另计 Python 启动、依赖导入和加载权重。两者均不含读图、写盘、渲染。Triton 缓存命中，不预热模型。</p>
       <p>两种方法在同一张 GPU 上各启动一个新进程，上限都是 32 轮。曲线下方可展开查看平均轮数、相机 AUC@3 和深度 AbsRel。这里的深度按每条相机轨迹拟合单个尺度。</p>
       <h3>MapAnything · Dense N-view</h3>
-      <p>采用 <a href="https://github.com/facebookresearch/map-anything/blob/b9e220cd778b8559e8a868a553bc6890e684ae94/bash_scripts/benchmark/dense_n_view/vggt_omega.sh">VGGT-Ω 配置</a>。相机列使用 MapAnything 的 AUC@5 和轨迹误差。ATE 显示 RMSE × 100，Ray 为角度误差。深度和点图分别显示相对误差与 1.03 阈值内点率，均为百分数。评测按点云对尺度进行归一化，改变相机也可能影响深度分数。</p>
+      <p>采用 <a href="https://github.com/facebookresearch/map-anything/blob/b9e220cd778b8559e8a868a553bc6890e684ae94/bash_scripts/benchmark/dense_n_view/vggt_omega.sh">VGGT-Ω 配置</a>。相机列使用 MapAnything 的 AUC@5 和轨迹误差。AUC@5 按 1° 分箱，平移方向不区分正负。ATE 显示对齐后相机中心距离的均值 × 100，Ray 为角度误差。深度和点图分别显示相对误差与 1.03 阈值内点率，均为百分数。评测按点云对尺度进行归一化，改变相机也可能影响深度分数。</p>
       <p>64 视图配对评测直接采样，每场景一组，四种方法的图像和顺序相同。加速曲线从 100 张图像中抽取子集，输入与配对评测不同。</p>
       <p>其余计时表从 GPU 上已就绪的 RGB 到完成相机、深度和三维点预测，两端同步。各进程每种分辨率的首次调用只计入精度。速度比为当前组原版总计时除以对应方法总计时。场景样本少时，较小的耗时差可能来自测量波动。不同视图数可能出现重复图像。</p>
       <h3>SMERF 与 Hypersim</h3>

@@ -29,7 +29,7 @@
     path('M0 0L-11 -17L11 -17Z M-11 -17L-7 -22H7L11 -17',c,1.5) + dot(0,0,2.7,c) + '</g>';
 
   // The feedback state and the retained decoder features leave the same
-  // stack on separate paths. Only the first pass bypasses the projection.
+  // stack on separate paths. The first iteration skips the projection.
   function loop(stage) {
     const first = stage===0, feedback = stage===1, test = stage===2, stop = stage===3;
     const state = '#a5441f';
@@ -45,13 +45,13 @@
       text(83.5,31,'Input features x₀',active ? blue : ink,15,650) +
       text(83.5,48,'Built once',grey,14) +
       wire('M156 40H214',219,40,0,first) +
-      text(187,31,'Pass 1',first ? blue : grey,13.5,600) +
+      text(187,31,'k = 1',first ? blue : grey,13.5,600) +
       wire('M84 59V78',84,82,90,feedback) +
 
       panel(12,83,143,36,feedback,state) +
       text(83.5,106,'Mix x₀ and zₖ',feedback ? state : ink,16,650) +
       wire('M156 100H214',219,100,0,feedback,state) +
-      text(187,90,'Pass k+1',feedback ? state : grey,13.5,600) +
+      text(187,90,'k + 1',feedback ? state : grey,13.5,600) +
 
       rect(220,12,168,101,active ? ink : ash,6) +
       text(304,33,'24 pairs of layers',active ? white : ink,16,650) +
@@ -59,7 +59,7 @@
       all(24,j=>rect(233+6*j,61,4,9,active ? '#8bb1ff' : '#9eacc0',1) +
                 rect(233+6*j,73,4,9,active ? '#f3b385' : '#9eacc0',1)) +
       (first ? '<g data-sweep>'+rect(233,61,4,21,white,1)+'</g>' : '') +
-      text(304,102,'Reused on each pass',active ? white : grey,13.5) +
+      text(304,102,'Reused each iteration',active ? white : grey,13.5) +
 
       // The final cross-view stream feeds both the next input and the test.
       (latent ? flow('M240 113V136Q240 145 231 145H184',state) :
@@ -87,17 +87,17 @@
 
   const figures = {
     loop: {
-      name:'How LoopMap revises its estimates across passes',
+      name:'How LoopMap refines its estimates with each iteration',
       draw:loop,
       animate(i,root,t) {
         const pair = Math.floor(24*(3*t/(2*Math.PI)%1));
         root.querySelector('[data-sweep]').setAttribute('transform',`translate(${pair*6} 0)`);
       },
       steps:[
-        ['First pass','LoopMap turns each small image tile (a patch) into a list of numbers (a token). It builds the input x₀ once. On pass 1, each of 24 pairs of layers looks for matches within a photo, then across photos.'],
-        ['Next pass','The letter k counts passes. After pass k, the last layer to compare photos returns its working memory, zₖ. The model mixes those numbers with the original x₀. The same 24 pairs of layers run again.'],
-        ['Check progress','From pass 2, measure how much the numbers in each token changed (root mean square error, RMSE). Add the averages for camera tokens, which describe viewpoints, and patch tokens. Skip the spare memory slots (registers).'],
-        ['Read the result','When the total change falls below 0.2 or k reaches 32, the loop stops. LoopMap uses that pass’s saved features once to estimate where each camera was, which way it faced and the depth at each pixel.']
+        ['First iteration','LoopMap turns each small image tile (a patch) into a list of numbers (a token). It builds the input x₀ once. In the first iteration (k = 1), each of 24 pairs of layers looks for matches within a photo, then across photos.'],
+        ['Next iteration','The letter k counts iterations. After iteration k, the last layer to compare photos returns its working memory, zₖ. The model mixes those numbers with the original x₀ and runs the same 24 pairs of layers again.'],
+        ['Check progress','Starting with iteration 2, measure how much the numbers in each token changed (root mean square error, RMSE). Add the averages for camera tokens, which describe viewpoints, and patch tokens. Skip the spare memory slots (registers).'],
+        ['Read the result','When the total change falls below 0.2 or k reaches 32, the loop stops. LoopMap uses the features saved in the final iteration to estimate where each camera was, which way it faced and the depth at each pixel.']
       ]
     }
   };
@@ -114,7 +114,7 @@
       ['New scenes','We repeated the focus test on 83 scenes at each photo count. Blue shows how many of the original 55 heads still qualified on average. Orange counts extra heads that qualified outside the list.']
     ],
     draw(i) {
-      if (i===4) return text(200,26,'How many heads pass the same test?',ink,16,650) +
+      if (i===4) return text(200,26,'How many heads meet the threshold?',ink,16,650) +
         text(26,54,'Photos',grey,13,600,'start') + text(127,54,'Kept from 55',blue,13,600) +
         text(336,54,'Outside list',orange,13,600) +
         all(MEASURED.overlap.length,j=>{
@@ -217,10 +217,10 @@
       ['Group tiles','Early layers keep every tile in the photo looking for matches. Green dots summarize similar tiles from each photo, including that one. Larger groups have more influence. Orange camera and memory slots stay separate.'],
       ['Shift the grid','Keep every tile in the first photo. In the others, keep a 3 × 3 square in each 4 × 4 region before layer 18, then in each 5 × 5 region. Shift the square between photos so different details survive.'],
       ['Keep detail','The four blue marks show where we keep every tile to protect fine matches. These are layers 12, 13, 15 and 16, counting from zero. The five orange layers only exchange camera and memory information.'],
-      ['Final check','Once the model is ready to stop, give it one more pass. All 19 layers that compare image tiles across photos can check every tile again. We count this last pass toward the limit.']
+      ['Final check','Once the model is ready to stop, give it one more iteration. All 19 layers that compare image tiles across photos can check every tile again. This last iteration counts toward the limit.']
     ],
     draw(i) {
-      const titles = ['Keep the detail in one photo','Shift the sample across photos','Protect four layers from sampling','Final pass · check every tile'];
+      const titles = ['Keep the detail in one photo','Shift the sample across photos','Protect four layers from sampling','Final iteration · check every tile'];
       return text(200,25,titles[i],ink,16,650) +
         all(3,f=>{
           const x=20+125*f, exact = i>=2 || (i===0 ? f===1 : f===0);
@@ -247,8 +247,8 @@
     steps:[
       ['Two programs','A small program on the GPU is called a kernel. Here the first puts search requests and candidate descriptions on a common scale. The second reads those numbers back from GPU memory to add position information.'],
       ['Join the steps','One program does both jobs. It rescales the numbers, then rotates pairs of them as needed to record where each tile sits. It uses 32-bit arithmetic (FP32) and stores the results in 16 bits (BF16).'],
-      ['Scale and add','A layer suggests an update to the current numbers. One GPU program multiplies the update by a scale and adds it to the old numbers. Small differences in rounding can grow over repeated passes.'],
-      ['Skip a copy','Five layers compare only camera and memory slots across photos. We send the orange dots directly to those layers. The blue image tiles can pass through unchanged, saving a copy of the whole grid.'],
+      ['Scale and add','A layer suggests an update to the current numbers. One GPU program multiplies the update by a scale and adds it to the old numbers. Small rounding differences can grow with each iteration.'],
+      ['Skip a copy','Five layers compare only camera and memory slots across photos. We send the orange dots directly to those layers. The blue image tiles stay in place, so we avoid copying the whole grid.'],
       ['Reuse code','Preparing GPU code takes time. We tell the program the input size when it runs, so it can handle several image sizes without rebuilding. The --no-fuse option runs separate PyTorch operations.'],
       ['First run','Each blue bar is a head, one independent search for matches. Different group sizes can make the GPU library cuDNN plan each search separately. We skip this setup and use FlashAttention when available.']
     ],
@@ -272,7 +272,7 @@
                    all(6,k=>dot(30+271*j+k*13,90,4.6,orange,wave(k+j)))) +
         flow('M103 90H146 M254 90H293',orange) + arrow(294,90,0,orange) +
         box(146,70,108,40,'Attention',clay,'#973f1d') +
-        flow('M103 142H293') + arrow(294,142) + text(200,165,'Tiles pass through',grey,13) +
+        flow('M103 142H293') + arrow(294,142) + text(200,165,'Tiles stay unchanged',grey,13) +
         text(64,202,'Input') + text(334,202,'Output');
       if (i===2) return text(200,29,'Scale and add in one operation',ink,16,650) +
         box(20,61,100,41,'Old numbers',ash,ink) + box(20,127,100,41,'Update',sky) +
@@ -290,7 +290,7 @@
              text(200,116,'Copy','#a84518',13)) +
         flow('M76 88V137 M324 138V89') + arrow(76,138,90) + arrow(324,88,-90) +
         box(50,140,120,41,'Rescale',blue,white) + box(230,140,120,41,'Add position',blue,white) +
-        text(200,217,i?'Pass the numbers straight to the next step':'Write to memory, then read it back',grey);
+        text(200,217,i?'Send the numbers directly to the next step':'Write to memory, then read it back',grey);
     }
   };
 
@@ -306,14 +306,14 @@
   figures.ensemble = {
     name:'Camera averaging and a single depth prediction',
     steps:[
-      ['Track cameras','Each curve shows one guess at the camera path, with a dot for each photo. The camera head is the part of LoopMap that makes these guesses. Here we run it on passes 3 through 8.'],
+      ['Track cameras','Each curve shows one guess at the camera path, with a dot for each photo. The camera head is the part of LoopMap that makes these guesses. Here we run it in iterations 3 through 8.'],
       ['Line them up','Two paths can describe the same walk at different sizes and angles. Use the first camera to align directions. Center the paths and match their sizes. Average the cameras, then restore the scale of the final path.'],
-      ['Check agreement','Start at pass 8 and walk backward until camera position, direction or zoom changes too much. Here passes 6–8 agree. If 7 and 8 disagree, use 8 alone.'],
-      ['Depth once','Only pass 8 estimates depth at every pixel. The camera tells us which way to look, and depth tells us how far into the scene to go. Changing the camera can move a 3D point even when depth stays the same.']
+      ['Check agreement','Start at iteration 8 and walk backward until camera position, direction or zoom changes too much. Here iterations 6–8 agree. If 7 and 8 disagree, use 8 alone.'],
+      ['Depth once','Only iteration 8 estimates depth at every pixel. The camera tells us which way to look, and depth tells us how far into the scene to go. Changing the camera can move a 3D point even when depth stays the same.']
     ],
     draw(i) {
       if (i===3) {
-        return text(200,26,'Estimate depth only on pass 8',ink,16,650) +
+        return text(200,26,'Estimate depth only in iteration 8',ink,16,650) +
           passRibbon(8,[6,7,8],43,true) +
           flow('M269 75V91H127V111') + arrow(127,111,90) +
           flow('M361 75V101H274V111',orange) + arrow(274,111,90,orange) +
@@ -321,7 +321,7 @@
           flow('M127 152V165H200V181 M276 152V165H200',grey) + arrow(200,184,90,grey) +
           box(134,185,132,36,'3D points',ink,white);
       }
-      return text(200,26,['One path estimate per pass','Paths lined up at the same scale','Keep the last paths that agree'][i],ink,16,650) +
+      return text(200,26,['One path estimate per iteration','Paths lined up at the same scale','Keep the last paths that agree'][i],ink,16,650) +
         passRibbon(8,i===2?[6,7,8]:[3,4,5,6,7,8],43) +
         all(6,j=>{
           const points = Array.from({length:8},(_,k)=>{
@@ -342,10 +342,10 @@
   figures.gate = {
     name:'Stopping rules on 35 scenes with 64 views each',
     steps:[
-      ['LoopMap','Each bar tracks one of 35 scenes, with 64 photos per scene. Its height is the number of times LoopMap ran the loop (K). Bars that reach 32 used every allowed pass. Follow the same bars across the next steps.'],
-      ['Camera check','On passes 5–8 we can also stop if the cameras barely move twice in a row and the internal numbers change little enough. Gray shows passes saved. Here we use only the last camera estimate.'],
-      ['Average','Keep the stopping pass fixed and average the final camera estimates that agree. AUC@5 rewards camera pairs with small angular errors, measured up to 5°. Blue shows gains over the last estimate alone. Orange shows losses.'],
-      ['Ours','We search fewer tiles in the middle passes and check all tiles again at the end. Gray shows passes saved compared with LoopMap. Orange shows extra passes. Two bars of equal height can still take different times.']
+      ['LoopMap','Each bar tracks one of 35 scenes, with 64 photos per scene. Its height shows how many iterations LoopMap ran (K). Bars that reach 32 used the full budget. Follow the same bars across the next steps.'],
+      ['Camera check','In iterations 5–8 we can also stop if the cameras barely move twice in a row and the internal numbers change little enough. Gray shows iterations saved. Here we use only the last camera estimate.'],
+      ['Average','Stop at the same iteration and average the final camera estimates that agree. AUC@5 rewards camera pairs with small angular errors, measured up to 5°. Blue shows gains over the last estimate alone. Orange shows losses.'],
+      ['Ours','We search fewer tiles in the middle iterations and check all tiles again at the end. Gray shows iterations saved compared with LoopMap. Orange shows extra iterations. Two bars of equal height can still take different times.']
     ],
     draw(i) {
       const rows = MEASURED.gates, changes = i===2;
@@ -353,7 +353,7 @@
       const ticks = changes ? [-.2,0,.2,.4,.6] : [0,8,16,24,32];
       const first=44, dx=9.55;
       const x = j=>first+j*dx+(j>=30?6:0);
-      const metric = changes?'Camera score change (AUC@5 points)':'Passes per scene';
+      const metric = changes?'Camera score change (AUC@5 points)':'Iterations per scene';
       return text(200,25,metric,ink,16,650) +
         ticks.map(k=>path('M40 '+y(k)+'H386',k===0?grey:line,1) +
           text(33,y(k)+4,(k>0&&changes?'+':'')+k,grey,12,550,'end')).join('') +
@@ -370,17 +370,17 @@
   };
 
   figures.stack = {
-    name:'An example of finishing after six passes',
+    name:'An example of finishing after six iterations',
     steps:[
-      ['Full search','Each column is one trip through the loop. White squares show the tiles available for matching. Start with all tiles so the model can find the same window in distant photos. We combine GPU operations on every pass.'],
-      ['Sample tiles','On passes 2–5, heads that rely on a few precise matches still search every tile. The others search a sample and give each sampled tile extra weight. From pass 3 we also estimate the cameras.'],
-      ['Request a stop','Here the cameras settle by pass 5. A change below 0.2 in the model’s internal numbers can also trigger the last pass. If neither test succeeds, we save pass 32 for that final check.'],
-      ['Final check','On pass 6 every tile can look for matches everywhere again. Estimate depth just once. Average the final run of camera estimates that agree. If the cameras jump on the last pass, use that pass alone.']
+      ['Full search','Each column shows one iteration. White squares show the tiles available for matching. Start with all tiles so the model can find the same window in distant photos. We combine GPU operations in every iteration.'],
+      ['Sample tiles','In iterations 2–5, heads that rely on a few precise matches still search every tile. The others search a sample and give each sampled tile extra weight. We start estimating cameras in iteration 3.'],
+      ['Request a stop','Here the cameras settle by iteration 5. A change below 0.2 in the model’s internal numbers can also trigger the final iteration. If neither test succeeds, we reserve iteration 32 for that final check.'],
+      ['Final check','In iteration 6 every tile can look for matches everywhere again. Estimate depth just once. Average the final camera estimates that agree. If the cameras jump in the last iteration, use only the newest estimate.']
     ],
     draw(i) {
       const through = [1,4,5,6][i], x = j=>119+47*j;
       return text(200,26,'How an early exit works',ink,15,650) +
-        text(16,57,'Pass',grey,13,600,'start') +
+        text(16,57,'Iteration',grey,13,600,'start') +
         all(6,j=>{
           const c = j===0 || j===5 ? ink : blue, on = j<through;
           return text(x(j),57,j+1,on?c:grey,14,650) +
@@ -401,9 +401,9 @@
   figures.shortcuts = {
     name:'Four ways to change the path to a fixed point',
     steps:[
-      ['Usual step','Imagine two numbers hold everything the model knows. They set the position of a dot. Each pass shrinks them at different rates. At the green ring another pass leaves the dot still. That is a fixed point.'],
+      ['Usual step','Imagine two numbers hold everything the model knows. They set the position of a dot. Each iteration shrinks them at different rates. At the green ring the next iteration leaves the dot still. That is a fixed point.'],
       ['Aitken','Watch how the last two moves changed in size and direction. Aitken uses them to estimate how much farther to go along the latest direction. A longer step may help one coordinate more than the other.'],
-      ['Anderson','Anderson mixes recent results to find a point that would barely move on the next pass. Three results are enough to reach the ring in this simple example. A real model can miss.'],
+      ['Anderson','Anderson mixes recent results to find a point that would barely move in the next iteration. Three results are enough to reach the ring in this simple example. A real model can miss.'],
       ['Broyden','Broyden watches how the model’s suggested move changes after one step. It uses that change to work backward from the goal and predict a better next move.'],
       ['Average states','The orange dot averages the first three positions and falls behind the latest one. Here each position stands for the model’s internal numbers, or latent state. Our camera average uses the predicted cameras.']
     ],
@@ -431,7 +431,7 @@
         dot(352,59,8,'none',`stroke="${teal}" stroke-width="2"`) +
         (i===4?all(3,j=>flow(`M${pathPts[j]}L${p}`,orange)):flow(`M${from}L${p}`,blue)) +
         dot(...p,5.8,i===4?orange:blue,pulse) +
-        text(200,222,['Run one more pass','Take a longer step','Combine three recent results','Learn from the previous step','Average the first three positions'][i],i===4?'#9e421a':blue,14,650);
+        text(200,222,['Run one more iteration','Take a longer step','Combine three recent results','Learn from the previous step','Average the first three positions'][i],i===4?'#9e421a':blue,14,650);
     }
   };
 

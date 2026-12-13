@@ -28,7 +28,7 @@ python -m benchmarks.report runs/full runs/mapanything.json
 
 The 66 jobs can run independently. For the reference run the first wave used the uncached loader. Subsequent processes reused deterministic ETH3D frame decodes per worker. The cached and direct loader paths produced identical tensors on two four-view and two 32-view office samples. Use `python -m benchmarks.evaluate` directly to bypass the cache.
 
-The adapter passes unnormalized RGB to LoopMap. The upstream code handles valid masks, point-cloud scale normalization, depth, pose AUC, ATE and ray scoring. The metric-scale column is omitted because LoopMap outputs have arbitrary scale. Report aggregation pools raw samples per dataset, averages the three datasets equally, then averages the eight view counts equally. The report checks per-set image order, model and scorer hashes, full coverage and agreement with upstream shard summaries. Each process skips its first call at each resolution for timing. Quality uses every set.
+The adapter supplies unnormalized RGB to LoopMap. The upstream code handles valid masks, point-cloud scale normalization, depth, pose AUC, ATE and ray scoring. The metric-scale column is omitted because LoopMap outputs have arbitrary scale. Report aggregation pools raw samples per dataset, averages the three datasets equally, then averages the eight view counts equally. The report checks per-set image order, model and scorer hashes, full coverage and agreement with upstream shard summaries. Each process skips its first call at each resolution for timing. Quality uses every set.
 
 ## First-call speed by view count
 
@@ -38,7 +38,7 @@ Use the same data release, checkpoint and environments as above. Prepare the inp
 python -m benchmarks.scale_inputs --data-root "$DATA" --output runs/scale-inputs
 ```
 
-Switch to the inference environment. Use a persistent Triton cache compatible with your GPU and software. Each pair runs on one GPU. The reference run used seven input preparation workers followed by 16 GPU workers. To parallelize either step, pass `--shards N --index i` once per worker for every index from zero through N−1. The commands below also work serially.
+Switch to the inference environment. Use a persistent Triton cache compatible with your GPU and software. Each pair runs on one GPU. The reference run used seven input preparation workers followed by 16 GPU workers. To parallelize either step, specify `--shards N --index i` once per worker for every index from zero through N−1. The commands below also work serially.
 
 ```bash
 export TRITON_CACHE_DIR="$HOME/.triton/cache"
@@ -47,7 +47,7 @@ python -m benchmarks.scale --input runs/scale-inputs --output runs/scale --check
 python -m benchmarks.scale_report --source runs/scale --inputs runs/scale-inputs
 ```
 
-At each of 16, 24, 32, 50, 64, 80 and 100 views, select the indices from `np.rint(np.linspace(0, 99, views))` in order. Upstream adaptive LoopMap and our fused method share the input tensors and a 32-pass limit. Each method goes first on 17 or 18 of the 35 scenes at each size. With 16 workers the order stays constant within each worker. The driver launches a new process per timed reconstruction. On a cache miss, a separate process seeds the cache and the timed process must then record both kernel hits. There are no model warmup calls within timed processes.
+At each of 16, 24, 32, 50, 64, 80 and 100 views, select the indices from `np.rint(np.linspace(0, 99, views))` in order. Upstream adaptive LoopMap and our fused method share the input tensors and a 32-iteration limit. Each method goes first on 17 or 18 of the 35 scenes at each size. With 16 workers the order stays constant within each worker. The driver launches a new process per timed reconstruction. On a cache miss, a separate process seeds the cache and the timed process must then record both kernel hits. There are no model warmup calls within timed processes.
 
 The first timer runs from CPU RGB with weights loaded through synchronized GPU cameras, depth and world points. The second adds process launch, imports and model loading. Both exclude loading RGB files, saving predictions, scoring and rendering. We do not flush filesystem caches. Each method runs once per matched input. The report checks scene coverage, image order, exact RGB hashes against the prepared inputs, devices, timers and cache events before writing [the summary](../results/scale.json), [individual pairs](../results/scale-pairs.json) and the website data. Use a fresh directory when changing the checkpoint or code, since the driver skips completed pairs.
 
@@ -69,7 +69,7 @@ python -m benchmarks.components_report --source runs/components \
 
 Indices may run in parallel. The report checks the image hashes and the two reference outputs against the original sweep. The local scores use camera AUC@3 and mean relative depth error after scaling by camera centers. Each scene has equal weight. Each method table divides the mean first-row time by the mean for each alternative.
 
-The [independent MapAnything test](GATE.md) draws 64 views directly and uses the released dense evaluator. The [comparison film and inspector](teaser/README.md) require separate per-pass captures. Regenerate `web/article-data.js` with `python -m web.article` after all reports are ready.
+The [independent MapAnything test](GATE.md) draws 64 views directly and uses the released dense evaluator. The [comparison film and inspector](teaser/README.md) require separate per-iteration captures. Regenerate `web/article-data.js` with `python -m web.article` after all reports are ready.
 
 ## Camera transfer and hard cases
 
@@ -106,7 +106,7 @@ done
 python -m benchmarks.hard_report runs/camwai runs/ext runs/camera-adaptive.json
 ```
 
-Here `last` is the original fixed-pass model. `adaptive` uses its default latent cutoff. Both adaptive ensemble variants use only a stable suffix. The fused one enables dense Triton operators. The final sharded comparison skips the first call in each scene for all three methods, leaving nine timed calls. The original hard comparison skips the first call of each resolution, leaving ten. Both score all twelve groups. Fixed-policy measurements correspond to commit `86f55c0`. The later optional adaptive path changes the ensemble file hash.
+Here `last` is the original fixed-iteration model. `adaptive` uses its default latent cutoff. Both adaptive ensemble variants use only a stable suffix. The fused one enables dense Triton operators. The final sharded comparison skips the first call in each scene for all three methods, leaving nine timed calls. The original hard comparison skips the first call of each resolution, leaving ten. Both score all twelve groups. Fixed-policy measurements correspond to commit `86f55c0`. The later optional adaptive path changes the ensemble file hash.
 
 ## SMERF and Hypersim
 
@@ -140,7 +140,7 @@ The seven traversal, density and extent combinations and two orders follow the d
 
 Use graph radius ≥7 to define the hard subset. Keep only rotation error for pairs closer than the median camera radius times tan(0.5°). The far subset includes ties at the 90th percentile of unweighted hop distance. Camera-only traces contain 32 predictions and 31 latent transitions each. The first transition below 0.2 defines the adaptive endpoint. These traces supply no depth scores or timings.
 
-## Fixed-pass runtime
+## Fixed-iteration runtime
 
 ```bash
 for method in dense head hybrid
@@ -150,7 +150,7 @@ do
 done
 ```
 
-This uses the [upstream synthetic timing harness](https://github.com/facebookresearch/loopmap/blob/c9000a8307def5920f118fdb3dc70438f164d3f6/docs/benchmarks.md) with four passes at 624 × 416. It disables early stopping and intermediate camera probes. Shape-specific cold-start costs can dominate short sequences.
+This uses the [upstream synthetic timing harness](https://github.com/facebookresearch/loopmap/blob/c9000a8307def5920f118fdb3dc70438f164d3f6/docs/benchmarks.md) with four iterations at 624 × 416. It disables early stopping and intermediate camera probes. Shape-specific cold-start costs can dominate short sequences.
 
 ## Reproduce the early-exit check
 
@@ -243,7 +243,7 @@ The inference timer starts with RGB in CPU memory after loading the model and en
 
 ## Head and view transfer
 
-Both probes observe four full passes of dense LoopMap with adaptive stopping disabled. They measure attention concentration and coverage. Use the paired reconstruction benchmarks above for speed and accuracy.
+Both probes observe four full iterations of dense LoopMap with adaptive stopping disabled. They measure attention concentration and coverage. Use the paired reconstruction benchmarks above for speed and accuracy.
 
 ### Prepare the inputs
 
@@ -285,12 +285,12 @@ python -m benchmarks.view_transfer_report --source runs/view-transfer \
   --heads results/head-transfer.json --output results/view-transfer.json
 ```
 
-The commands run serially. To distribute either probe over input files, add `--shards N --index i` for each index from 0 to N−1. Run Berlin once and wait for all shards before reporting. The optional `--original` argument to `head_transfer_report` takes the original Berlin calibration JSONL for a per-pass numerical comparison.
+The commands run serially. To distribute either probe over input files, add `--shards N --index i` for each index from 0 to N−1. Run Berlin once and wait for all shards before reporting. The optional `--original` argument to `head_transfer_report` takes the original Berlin calibration JSONL for a per-iteration numerical comparison.
 
-**Head concentration.** The 96-view Berlin living room must reproduce the fixed mask of 55 heads. Berlin is excluded from transfer averages. For each of 19 global blocks and 16 heads, sample four stratified patch queries per view with seed 424, reusing their positions across blocks and passes. Compute the full softmax, then remove special keys and group the remaining patch keys in frame order into contiguous blocks of 128. A block can span views. For each query, rank blocks by attention mass and retain the top 20% rounded up. Divide the mean retained patch mass by the mean total patch mass across queries and passes. A score strictly above 0.65 selects a head for comparison with the fixed mask.
+**Head concentration.** The 96-view Berlin living room must reproduce the fixed mask of 55 heads. Berlin is excluded from transfer averages. For each of 19 global blocks and 16 heads, sample four stratified patch queries per view with seed 424, reusing their positions across blocks and iterations. Compute the full softmax, then remove special keys and group the remaining patch keys in frame order into contiguous blocks of 128. A block can span views. For each query, rank blocks by attention mass and retain the top 20% rounded up. Divide the mean retained patch mass by the mean total patch mass across queries and iterations. A score strictly above 0.65 selects a head for comparison with the fixed mask.
 
 The [head report](../results/head-transfer.json) contains 332 shared inputs at 16, 32, 64 and 96 views, plus 18 ETH3D inputs (11 at 16, six at 32 and one at 64). Precision divides the overlap by 55. Recall divides it by the number selected on that input.
 
-**View coverage.** At 64 and 96 views, each pass computes cosine similarity between view descriptors from the mean patch keys of global block zero. Compare three sets of 25 views. The first uses farthest-first sampling from view zero. The second replaces the last selection with the query view if absent. The third includes the query view and its 24 closest neighbors.
+**View coverage.** At 64 and 96 views, each iteration computes cosine similarity between view descriptors from the mean patch keys of global block zero. Compare three sets of 25 views. The first uses farthest-first sampling from view zero. The second replaces the last selection with the query view if absent. The third includes the query view and its 24 closest neighbors.
 
-For two patch queries per view, sum the attention on **all keys** of the selected views, including camera and register keys. Average over queries, 16 heads, global blocks 11, 12, 13, 15 and 16 (zero-based), and four passes. The [view report](../results/view-transfer.json) matches all 166 RGB hashes to the head probe, weights scenes equally within each view count and expresses coverage in percent and paired differences in percentage points.
+For two patch queries per view, sum the attention on **all keys** of the selected views, including camera and register keys. Average over queries, 16 heads, global blocks 11, 12, 13, 15 and 16 (zero-based), and four iterations. The [view report](../results/view-transfer.json) matches all 166 RGB hashes to the head probe, weights scenes equally within each view count and expresses coverage in percent and paired differences in percentage points.

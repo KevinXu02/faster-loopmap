@@ -46,7 +46,7 @@
     }
     byId('gain').textContent = (seconds[0]/seconds[2]).toFixed(2)+'× vs LoopMap';
     byId('gain').style.color=seconds[0]<seconds[2]?'var(--orange)':'var(--blue)';
-    byId('case-passes').textContent = keys.map(m=>row[m].passes).join(' / ')+' passes, in bar order';
+    byId('case-passes').textContent = keys.map(m=>row[m].passes).join(' / ')+' iterations, in bar order';
     radios.forEach(r=>r.setAttribute('aria-pressed',String(r.dataset.scope===scope)));
   }
   for (const r of radios) r.addEventListener('click',()=>{scope=r.dataset.scope;draw();});

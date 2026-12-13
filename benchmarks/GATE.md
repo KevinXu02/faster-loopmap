@@ -1,16 +1,16 @@
 # Does the stopping rule transfer to other scenes?
 
 The [64-view report](../results/gate-transfer.json) scores one native MapAnything
-sample per scene at seed offset zero, with a limit of 32 passes. All 30 ScanNet++
+sample per scene at seed offset zero, with a limit of 32 iterations. All 30 ScanNet++
 v2 and five TartanAir v2 WB scenes had 64 unique views. The four policies used
 identical ordered RGB inputs within each scene.
 
 Compare `adaptive-gate-last` with upstream `adaptive` to isolate early stopping.
 Then compare `adaptive-gate` with `adaptive-gate-last` to isolate stable camera
-averaging. Both dense gates stopped on the same pass with byte-identical raw
+averaging. Both dense gates stopped on the same iteration with byte-identical raw
 depth in every scene. MapAnything normalizes geometry by point-cloud scale,
 so a camera change can still change the scored depth error. `oneshot` measures
-the combined policy, which may stop on a different pass.
+the combined policy, which may stop on a different iteration.
 
 Each dataset mean gives every scene equal weight. AUC@5 deltas are percentage
 points. Deltas within ±0.00001 points count as ties. Depth AbsRel values are

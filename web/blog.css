@@ -174,8 +174,8 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
 .inspect-track{flex:1;min-width:110px}
 .inspect-track button{font-size:1.28em;line-height:1.25;min-width:38px}
 .inspect-track input{display:block;flex:1;min-width:0;accent-color:#bbdfef}
-.inspector-controls output{min-width:102px;text-align:right}
-#inspect-play{min-width:116px}
+.inspector-controls output{min-width:130px;text-align:right}
+#inspect-play{min-width:134px}
 #reference-key{color:#dee5ec;font-size:.98em}
 @media(max-width:860px){
  .pass-scores{font-size:.76em}
@@ -264,3 +264,10 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
  .movie-nav button{padding:10px 5px;font-size:clamp(.76rem,3.4vw,.9rem)}
  .movie-skip button{min-width:85px}
 }
+
+.experiment{margin:0 auto 30px}
+.experiment summary{width:min(97%,708px);margin:auto;cursor:pointer;color:var(--blue);font:600 1.04rem/1.45 var(--ui)}
+.experiment[open] summary{margin-bottom:20px}
+.experiment .wide{width:100%}
+.experiment .prose{width:min(97%,708px)}
+#omitted h3{margin-top:28px}

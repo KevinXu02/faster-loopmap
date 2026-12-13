@@ -183,7 +183,7 @@ function render(){
     <div class="group-tools">${study!=="paper"?'<button id="compact" type="button">'+(compact?"全部列":"精简列")+'</button>':""}${study==="paper"?select("paperorder","排序",[["alpha","数据集"],["delta","改善幅度"],["value","自适应得分"]],sortOrder):tabs("delta",[["0","原始值"],["1","对原版差值"]],+delta)}</div>`;
   $("explanation").innerHTML=`<strong>${titles[study]}</strong>　${text[study][view===64?1:0]||text[study][0]}`;
   $("legend").innerHTML=delta?'<span><i class="better"></i>改善</span><span><i class="worse"></i>退化</span>':'<span><i class="best"></i>最优</span><span><i class="second"></i>次优</span>';
-  $("note").innerHTML=notes[study]+(isWai()?" ATE 为 RMSE × 100，Rel 越小越好，Inl 阈值为 1.03。":"")+
+  $("note").innerHTML=notes[study]+(isWai()?" ATE 为对齐后的相机中心平均误差 × 100，Rel 越小越好，Inl 阈值为 1.03。":"")+
     (delta?" 差值为当前方法减去原版，百分数以百分点计。"+(hasTiming()?"加速仍显示倍数。":"早退仍显示场景数。"):"");
   if(study==="paper"){renderPaper();return;}
   const selected=rows.filter(r=>ds==="*"||r.ds===ds);

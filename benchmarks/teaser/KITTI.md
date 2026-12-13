@@ -37,7 +37,7 @@ or depth completion.
 
 ## Check the frame selection
 
-The published viewer shows 17 snapshots from pass 1 to pass 32. We used the camera positions in its first layer to verify the image indices, then ran both methods again and saved every pass. The reference trajectory has the coordinate system of KITTI camera 0. Apply the offset of camera 2 before comparing it with the viewer.
+The published viewer shows 17 snapshots from iteration 1 to iteration 32. We used the camera positions in its first layer to verify the image indices, then ran both methods again and saved every iteration. The reference trajectory has the coordinate system of KITTI camera 0. Apply the offset of camera 2 before comparing it with the viewer.
 
 Save the [original viewer data](https://github.com/facebookresearch/loopmap/blob/4fc4788a7f99037535ffaac411a3e96eca3a95c9/qualitative/assets/reconstruction/lc-kitti-1024.js) as `lc-kitti-1024.js` alongside your working directory's `runs` folder. This reads the viewer's data as JSON without executing the script.
 

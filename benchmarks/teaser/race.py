@@ -1,4 +1,4 @@
-"""Synchronize pass-by-pass 3D reconstructions to measured first-call clocks."""
+"""Show each 3D reconstruction when its measured iteration finishes."""
 
 import argparse
 import json
@@ -169,7 +169,9 @@ def hud(shot, record, t, panels):
         done = k == data["passes"]
         frame.paste(panels[i], (x, PANEL_Y))
         text(draw, x + 32, 132, LABELS[i], 34, "bold", color)
-        status = "Input views" if not k else f"Pass {k} of {data['passes']}"
+        status = (
+            "Input views" if not k else f"Iteration {k} of {data['passes']}"
+        )
         if done:
             status += "   /   Done"
         text(

@@ -6,18 +6,18 @@ The complete sweep below covers the released MapAnything dense N-view benchmark 
 
 ## Replaying the KITTI 00 drive
 
-[Compare each pass](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=seek#passes) · [Trajectories and scores](results/kitti.json) · [Timing and scoring](benchmarks/teaser/README.md)
+[Compare each iteration](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=iteration#passes) · [Trajectories and scores](results/kitti.json) · [Timing and scoring](benchmarks/teaser/README.md)
 
-Both methods used the same 1,024 photos as the [LoopMap viewer](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). We timed one fresh first inference per method on the same H200 after loading the model, with persistent Triton binaries and no warmup. The input is 512 × 160 CPU RGB. Timing includes final camera and depth decoding and point unprojection. Both used all 32 passes. Our method kept only its last camera estimate because the recent ones did not agree.
+Both methods used the same 1,024 photos as the [LoopMap viewer](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). We timed one fresh first inference per method on the same H200 after loading the model, with persistent Triton binaries and no warmup. The input is 512 × 160 CPU RGB. Timing includes final camera and depth decoding and point unprojection. Both used all 32 iterations. Our method kept only its last camera estimate because the recent ones did not agree.
 
 | Method | Time ↓ | Route RMSE ↓ | Pose AUC@5 ↑ | Depth AbsRel ↓ |
 |---|---:|---:|---:|---:|
 | LoopMap | 775.54 s | 2.381 m | 62.033 | 7.042% |
 | Ours | 418.98 s | 2.368 m | 61.759 | 7.067% |
 
-The 1.85× speedup comes from cheaper passes. On the original model, route RMSE fell from 80.53 m to 3.75 m in the first three passes. From pass 8 to pass 32, route RMSE improved from 2.58 to 2.38 m but pose AUC@5 fell from 66.05 to 62.03. These metrics capture different aspects of the reconstruction.
+The 1.85× speedup comes from cheaper iterations. On the original model, route RMSE fell from 80.53 m to 3.75 m in the first three iterations. From iteration 8 to iteration 32, route RMSE improved from 2.58 to 2.38 m but pose AUC@5 fell from 66.05 to 62.03. These metrics capture different aspects of the reconstruction.
 
-These are our measurements. Passes were decoded in separate replays with matching prediction hashes and stopping signals. Route error is measured in 3D after one similarity alignment per pass. Depth uses the same scale on 18,434,946 pixels with projected laser measurements. This one drive is separate from the seven-size speed curve and from the MapAnything averages.
+These are our measurements. Iterations were decoded in separate replays with matching prediction hashes and stopping signals. Route error is measured in 3D after one similarity alignment per iteration. Depth uses the same scale on 18,434,946 pixels with projected laser measurements. This one drive is separate from the seven-size speed curve and from the MapAnything averages.
 
 ## Component comparisons on 35 scenes
 
@@ -26,8 +26,8 @@ These are our measurements. Passes were decoded in separate replays with matchin
 We ran 840 fresh first calls at 64 views. Each scene used a random method order on the same H200. The full combination ran 2.09× faster than adaptive LoopMap (20.51 → 9.82 s). Mean local camera AUC@3 went from 87.900 to 88.201 and depth AbsRel from 2.494% to 2.498%. The same inputs and outputs in the independent timing sweep below gave 2.04×. The timings are separate measurements.
 
 - Choosing the nearest 25 views captured more attention than one shared selection on 82 of 83 inputs at 96 views. Restricting actual attention to the neighbors hurt AUC@3 on all 35 reconstruction inputs at 64 views.
-- At four passes, protecting the focused attention heads and correcting the sampled weights cut mean time from 4.06 to 2.64 seconds (1.54×). AUC@3 fell 0.39 points. On 36 outdoor clips at 96 views, an average of 49.5 out of 55 protected heads met the original criterion again. This measures attention patterns only.
-- On a [separate native 64-view draw](benchmarks/GATE.md), adding stable camera averaging to the dense early exit gained 0.168 AUC@5 points on ScanNet++ and 0.014 on TartanAir. Both variants used identical raw depth and stopped on the same passes. Our full method gained 0.202 AUC@5 points over original LoopMap on ScanNet++ and lost 0.151 on TartanAir. Mean point error on TartanAir rose 0.397 percentage points.
+- At four iterations, protecting the focused attention heads and correcting the sampled weights cut mean time from 4.06 to 2.64 seconds (1.54×). AUC@3 fell 0.39 points. On 36 outdoor clips at 96 views, an average of 49.5 out of 55 protected heads met the original criterion again. This measures attention patterns only.
+- On a [separate native 64-view draw](benchmarks/GATE.md), adding stable camera averaging to the dense early exit gained 0.168 AUC@5 points on ScanNet++ and 0.014 on TartanAir. Both variants used identical raw depth and stopped on the same iterations. Our full method gained 0.202 AUC@5 points over original LoopMap on ScanNet++ and lost 0.151 on TartanAir. Mean point error on TartanAir rose 0.397 percentage points.
 
 ## Speed by input size
 
@@ -35,11 +35,11 @@ We ran 840 fresh first calls at 64 views. Each scene used a random method order 
 
 ![First reconstruction speedup and speedup including Python and model loading](results/scale.jpg)
 
-At 16 views the first reconstruction took 4.01 → 2.16 seconds (1.85×). Including interpreter startup and loading weights brought that to 13.62 → 11.81 seconds (1.15×). At 100 views the corresponding speedups were 2.27× and 1.81×. At 50 views our method saved 7.14 passes on average. That gap shrank to 4.49 passes at 64 views, where the first-call speedup dipped.
+At 16 views the first reconstruction took 4.01 → 2.16 seconds (1.85×). Including interpreter startup and loading weights brought that to 13.62 → 11.81 seconds (1.15×). At 100 views the corresponding speedups were 2.27× and 1.81×. At 50 views our method saved 7.14 iterations on average. That gap shrank to 4.49 iterations at 64 views, where the first-call speedup dipped.
 
 Across the 245 pairs, summed reconstruction time was 4,374.20 → 2,021.43 seconds (2.16×) with 244 wins. Including startup gave 6,935.11 → 4,561.45 seconds (1.52×) with 234 wins. The fused kernel recorded 490 hits and zero compilations. These numbers cover the combined method. The six-input ablation below isolates fusion.
 
-On five TartanAir v2 WB inputs at 64 views, both methods always used 32 passes. Mean inference time still fell from 42.29 to 22.33 seconds (1.89×). Local camera AUC@3 rose 84.35 → 84.88 while camera-scaled depth AbsRel rose 2.875% → 2.919%. At 24 views on OldScandinavia the same depth error jumped from 21.73% to 31.89%. These are diagnostics on the timed inputs. The separate MapAnything evaluation below uses point-cloud scale and AUC@5.
+On five TartanAir v2 WB inputs at 64 views, both methods always used 32 iterations. Mean inference time still fell from 42.29 to 22.33 seconds (1.89×). Local camera AUC@3 rose 84.35 → 84.88 while camera-scaled depth AbsRel rose 2.875% → 2.919%. At 24 views on OldScandinavia the same depth error jumped from 21.73% to 31.89%. These are diagnostics on the timed inputs. The separate MapAnything evaluation below uses point-cloud scale and AUC@5.
 
 Every point compares the same 30 ScanNet++ v2 and five TartanAir v2 WB scenes. We used one deterministic 100-view selection per scene and evenly spaced subsets in that order. ETH3D has fewer than 100 distinct images per scene. It remains in the separate accuracy experiment below.
 
@@ -62,15 +62,15 @@ The six-input fusion ablation restarts Python for every inference, with persiste
 
 Summing medians gives 85.73 → 40.10 s (2.14×) or 146.46 → 102.95 s (1.42×) with startup. The no-fusion sum is 50.17 s, giving fusion an incremental 1.25× on this workload. Four rows use evenly spaced subsets of the same 96-view scene, including the complete selection. These six tests target different sizes and cannot establish a universal view-count threshold.
 
-[Scores for all three paths](results/oneshot-quality.json) were matched by prediction hashes. At 32 views in Berlin, our runs used six passes versus 32 upstream. Fused AUC@3 rose 0.052 points while sparse depth AbsRel rose 0.104 percentage points. At 64 views in Berlin, all three ran 32 passes.
+[Scores for all three paths](results/oneshot-quality.json) were matched by prediction hashes. At 32 views in Berlin, our runs used six iterations versus 32 upstream. Fused AUC@3 rose 0.052 points while sparse depth AbsRel rose 0.104 percentage points. At 64 views in Berlin, all three ran 32 iterations.
 
 Each of six independent empty caches required two kernel compilations. All 18 fresh-process repeats and six follow-up runs with changed view counts and resolutions recorded two Triton hits each. Single empty-cache fused times in table order were 5.25, 4.18, 11.74, 18.72, 3.96 and 5.37 seconds. Cache compatibility depends on GPU architecture, code and software versions. The default PyTorch attention dispatcher can incur extra setup costs per head layout even after Triton compilation. Our method disables cuDNN attention inside the reconstruction and retains the other PyTorch backends.
 
 ## Reconstruction quality and warm throughput
 
-[Per-dataset scores, pass counts and extremes](results/oneshot.json) · [Scene explorer](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#oneshot)
+[Per-dataset scores, iteration counts and extremes](results/oneshot.json) · [Scene explorer](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#oneshot)
 
-The same 96 + 12 input groups as the camera gate were rerun using our method and upstream adaptive inference, each capped at 32 passes. There were 103 timed calls after excluding the first resolution per worker. GPU RGB to cameras, points and depth took 431.35 → 201.41 s (2.14×). This ratio is independent of the first-call experiments above.
+The same 96 + 12 input groups as the camera gate were rerun using our method and upstream adaptive inference, each capped at 32 iterations. There were 103 timed calls after excluding the first resolution per worker. GPU RGB to cameras, points and depth took 431.35 → 201.41 s (2.14×). This ratio is independent of the first-call experiments above.
 
 | Dataset | Views | Groups | Speedup | AUC@5 change | Depth AbsRel change (pp) |
 |---|---:|---:|---:|---:|---:|
@@ -80,7 +80,7 @@ The same 96 + 12 input groups as the camera gate were rerun using our method and
 | ScanNet++ v2 | 64 | 4 | 2.44× | +0.161 | +0.005 |
 | TartanAir v2 WB | 64 | 8 | 2.21× | +0.118 | −1.854 |
 
-On the fourth OldScandinavia group, camera AUC@5 dropped 6.319 points while depth error rose 2.924 percentage points. Both runs used 32 passes. The dense non-fused camera gate preserved the baseline on that input. Improvements elsewhere, especially on Supermarket, can obscure the loss.
+On the fourth OldScandinavia group, camera AUC@5 dropped 6.319 points while depth error rose 2.924 percentage points. Both runs used 32 iterations. The dense non-fused camera gate preserved the baseline on that input. Improvements elsewhere, especially on Supermarket, can obscure the loss.
 
 ## Stable camera ablation and the original combined path
 
@@ -88,13 +88,13 @@ On the fourth OldScandinavia group, camera AUC@5 dropped 6.319 points while dept
 
 The two dense gate variants matched on all 108 ordered inputs, all stopping decisions, and every measured latent residual. Switching from the last camera to a stable average changed AUC@5 by +0.051, +0.078 and −0.033 on 16-view ETH3D, ScanNet++ and TartanAir respectively. The 64-view changes were +0.283 on ScanNet++ and −0.021 on TartanAir. The summed times were 350.25 s for the last camera versus 352.69 s for stable averaging. A single timing per input cannot resolve such a small difference reliably.
 
-The first combined policy (Stack) retained automatic attention dispatch. Its warmed 103 calls took 183.17 s versus 427.81 s for upstream (2.34×). The long sequences used one warmup and three alternating calls per method. The two 128-view chains together ran 2.03× faster with Stack. Three rooms at 214–369 views and a four-pass cap ran 1.50× faster. The first version and our current method can have different predictions and stopping times.
+The first combined policy (Stack) retained automatic attention dispatch. Its warmed 103 calls took 183.17 s versus 427.81 s for upstream (2.34×). The long sequences used one warmup and three alternating calls per method. The two 128-view chains together ran 2.03× faster with Stack. Three rooms at 214–369 views and a four-iteration cap ran 1.50× faster. The first version and our current method can have different predictions and stopping times.
 
 ## Early exit on new sampler offsets
 
 [Explore the tables by dataset and scene](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site) · [Raw aggregates and worst cases](results/early-exit.json)
 
-The additional exit checks run during passes 5–8. The comparison uses stable camera averaging and a single final depth decode, without fused operators. The baseline is upstream adaptive LoopMap with a 32-pass limit. Camera exits indicate the number of inputs that terminated via the additional rule. The remaining inputs followed the original stopping rule. The 16-view groups use seed offsets 2–3, and the 64-view groups use 4–7. None of the ordered inputs exactly match the earlier camera sweeps. The scenes are shared and the 16-view seeds also occur in the four-pass sparse sweep.
+The additional exit checks run during iterations 5–8. The comparison uses stable camera averaging and a single final depth decode, without fused operators. The baseline is upstream adaptive LoopMap with a 32-iteration limit. Camera exits indicate the number of inputs that terminated via the additional rule. The remaining inputs followed the original stopping rule. The 16-view groups use seed offsets 2–3, and the 64-view groups use 4–7. None of the ordered inputs exactly match the earlier camera sweeps. The scenes are shared and the 16-view seeds also occur in the four-iteration sparse sweep.
 
 | Dataset | Views | Camera exits | Baseline K | New K | Speedup | Baseline AUC@5 | New AUC@5 | Baseline depth Rel | New depth Rel |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -104,19 +104,19 @@ The additional exit checks run during passes 5–8. The comparison uses stable c
 | ScanNet++ v2 | 64 | 2/4 | 27.50 | 18.75 | 1.38× | 78.589 | 78.797 | 4.6206% | 4.6237% |
 | TartanAir v2 WB | 64 | 1/8 | 32.00 | 28.63 | 1.17× | 91.497 | 91.484 | 13.4856% | 13.4791% |
 
-The hard set has three selected scenes and nine warm calls per method. All four OldScandinavia inputs kept 32 passes. On these 12 groups, the stable ensemble without the extra exit scored 85.239 AUC@5, versus 85.141 with the exit and 85.043 for the upstream model. On the 96 groups at 16 views, the largest individual AUC@5 loss against upstream was 1.333 points on relief_2. The largest increase in depth AbsRel was 0.072 percentage point on relief. There is no guarantee of unchanged accuracy for every sample.
+The hard set has three selected scenes and nine warm calls per method. All four OldScandinavia inputs kept 32 iterations. On these 12 groups, the stable ensemble without the extra exit scored 85.239 AUC@5, versus 85.141 with the exit and 85.043 for the upstream model. On the 96 groups at 16 views, the largest individual AUC@5 loss against upstream was 1.333 points on relief_2. The largest increase in depth AbsRel was 0.072 percentage point on relief. There is no guarantee of unchanged accuracy for every sample.
 
-A fixed eight-pass stable window was faster and more accurate on average on the new 16-view groups. On the 64-view groups it reduced AUC@5 to 84.313. The early-exit rule is a compromise when the iteration budget is uncertain. It was selected using the 173 local SMERF camera traces. Those traces provide no depth ground truth for this calibration.
+A fixed eight-iteration stable window was faster and more accurate on average on the new 16-view groups. On the 64-view groups it reduced AUC@5 to 84.313. The early-exit rule is a compromise when the iteration budget is uncertain. It was selected using the 173 local SMERF camera traces. Those traces provide no depth ground truth for this calibration.
 
 ## Should the camera heads be averaged?
 
-Keep the iteration budget and the averaging window separate. On Berlin and NYC room sequences, averaging passes 3–8 improves pose at almost the cost of eight passes. In the hardest transfer case, those early predictions still drift. Their inclusion can erase the benefit of later refinement. Use a stable suffix when long-baseline accuracy matters, and retain adaptive stopping when the required budget is unknown.
+Keep the iteration budget and the averaging window separate. On Berlin and NYC room sequences, averaging iterations 3–8 improves pose at almost the cost of eight iterations. In the hardest transfer case, those early predictions still drift. Their inclusion can erase the benefit of later refinement. Use a stable suffix when long-baseline accuracy matters, and retain adaptive stopping when the required budget is unknown.
 
 ### Dense N-view transfer
 
 The first two seeds of all 48 scenes give 96 paired groups of 16 views. Four groups contain repeated images. Quality is the equal-weight mean over ETH3D, ScanNet++ and TartanAir v2 WB. The first sample at each resolution is excluded from latency, leaving 94 timed groups. [Per-dataset results](results/camera-transfer.json)
 
-| Camera policy | Passes | Seconds | Speedup | AUC@5 ↑ | Depth AbsRel ↓ | XYZ AbsRel ↓ |
+| Camera policy | Iterations | Seconds | Speedup | AUC@5 ↑ | Depth AbsRel ↓ | XYZ AbsRel ↓ |
 |---|---:|---:|---:|---:|---:|---:|
 | Upstream adaptive | 13.90 | 1.698 | 1.00× | 93.484 | 3.122% | 5.229% |
 | Final 8 | 8.00 | 0.942 | 1.80× | 93.587 | 4.262% | 6.554% |
@@ -128,15 +128,15 @@ The first two seeds of all 48 scenes give 96 paired groups of 16 views. Four gro
 | Adaptive + stable | 13.90 | 1.679 | 1.01× | 93.550 | 3.123% | 5.225% |
 | Adaptive + stable + fused | 13.88 | 1.067 | 1.59× | 93.694 | 4.294% | 6.169% |
 
-The depth regression at eight passes is concentrated in OldScandinavia. One 16-view group has 34.63 percentage points higher depth AbsRel with the stable eight-pass result than with upstream adaptive stopping. ETH3D and ScanNet++ change by less than 0.01 percentage point each on average. MapAnything uses a common point-cloud normalization for points and camera-space depth. Changing poses can therefore affect scored depth even for identical raw depth tensors.
+The depth regression at eight iterations is concentrated in OldScandinavia. One 16-view group has 34.63 percentage points higher depth AbsRel with the stable eight-iteration result than with upstream adaptive stopping. ETH3D and ScanNet++ change by less than 0.01 percentage point each on average. MapAnything uses a common point-cloud normalization for points and camera-space depth. Changing poses can therefore affect scored depth even for identical raw depth tensors.
 
-The non-fused adaptive ensemble matches the original stopping step on all 96 groups. The fused path stops one pass sooner on two groups. A third case is more important for depth. On the first OldScandinavia sample all three adaptive runs reach pass 32, but depth AbsRel is 28.42% for both non-fused paths and 63.37% with fusion. The extra iterations alone do not prevent this failure. Keep dense non-fused refinement available for precision-sensitive workloads.
+The non-fused adaptive ensemble matches the original stopping step on all 96 groups. The fused path stops one iteration sooner on two groups. A third case is more important for depth. On the first OldScandinavia sample all three adaptive runs reach iteration 32, but depth AbsRel is 28.42% for both non-fused paths and 63.37% with fusion. The extra iterations alone do not prevent this failure. Keep dense non-fused refinement available for precision-sensitive workloads.
 
 ### Targeted hard cases
 
 Four 64-view groups per scene on ScanNet++ 725b8f0cba, OldScandinavia and Supermarket. Scenes were selected for low scores in an earlier screen. These 12 groups have no repeated images. Upstream aggregation weights the two datasets equally. Ten samples are timed. [Per-scene results](results/camera-hard.json)
 
-| Camera policy | Passes | Seconds | Speedup | AUC@5 ↑ | Depth AbsRel ↓ | XYZ AbsRel ↓ |
+| Camera policy | Iterations | Seconds | Speedup | AUC@5 ↑ | Depth AbsRel ↓ | XYZ AbsRel ↓ |
 |---|---:|---:|---:|---:|---:|---:|
 | Upstream adaptive | 30.17 | 35.156 | 1.00× | 86.641 | 4.238% | 3.644% |
 | Final 8 | 8.00 | 8.886 | 3.96× | 85.709 | 4.416% | 4.582% |
@@ -148,17 +148,17 @@ Four 64-view groups per scene on ScanNet++ 725b8f0cba, OldScandinavia and Superm
 | Mean 30–32 | 32.00 | 35.074 | 1.00× | 86.816 | 4.233% | 3.653% |
 | Stable suffix at 32 | 32.00 | 35.251 | 1.00× | 86.910 | 4.236% | 3.615% |
 
-OldScandinavia AUC@5 rises from **87.52 to 91.24** between final passes 8 and 32. The corresponding full-window means are 84.02 and 88.37, while the stable suffix scores 87.55 and 91.24. The other two scenes show smaller gains from averaging. This is why a single global mean can be misleading.
+OldScandinavia AUC@5 rises from **87.52 to 91.24** between final iterations 8 and 32. The corresponding full-window means are 84.02 and 88.37, while the stable suffix scores 87.55 and 91.24. The other two scenes show smaller gains from averaging. This is why a single global mean can be misleading.
 
 The adaptive follow-up runs one shard per scene. Speedup uses the same nine warm samples for each method. All twelve contribute to accuracy. [Adaptive results](results/camera-adaptive.json)
 
-| Camera policy | Passes | Seconds | Speedup | AUC@5 ↑ | Depth AbsRel ↓ | XYZ AbsRel ↓ |
+| Camera policy | Iterations | Seconds | Speedup | AUC@5 ↑ | Depth AbsRel ↓ | XYZ AbsRel ↓ |
 |---|---:|---:|---:|---:|---:|---:|
 | Upstream adaptive | 30.17 | 34.491 | 1.00× | 86.641 | 4.238% | 3.644% |
 | Adaptive + stable | 30.17 | 36.839 | 0.94× | 86.868 | 4.238% | 3.618% |
 | Adaptive + stable + fused | 30.25 | 28.103 | 1.23× | 86.876 | 4.242% | 3.680% |
 
-The non-fused ensemble also matches the original stopping step on all 12 hard groups. One fused prediction runs an extra pass. With only nine timed groups, small latency differences are noisy. The fused improvement on these 64-view cases does not establish depth safety for other inputs.
+The non-fused ensemble also matches the original stopping step on all 12 hard groups. One fused prediction runs an extra iteration. With only nine timed groups, small latency differences are noisy. The fused improvement on these 64-view cases does not establish depth safety for other inputs.
 
 ### Camera ensemble with one depth decode
 
@@ -186,11 +186,11 @@ SMERF depth uses sparse COLMAP tracks. Hypersim uses dense reference depth. One 
 | Hypersim 3 × 64 | Mean 3–8 | 6.642 | 0.64× | 65.586 | 2.722% |
 | Hypersim 3 × 64 | Mean 3–8 + fused | 5.322 | 0.80× | 65.598 | 2.725% |
 
-For the two 128-view chains, averaging passes 3–8 improves overall AUC@3 from 86.295 to 87.059 in Berlin and 88.262 to 88.436 in NYC. For the farthest pairs alone, the respective scores fall from 89.219 to 89.201 and 91.877 to 91.752.
+For the two 128-view chains, averaging iterations 3–8 improves overall AUC@3 from 86.295 to 87.059 in Berlin and 88.262 to 88.436 in NYC. For the farthest pairs alone, the respective scores fall from 89.219 to 89.201 and 91.877 to 91.752.
 
 ### Difficulty and iteration count
 
-We traced the full 32-pass sequence on 173 unique ordered inputs from Berlin and NYC. The 280 profile/order entries can select the same input more than once. These are correlated samples from two captures. The table covers the 68 unique sets with graph radius at least 7. Far pairs are the top decile by graph distance including ties. These traces omit depth and are used only for pose analysis. [All groups and profile-weighted results](results/camera-trajectories.json)
+We traced the full 32-iteration sequence on 173 unique ordered inputs from Berlin and NYC. The 280 profile/order entries can select the same input more than once. These are correlated samples from two captures. The table covers the 68 unique sets with graph radius at least 7. Far pairs are the top decile by graph distance including ties. These traces omit depth and are used only for pose analysis. [All groups and profile-weighted results](results/camera-trajectories.json)
 
 | Policy | AUC@5 ↑ | Far AUC@5 ↑ | Wins / losses vs final at same horizon |
 |---|---:|---:|---:|
@@ -213,11 +213,11 @@ We traced the full 32-pass sequence on 173 unique ordered inputs from Berlin and
 | last3-adaptive | 91.370 | 90.041 | 63 / 5 |
 | stable-adaptive | 91.365 | 89.957 | 47 / 7 |
 
-The largest gains occur in early iterations here. The 32-pass full mean is very effective on these two captures, winning 65 of 68 hard comparisons, but it loses on the MapAnything hard subset. The stable window limits early drift at the cost of discarding some useful predictions.
+The largest gains occur in early iterations here. The 32-iteration full mean is very effective on these two captures, winning 65 of 68 hard comparisons, but it loses on the MapAnything hard subset. The stable window limits early drift at the cost of discarding some useful predictions.
 
 ## Sparse acceleration
 
-The dense baseline uses upstream adaptive stopping with a four-pass cap. The two methods share the same cap and may stop earlier based on camera changes. This measures the combination of kernel acceleration, sparse attention and stopping. The model sees only RGB. WAI timing starts after loading, batching and GPU transfer. It includes setup of per-call operators and all inference through the point map, with synchronization on both sides. Scoring is outside the timer.
+The dense baseline uses upstream adaptive stopping with a four-iteration cap. The two methods share the same cap and may stop earlier based on camera changes. This measures the combination of kernel acceleration, sparse attention and stopping. The model sees only RGB. WAI timing starts after loading, batching and GPU transfer. It includes setup of per-call operators and all inference through the point map, with synchronization on both sides. Scoring is outside the timer.
 
 Each method sees the same 3,840 ordered groups, ten seeds per scene at eight view counts. The sampler repeats some image IDs in 370 groups. All quality scores include these groups. We timed 3,799 calls per method after excluding each process's first call per resolution. Total speedup divides summed dense time by summed variant time. Quality is macro-averaged across datasets and then view counts. [Full numerical report](results/mapanything.json)
 
@@ -253,9 +253,9 @@ One warmup and three synchronized repetitions per method with CPU RGB input. Ber
 | nyc_kitchen_dining 222 | 4 | 16.722 | 5.520 | 7.867 | 3.03× | 2.13× |
 | study 214 | 4 | 15.957 | 5.259 | 7.453 | 3.03× | 2.14× |
 
-The large Berlin chain speedup at cap 32 is primarily due to early stopping. The dense model runs 32 passes, head runs 7 and hybrid runs 5. The NYC chain stops at 6, 4 and 4 respectively.
+The large Berlin chain speedup at cap 32 is primarily due to early stopping. The dense model runs 32 iterations, head runs 7 and hybrid runs 5. The NYC chain stops at 6, 4 and 4 respectively.
 
-### Fixed four-pass synthetic test
+### Fixed four-iteration synthetic test
 
 Using the upstream single-H200 memory benchmark at 624 × 416 with TF32 enabled and no adaptive probes gives the following single measurements. Cold start can dominate short inputs. [Timings and memory](results/fixed4-h200.json)
 

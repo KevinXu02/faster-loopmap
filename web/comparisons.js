@@ -3,12 +3,12 @@
   'use strict';
   const {groups,tables} = MEASURED.components;
   const labels = {
-    dense4:'LoopMap, 4 passes', last8:'LoopMap, 8 passes', adaptive:'LoopMap, up to 32',
+    dense4:'LoopMap, 4 iterations', last8:'LoopMap, 8 iterations', adaptive:'LoopMap, up to 32',
     shared:'Shared 25', near:'Nearest 25', merge:'Merge patches',
     flash4:'Separate programs', fused4:'Full search, fused',
     unprotected:'Sample all heads', unweighted:'Skip weight correction', head:'Both safeguards',
     hybrid:'Hybrid throughout', finish:'Hybrid + dense finish',
-    all8:'Average passes 3–8', stable8:'Stable average',
+    all8:'Average iterations 3–8', stable8:'Stable average',
     last:'Camera exit, last pose', stable:'Camera exit + average',
     adaptive8:'LoopMap, up to 8', aitken:'Aitken', anderson:'Anderson', broyden:'Broyden',
     native:'Ours, no fusion', oneshot:'Ours', stack:'Default GPU setup'
@@ -27,7 +27,7 @@
     const final=section.id==='total';
     const keys=tables[section.id];
     const varying=['stopping','loop','solvers','together','startup'].includes(section.id);
-    const name=section.querySelector('h2').textContent;
+    const name=section.querySelector('h2,h3').textContent;
     const filter=document.createElement('select');
     filter.setAttribute('aria-label','Choose dataset for '+name);
     for (const [key,label] of Object.entries(titles)) {
@@ -57,7 +57,7 @@
       }
       const m=groups[ds].methods, base=m[keys[0]];
       const mark=delta?'Δ ':'';
-      const passes='<span class="long-label">Passes</span><abbr class="short-label" title="Mean passes">K</abbr>';
+      const passes='<span class="long-label">Iterations</span><abbr class="short-label" title="Mean iterations">K</abbr>';
       const ratio='<span class="long-label">Speedup</span><span class="short-label">Speed</span>';
       const headings=['Method',...(varying?[passes]:[]),'Time ↓',ratio,mark+'AUC@3 ↑',mark+'Depth ↓'];
       thead.innerHTML='<tr>'+headings.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr>';

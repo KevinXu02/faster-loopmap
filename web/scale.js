@@ -51,9 +51,9 @@
         ${scopes.map(s=>`<div class="sc-value sc-${s.id}"><span>${s.name}</span><b></b><small></small><em></em><em class="sc-median"></em></div>`).join('')}
       </div>
       <details class="sc-check">
-        <summary>Pass count and accuracy <span></span></summary>
+        <summary>Iterations and accuracy <span></span></summary>
         <dl>
-          <div><dt>Mean passes</dt><dd></dd></div>
+          <div><dt>Mean iterations</dt><dd></dd></div>
           <div><dt>Camera AUC@3 ↑</dt><dd></dd></div>
           <div><dt>Depth AbsRel ↓</dt><dd></dd></div>
         </dl>

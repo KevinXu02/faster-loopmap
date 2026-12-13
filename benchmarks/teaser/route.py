@@ -50,7 +50,7 @@ def _schedule(record):
                 == len(row["tracks"])
             )
         ):
-            raise ValueError(f"Invalid KITTI pass trace for {method}")
+            raise ValueError(f"Invalid KITTI iteration trace for {method}")
     slow = max(t[-1] for t in timing)
     # A constant integer playback rate for the moving portion, targeting
     # 19 seconds. The last timestamp already includes the final decode.
@@ -64,7 +64,7 @@ def _schedule(record):
         ):
             break
     else:
-        raise ValueError("Unable to show every pass of this recording")
+        raise ValueError("Unable to show every recorded iteration")
     start = bisect_left(ticks, max(t[0] for t in timing))
     if any(bisect_right(t, ticks[start]) > 1 for t in timing):
         start = bisect_left(ticks, min(t[0] for t in timing))
@@ -143,7 +143,7 @@ def _map(reference, track, center, scale, corner, color, score):
     base = _plot(extent, center, scale, reference, track, color)
     panel.paste(base, (left, top))
 
-    # A close-up reveals the remaining few meters of drift at later passes.
+    # The detail view reveals residual drift in later iterations.
     size = 184
     x, y = 582, 77
     at = np.array([left, top]) + np.array(extent) / 2
@@ -201,7 +201,7 @@ def _panel(image, draw, index, row, k, t, slow, panel):
     elapsed = min(t, row["seconds"][-1])
     image.paste(panel, (x, TOP))
     text(draw, x + 32, 133, NAMES[index], 36, "bold", color)
-    status = f"Pass {k} of {row['passes']}" if k else "Starting"
+    status = f"Iteration {k} of {row['passes']}" if k else "Starting"
     if done:
         status += "   /   Done"
     text(draw, x + 766, 131, status, 27, "bold", color if done else FG, "rs")
@@ -229,7 +229,7 @@ def _panel(image, draw, index, row, k, t, slow, panel):
 
 
 def frames(record):
-    """Yield RGB PIL frames. Each track changes only when its pass finishes."""
+    """Update the route only when an iteration finishes."""
     ticks, speed, pause = _schedule(record)
     ref, tracks, center, scale, corner = _geometry(record)
     rows = [record["methods"][m] for m in METHODS]
@@ -250,7 +250,7 @@ def frames(record):
         if t >= slow:
             notice = f"{before / after:.2f}× speedup"
         elif i in pause:
-            notice = "Paused at the first pass"
+            notice = "Paused after iteration 1"
         else:
             notice = f"{speed}× playback" if speed > 1 else "Real time"
         text(
