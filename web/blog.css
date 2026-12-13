@@ -41,8 +41,10 @@ h1 em{color:var(--blue);font-weight:normal}
 #orbit{aspect-ratio:1.44;width:100%}
 .illustration figcaption{font-size:.83rem;text-align:center;color:var(--muted);margin-top:9px}
 article{font:normal 1.267rem/1.68 var(--body)}
-.prose{width:min(90%,708px);margin-inline:auto}
-.wide{width:min(92%,886px);margin:33px auto 36px}
+.prose,.wide{width:min(92%,886px);margin-inline:auto}
+.wide{margin-block:33px 36px}
+#film>.prose,.gallery{width:min(94%,1150px)}
+.wide .prose{width:100%}
 .watch{margin-top:68px}
 .film{width:min(93%,1080px);margin:28px auto 60px}
 section.chapter{margin:clamp(4rem,8vw,6.9rem) 0}
@@ -96,14 +98,14 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
  .case-segment button{font-size:.88rem}.case-ctrl{width:100%;justify-content:space-between}.case-ctrl select{max-width:100%;min-width:0;padding-right:25px}
  .meter{gap:8px;font-size:.88rem}.meter span{flex-basis:97px}.meter output{min-width:57px}.meter i{height:19px}
  .research th,.research td{padding:12px 4px}.research table{font-size:clamp(.86rem,3.7vw,.98rem)}.research th:first-child{max-width:119px}
- .links{gap:15px;font-size:.87rem}.case-segment{margin:14px 0}.prose{width:89%}.command{font-size:.8rem;padding:15px}
+ .links{gap:15px;font-size:.87rem}.case-segment{margin:14px 0}.command{font-size:.8rem;padding:15px}
 }
 @media(max-width:380px){.logo svg{display:none}.bar{gap:6px}.links{gap:10px}.case-ctrl label{display:none}.case-ctrl select{width:100%}.bottom{font-size:.86rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .scaling-intro{margin-top:clamp(3rem,6vw,5.25rem)}
 .notes summary{font-size:1.125rem;font-weight:600;cursor:pointer;color:var(--blue);margin-bottom:1rem}
 
-.comparison{font:normal 1rem/1.45 var(--ui);font-variant-numeric:tabular-nums;width:min(92%,790px)}
+.comparison{font:normal 1rem/1.45 var(--ui);font-variant-numeric:tabular-nums}
 .comparison table{border-spacing:0;border-collapse:collapse;width:100%;border-block:2px solid var(--ink)}
 .comparison th,.comparison td{text-align:right;padding:11px 7px;line-height:1.35}
 .comparison th{font-weight:550}
@@ -238,10 +240,9 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
 @media(max-width:720px){#reference-key{flex-basis:100%}}
 
 .experiment{margin:0 auto 30px}
-.experiment summary{width:min(97%,708px);margin:auto;cursor:pointer;color:var(--blue);font:600 1.04rem/1.45 var(--ui)}
+.experiment summary{cursor:pointer;color:var(--blue);font:600 1.04rem/1.45 var(--ui)}
 .experiment[open] summary{margin-bottom:20px}
 .experiment .wide{width:100%}
-.experiment .prose{width:min(97%,708px)}
 #omitted h3{margin-top:28px}
 
 #quality .quality-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:13px}

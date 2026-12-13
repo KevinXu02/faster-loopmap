@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How to accelerate LoopMap’s recurrent attention and decide when to stop.">
   <title>Making LoopMap faster</title>
-  <link rel="stylesheet" href="blog.css?v=clock4">
+  <link rel="stylesheet" href="blog.css?v=reading">
   <link rel="stylesheet" href="figures.css?v=iteration">
   <link rel="stylesheet" href="orbit.css">
-  <link rel="stylesheet" href="gallery.css?v=compact32">
+  <link rel="stylesheet" href="gallery.css?v=reading">
   <script defer src="gallery.js?v=scenes"></script>
   <link rel="stylesheet" href="scale.css?v=maps">
   <link rel="stylesheet" href="attention.css?v=maps">
@@ -72,7 +72,7 @@
     <section id="film">
       <div class="prose watch" id="reconstructions">
         <h2>3D reconstructions</h2>
-        <p>Both models start with the <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/gallery-frames.json">same photos</a>. They revisit them one iteration at a time. The replay speeds up both clocks equally. Watch how many iterations (<em>K</em>) each model completes in the same time. Green marks the shorter time and red the longer one.</p>
+        <p>Watch LoopMap and Ours reconstruct the <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/gallery-frames.json">same photos</a>. Drag the timeline to compare them at the same moment. Switch to <strong>Iteration</strong> to compare their estimates after the same number of updates (<em>K</em>).</p>
       </div>
       <div id="teaser">
       <figure class="gallery" id="gallery" aria-label="Compare two interactive 3D reconstructions">
@@ -131,8 +131,7 @@
       </figure>
       </div>
       <div class="prose">
-        <p>Drag either scene to rotate both views. The red and blue cameras show the two estimates. Dark gray marks the reference. A higher camera score means the cameras agree more closely with the reference. Lower route and depth errors are better.</p>
-        <p>The first four scenes from <a href="https://facebookresearch.github.io/loopmap/#recon-intro">LoopMap’s gallery</a> took 32 iterations for both models. None of the four met the <a href="#stopping">camera stability test</a> in iterations 5–8. We saved time by doing less work per iteration. In the <a href="#results">benchmark with 16 to 100 views</a>, our method finished early on 78% of inputs, compared with 62% for LoopMap.</p>
+        <p>Drag either view to rotate both. The dark gray cameras show the reference positions. Green marks the faster time. Higher camera scores and lower errors are better.</p>
       </div>
     </section>
     <details class="wide experiment" id="passes">
@@ -309,6 +308,7 @@
         <h2>When can we stop?</h2>
         <p>LoopMap checks how much its internal numbers changed since the previous iteration. It measures the change for camera slots and image tiles separately, then adds them. When the total drops below 0.2, it stops. Otherwise it can keep going for up to 32 iterations.</p>
         <p>During iterations five through eight, we also check whether camera positions, directions and lens settings have barely moved twice in a row. We allow an early exit only if the internal changes are small enough too. A camera that seems stuck while the rest of the scene is changing gets more time.</p>
+        <p>On the <a href="#results">16–100 view benchmark</a>, our method finished before iteration 32 on 78% of inputs, compared with 62% for LoopMap. In the <a href="#gallery">four opening scenes</a>, neither model stopped early. Both ran all 32 iterations, so the speedup came entirely from doing less work in each one.</p>
       </div>
       <figure class="wide" data-figure="gate"></figure>
       <div class="prose">

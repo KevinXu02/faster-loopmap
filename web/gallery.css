@@ -1,4 +1,4 @@
-.gallery{font:normal 1rem/1.4 var(--ui);font-variant-numeric:tabular-nums;width:min(94%,1150px);margin:32px auto}
+.gallery{font:normal 1rem/1.4 var(--ui);font-variant-numeric:tabular-nums;margin:32px auto}
 .gallery [hidden]{display:none!important}
 .gallery button{border:1px solid #c6d1e2;background:white;border-radius:5px;font-size:.93rem;font-weight:600;line-height:1.24;min-height:37px;padding:6px 12px}
 .gallery button:hover{border-color:var(--blue);color:var(--blue)}
