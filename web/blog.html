@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How to accelerate LoopMap’s recurrent attention and decide when to stop.">
   <title>Making LoopMap faster</title>
-  <link rel="stylesheet" href="blog.css?v=reading">
+  <link rel="stylesheet" href="blog.css?v=heads32">
   <link rel="stylesheet" href="figures.css?v=iteration">
   <link rel="stylesheet" href="orbit.css">
   <link rel="stylesheet" href="gallery.css?v=reading">
   <script defer src="gallery.js?v=scenes"></script>
   <link rel="stylesheet" href="scale.css?v=maps">
-  <link rel="stylesheet" href="attention.css?v=maps">
-  <script defer src="attention.js?v=full"></script>
+  <link rel="stylesheet" href="attention.css?v=heads32">
+  <script defer src="attention.js?v=heads32"></script>
   <script defer src="scale-data.js?v=iteration"></script>
   <script defer src="scale.js?v=maps"></script>
   <script defer src="article-data.js?v=full"></script>
@@ -21,7 +21,7 @@
   <script defer src="passes.js?v=clock4"></script>
   <script defer src="blog.js?v=maps"></script>
   <script defer src="comparisons.js?v=maps"></script>
-  <script defer src="figures.js?v=iteration"></script>
+  <script defer src="figures.js?v=heads32"></script>
   <script defer src="orbit-data.js"></script>
   <script defer src="orbit.js"></script>
 </head>
@@ -203,10 +203,10 @@
 
     <section class="chapter" id="sampling">
       <div class="prose">
-        <h2>Which searches can we shorten?</h2>
-        <p>When LoopMap looks for a match, it compares a tile with other tiles and gives more weight to closer matches. This is called <strong>attention</strong>. Doubling the number of photos gives us twice as many tiles to update and twice as many places to look. That means about four times the work.</p>
-        <p>How much of that work can we skip? Finding a window corner might depend on one precise match. Estimating the color of a wall might take only a few samples. Each layer runs 16 searches in parallel, called <strong>attention heads</strong>. We checked all 304 heads in the 19 layers that compare tiles across photos.</p>
-        <p>Try this on the original LoopMap. Pick a tile in the first photo, then switch between <strong>head 8</strong> and <strong>head 5</strong>. One often singles out a small detail. The other spreads its weight across the image.</p>
+        <h2>Which attention heads need every patch?</h2>
+        <p>Some attention heads look for <strong>matching patches across views</strong>. A patch on a window corner, for example, may attend strongly to the same corner in another photo. Other heads spread their attention more evenly across many patches.</p>
+        <p>That difference matters for speed. Doubling the number of views roughly quadruples the work of global attention. Sampling fewer patches cuts that cost, but a focused head can lose its strongest match if we skip just one patch.</p>
+        <p>Select a patch in the first photo and switch between <strong>head 8</strong> and <strong>head 5</strong>. In this layer of LoopMap, head 8 tends to concentrate on a few locations. Head 5 usually covers a wider area.</p>
       </div>
       <figure class="wide" id="attention" aria-label="Explore measured LoopMap attention">
         <div class="att-modes" role="group" aria-label="Visualization">
@@ -214,15 +214,15 @@
           <button type="button" aria-pressed="false" data-map="matrix">Attention matrix</button>
         </div>
         <div class="att-controls">
+          <div class="att-heads" role="group" aria-label="Attention head">
+            <button type="button" data-channel="1" aria-pressed="true">Head 8<span>Focused</span></button>
+            <button type="button" data-channel="2" aria-pressed="false">Head 5<span>Broad</span></button>
+            <button type="button" data-channel="0" aria-pressed="false">Mean<span>All 16 heads</span></button>
+          </div>
           <select id="att-scene" aria-label="Scene">
             <option value="nyc_living_room">New York living room</option>
             <option value="study">Berlin study</option>
             <option value="ai_031_008">Fountain court</option>
-          </select>
-          <select id="att-head" aria-label="Attention head">
-            <option value="0">All 16 heads · mean</option>
-            <option value="1" selected>Head 8 · focused</option>
-            <option value="2">Head 5 · broad</option>
           </select>
           <div class="att-steps" role="group" aria-label="Iteration">
             Iteration
@@ -234,11 +234,11 @@
         </div>
         <div id="att-display" aria-busy="true">
           <div class="att-panes">
-            <div><div id="att-left">Pick a tile in photo 1</div>
-              <canvas id="att-source" tabindex="0" width="512" height="288" aria-label="Choose a tile with a tap or the arrow keys"></canvas>
+            <div><div id="att-left">Select a patch in photo 1</div>
+              <canvas id="att-source" tabindex="0" width="512" height="288" aria-label="Choose a patch with a tap or the arrow keys"></canvas>
             </div>
             <div><div id="att-right">Attention on photo 2</div>
-              <canvas id="att-dest" width="512" height="288" role="img" aria-label="Weights for the selected tile"></canvas>
+              <canvas id="att-dest" width="512" height="288" role="img" aria-label="Weights for the selected patch"></canvas>
             </div>
           </div>
           <div class="att-key">
@@ -250,16 +250,16 @@
         <div id="att-loading" role="status">Loading attention weights…</div>
       </figure>
       <div class="prose">
-        <p>To measure how concentrated a search is, group the tiles into blocks of 128. Then ask how much of the weight goes to the most popular fifth of those blocks. Across these three scenes and four iterations, <strong>head 8 put 95–96% there</strong>. Head 5 put just <strong>25–35%</strong> there. We averaged over every tile in the first photo.</p>
-        <p>We borrowed the idea of looking for these patterns from <a href="https://arxiv.org/html/2509.07120v2">Block-Sparse Global Attention</a>. In a separate Berlin living room, 55 heads gave over 65% of their tile weight to the top fifth of the blocks. We let those heads keep checking every tile.</p>
-        <p>The other heads check roughly <strong>one tile in eight from every photo</strong>. A 512 × 288 photo contains 576 tiles of 16 × 16 pixels. We keep about 72. We still use every tile when updating the camera and the 16 temporary memory slots, called registers, that each photo carries.</p>
+        <p>We grouped patches from all 16 photos into blocks of 128. For each patch in the first photo, we measured how much of its attention went to the top 20% of blocks. Across three scenes and four iterations, those blocks received <strong>95–96% for head 8</strong> and <strong>25–35% for head 5</strong>.</p>
+        <p>Following <a href="https://arxiv.org/html/2509.07120v2">Block-Sparse Global Attention</a>, we measured this concentration for all 304 heads across LoopMap’s 19 global attention layers. In a separate Berlin living room, 55 heads assigned more than 65% of their patch attention to the top fifth of blocks. We kept full attention for those 55 heads.</p>
+        <p>For the remaining heads, each patch attends to a sample of <strong>one in eight patches per image</strong>. At 512 × 288 pixels, that leaves 72 of 576 patches per image. Camera and register tokens still attend to every patch, and every patch can still attend to those tokens.</p>
       </div>
       <figure class="wide" data-figure="head"></figure>
       <div class="prose">
-        <p>Sampling also changes the balance of votes. Suppose eight tiles and one camera slot are equally useful. The tiles get eight ninths of the weight. Keep just one tile and they get only half. Giving the surviving tile eight votes restores the original balance. We call this <strong>weight correction</strong>.</p>
+        <p>Sampling changes the balance between image patches and the camera and register tokens. We keep all of those tokens but only one eighth of the patches. To compensate, we multiply each sampled patch’s weight by eight before normalizing the attention weights.</p>
         <p>We kept the list of 55 fixed and tested it on <strong>94 other scenes and clips</strong>. Of those, 83 had enough photos to compare 16 through 96 views. On average, 48.3 of the 55 qualified again at 16 views and 49.0 at 96. The 36 outdoor clips averaged 49.5 at 96 views.</p>
         <p>That count misses a weakness. All 55 qualified on the TartanAir sequences at 96 views, but an average of 24.8 additional heads also needed close attention by our criterion. We still sample those heads.</p>
-        <p>With both safeguards, four iterations ran <strong>1.54× faster</strong> than a full search on the same optimized GPU code. The camera score fell by 0.39 points. Sampling every head cost 18.31 points. Keeping the protected heads but dropping weight correction cost 9.68 points.</p>
+        <p>With the 55 heads kept dense and the sampling weights corrected, four iterations ran <strong>1.54× faster</strong> than a full search on the same optimized GPU code. The camera score fell by 0.39 points. Sampling every head cost 18.31 points. Keeping the protected heads but dropping weight correction cost 9.68 points.</p>
       </div>
       <figure class="wide comparison" data-comparison></figure>
     </section>
@@ -323,7 +323,7 @@
     <section class="chapter" id="together">
       <div class="prose">
         <h2>How the pieces fit together</h2>
-        <p>Our method begins with a full search. On the middle iterations it samples tiles, protects the 55 focused searches and corrects the weights. It checks cameras from iteration three. When either stopping rule fires, it spends one final iteration searching every tile, still within the 32-iteration budget. It averages the recent camera estimates that agree and computes depth once.</p>
+        <p>Our method begins with a full search. On the middle iterations it samples tiles, keeps full attention for the 55 focused heads and corrects the weights. It checks cameras from iteration three. When either stopping rule fires, it spends one final iteration searching every tile, still within the 32-iteration budget. It averages the recent camera estimates that agree and computes depth once.</p>
       </div>
       <figure class="wide" data-figure="stack"></figure>
       <div class="prose">
@@ -463,7 +463,7 @@ faster-loopmap --method oneshot &#92;
       <p>For each of seven view counts, we divided the mean time for adaptive LoopMap by the mean time for our method on the same 35 inputs. Both ran once on the same H200 per pair in separate Python processes with Triton binaries cached. The timer starts with the images in CPU memory and the model loaded. We kept all 245 pairs, including slow shared-storage reads. We excluded image I/O, saving outputs and rendering.</p>
       <p>The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/components.json">method comparisons</a> rerun the 64-view inputs in randomized method order on one GPU per scene. Each row uses the ratio of the baseline mean to its own mean. Pose AUC@3 integrates the fraction of relative camera pairs within angular thresholds up to 3°. Depth AbsRel uses one scale fitted to camera centers. The separate 64-view MapAnything table reports pose AUC@5 and point-cloud scaling.</p>
       <p>Our <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/view-transfer.json">view selection test</a> gives equal weight to 30 ScanNet++ v2 scenes, five TartanAir v2 WB scenes and 48 SpatialVID-HQ clips. We sample two patch queries per image in five global blocks on each of four dense iterations. We sum attention over all keys in selected views, including special tokens. The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/head-transfer.json">head test</a> adds 11 ETH3D scenes for 350 input sets in total. It scores the top fifth of 128-patch blocks by their share of patch attention, averaged over sampled queries and iterations. The outdoor clips have no accuracy scores here.</p>
-      <p>The <a href="#attention">attention maps</a> use the original LoopMap weights with 16 photos and eight iterations. We recorded global layer 15, counting from zero. We computed attention over every tile, camera and memory slot in all 16 photos, then averaged the probabilities for the all-head view. The close-up shows just the tiles in photo 2. High weight can suggest a match, but it does not prove two tiles show the same point. The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/attention.json">measurement record</a> gives frame choices and per-head averages.</p>
+      <p>The <a href="#attention">attention maps</a> use the original LoopMap weights with 16 photos and eight iterations. We recorded global layer 15, counting from zero. We computed attention over every patch, camera and register token in all 16 photos, then averaged the probabilities for the all-head view. The close-up shows only the patches in photo 2. High attention suggests a possible match but cannot confirm that two patches show the same 3D point. The <a href="https://github.com/KevinXu02/faster-loopmap/blob/main/results/attention.json">measurement record</a> gives frame choices and per-head averages.</p>
       <p>For a camera exit, two consecutive changes must each stay below 0.15° RMS rotation, 0.005 normalized center motion and 0.005 change in log focal length. The latent residual must be at most 0.8 and cannot grow by more than 10% in an iteration.</p>
       <p>The six-input cache test reports medians of three new processes per method. Empty-cache mode replaces the fused time with a single run that compiles both kernels. Changing GPUs, software or kernel code may require recompilation.</p>
       <p>We built on the <a href="https://arxiv.org/abs/2612.10865">LoopMap paper</a> and <a href="https://github.com/facebookresearch/loopmap/tree/c9000a8307def5920f118fdb3dc70438f164d3f6">released implementation</a>. The attention experiments adapt ideas from the papers linked above. The diagrams illustrate the mechanisms. The accompanying measurements come from separate probes and reconstruction runs.</p>

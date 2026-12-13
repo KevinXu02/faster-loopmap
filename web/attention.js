@@ -4,7 +4,8 @@
   const root = document.querySelector("#attention");
   const el = id => root.querySelector("#att-" + id);
   const source = el("source"), dest = el("dest");
-  const scene = el("scene"), head = el("head");
+  const scene = el("scene");
+  const heads = root.querySelectorAll(".att-heads button");
   const modes = root.querySelectorAll("[data-map]");
   const steps = root.querySelectorAll(".att-steps button");
   const cache = new Map(), requests = new Map();
@@ -114,13 +115,13 @@
     const probability = d.mass[channel][selected] * 100;
     const mass = probability < 0.01 ? "&lt;0.01" : probability.toFixed(2);
     const top = (d.top[channel][selected] * 100).toFixed(1);
-    el("readout").innerHTML = "This tile gave <b>" + mass +
-      "%</b> of its total attention to the tiles in photo 2." +
+    el("readout").innerHTML = "The selected patch assigns <b>" + mass +
+      "%</b> of its attention to patches in photo 2." +
       (hidden ? "" : " The brightest color marks the highest weight in this photo.") +
       " Across all 16 photos, the top <b>" + d.blocks + " of " + (w*h/8) +
-      " blocks</b> received <b>" + top + "%</b> of its tile attention.";
-    source.setAttribute("aria-label", "Photo 1, tile in column " + (x+1) +
-      " and row " + (y+1) + ". Select a tile by tapping or using arrow keys.");
+      " blocks</b> received <b>" + top + "%</b> of its patch attention.";
+    source.setAttribute("aria-label", "Photo 1, patch in column " + (x+1) +
+      " and row " + (y+1) + ". Select a patch by tapping or using arrow keys.");
     dest.setAttribute("aria-label", "Photo 2, strongest response in column " +
       (peak%w+1) + " and row " + (Math.floor(peak/w)+1));
   }
@@ -156,7 +157,7 @@
     b.fillRect(0, 32, size, 1);
     const pair = "Photo " + (y+1) + " looking at photo " + (x+1);
     el("right").textContent = pair;
-    el("readout").innerHTML = "<b>Rows ask, columns answer.</b> Pick a square to enlarge one pair of photos. In the close-up, the first two rows and columns represent the camera and memory slots. Each remaining row or column groups 16 tiles. Color shows the largest attention weight in each cell on a fixed log scale.";
+    el("readout").innerHTML = "Select a photo pair to inspect its attention matrix. Rows represent queries and columns represent keys. The first two entries on each axis group the camera and register tokens separately. Each remaining entry covers 16 patches. Color shows the maximum attention weight in each cell on a fixed log scale.";
     source.setAttribute("aria-label", "16 by 16 photo pairs. " + pair +
       ". Choose another pair by tapping or using arrow keys.");
     dest.setAttribute("aria-label", "Attention matrix detail. " + pair);
@@ -165,13 +166,14 @@
   function draw() {
     if (!current) return;
     const photo = mode === "photo";
-    el("left").textContent = photo ? "Pick a tile in photo 1" : "All 16 photos · pick a square";
+    const channel = Number(root.querySelector(".att-heads [aria-pressed=true]").dataset.channel);
+    el("left").textContent = photo ? "Select a patch in photo 1" : "All 16 photos · pick a square";
     el("toggle").hidden = !photo;
     if (photo) {
       el("right").textContent = hidden ? "Photo 2" : "Attention on photo 2";
-      drawPhoto(current, Number(head.value));
+      drawPhoto(current, channel);
     } else {
-      drawMatrix(current, Number(head.value));
+      drawMatrix(current, channel);
     }
   }
 
@@ -232,7 +234,10 @@
   });
 
   scene.onchange = update;
-  head.onchange = draw;
+  heads.forEach(button => button.onclick = () => {
+    heads.forEach(b => b.setAttribute("aria-pressed", String(button === b)));
+    draw();
+  });
   el("toggle").onclick = event => {
     hidden = !hidden;
     event.currentTarget.textContent = hidden ? "Show colors" : "Hide colors";

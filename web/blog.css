@@ -41,9 +41,8 @@ h1 em{color:var(--blue);font-weight:normal}
 #orbit{aspect-ratio:1.44;width:100%}
 .illustration figcaption{font-size:.83rem;text-align:center;color:var(--muted);margin-top:9px}
 article{font:normal 1.267rem/1.68 var(--body)}
-.prose,.wide{width:min(92%,886px);margin-inline:auto}
+.prose,.wide,.gallery{width:min(94%,1150px);margin-inline:auto}
 .wide{margin-block:33px 36px}
-#film>.prose,.gallery{width:min(94%,1150px)}
 .wide .prose{width:100%}
 .watch{margin-top:68px}
 .film{width:min(93%,1080px);margin:28px auto 60px}
@@ -126,7 +125,7 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
 .cache-trials .wide{width:100%}
 .toc nav{max-height:calc(100dvh - 75px);overflow-y:auto}
 @media(max-width:640px){
-  .comparison{width:95%;font-size:clamp(.72rem,3.2vw,.94rem)}
+  .comparison{font-size:clamp(.72rem,3.2vw,.94rem)}
   .comparison-tools{font-size:.86rem}
   .comparison th,.comparison td{padding:10px 3px}
   .comparison th:first-child{max-width:100px}

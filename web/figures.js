@@ -105,13 +105,13 @@
   // The tiny grids model selection. Only the labelled probe statistics below
   // come from actual inputs. An attention logit is a score before softmax.
   figures.head = {
-    name:'Which searches need every image tile?',
+    name:'Sampling patches by attention head',
     steps:[
-      ['Find a match','Suppose the tile on the left shows a window. Which tiles on the right show the same window? Each of 16 heads compares the tiles in its own way. A closer match gets more weight.'],
-      ['Keep all tiles','A focused head might rely on a single window corner. We group tiles into sets of 128. If the top fifth of sets get over 65% of the weight on tiles in our test room, that head gets to see every tile.'],
-      ['Take a sample','In other heads, each tile checks about 1 in 8 tiles per photo plus all 17 orange dots. One dot holds camera information and 16 serve as working memory (registers). Whenever an orange dot needs an update, it can still look at every tile.'],
-      ['Fix the weights','Suppose all scores are equal. Keeping 8 of 64 tiles drops their share from 79% to 32%. Give each sampled tile eight votes to restore 79%. The 17 orange dots still get one vote each.'],
-      ['New scenes','We repeated the focus test on 83 scenes at each photo count. Blue shows how many of the original 55 heads still qualified on average. Orange counts extra heads that qualified outside the list.']
+      ['Cross-view matches','A patch in one view can attend to the same feature in another. The lines show candidate matches for a single query patch.'],
+      ['Focused heads','The strongest matches may occupy only a few patches. We keep every patch for the 55 heads with the most concentrated attention in our calibration scene.'],
+      ['Broad heads','For heads with more diffuse attention, we sample one patch in eight from each image. Every patch still has access to the camera token and all 16 register tokens per image.'],
+      ['Weight correction','With equal scores, sampling 8 of 64 patches reduces their combined attention from 79% to 32%. Scaling each sampled weight by eight before normalization restores the original share.'],
+      ['Other scenes','Across 83 scenes, blue shows how many of the 55 heads still exceeded the concentration threshold on average. Orange shows how many other heads also exceeded it.']
     ],
     draw(i) {
       if (i===4) return text(200,26,'How many heads meet the threshold?',ink,16,650) +
@@ -122,22 +122,22 @@
           return text(42,y,n,ink,15,600) + bar(82,y-11,151,hit/55,blue,12) +
             text(265,y,hit.toFixed(1),blue,15,600) + text(336,y,'+'+miss.toFixed(1),'#ad461c',15,600);
         });
-      if (i===3) return text(200,27,'How much weight goes to image tiles?',ink,16,650) +
+      if (i===3) return text(200,27,'How much attention goes to patches?',ink,16,650) +
         all(3,j=>{
           const n = [64,8,64][j], y = 55+j*50;
-          return text(20,y,['All 64 tiles','8 sampled tiles','8 tiles with 8 votes each'][j],ink,14,550,'start') +
+          return text(20,y,['All 64 patches','8 sampled patches','8 patches with 8× weight'][j],ink,14,550,'start') +
             text(380,y,Math.round(100*n/(n+17))+'%',blue,16,650,'end') +
             rect(20,y+10,360,12,orange,2) + rect(20,y+10,360*n/(n+17),12,blue,2,'none','class="lf-load"');
-        }) + dot(68,215,5,blue) + text(81,220,'Image tiles',ink,14,550,'start') +
-        dot(193,215,5,orange) + text(206,220,'17 other slots',ink,14,550,'start');
+        }) + dot(68,215,5,blue) + text(81,220,'Patches',ink,14,550,'start') +
+        dot(193,215,5,orange) + text(206,220,'Camera + registers',ink,14,550,'start');
       const chosen = [5,2,4,0,6,1,3,5];
-      return text(200,28,['Looking for a match in one photo','Focused search · keep every tile','Broad search · sample 1 in 8 tiles'][i],ink,16,650) +
+      return text(200,28,['Cross-view patch matching','Focused head · keep all patches','Broad head · sample 1 in 8 patches'][i],ink,16,650) +
         all(8,j=>{
           const k = i===1 ? [1,2,1,2,3,1,4,1][j] : chosen[j];
           return path(`M57 122L${115+18*k} ${57+18*j}`,i===1&&j<4?orange:blue,i===1&&j<4?2.3:.85,wave(j));
         }) +
         dot(56,122,14,ink) + text(56,127,'?',white,15,650) +
-        text(55,158,'Window tile',grey,13) +
+        text(55,158,'Query patch',grey,13) +
         all(64,j=>{
           const r = j>>3, k = j%8;
           const hot = i===1 && (r<4 && k>0 && k<4);
@@ -145,8 +145,8 @@
           return rect(107+18*k,49+18*r,16,16,hot ? '#1547b4' : active ? (i===2?blue:'#93b8fb') : ash,2,'none', active ? wave(j) : '');
         }) +
         all(17,j=>dot(109+8.5*j,205,3.1,orange)) +
-        text(319,99,i===2?'8 / 64':'64 / 64',blue,21,650) + text(319,120,'tiles searched',grey,14) +
-        text(319,161,'17 / 17','#ae461c',21,650) + text(319,182,'camera + memory',grey,14);
+        text(319,99,i===2?'8 / 64':'64 / 64',blue,21,650) + text(319,120,'patches used',grey,14) +
+        text(319,161,'17 / 17','#ae461c',21,650) + text(319,182,'camera + registers',grey,14);
     }
   };
 
