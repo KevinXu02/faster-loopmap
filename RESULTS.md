@@ -4,6 +4,31 @@ These are independent measurements using one NVIDIA H200 per process. [Reproduct
 
 The complete sweep below covers the released MapAnything dense N-view benchmark under the VGGT-Ω settings. The camera comparisons use subsets. The [LoopMap paper](https://arxiv.org/html/2612.10865v1#A12) uses a separate frozen suite of 194,127 sets across 23 datasets. We could not locate the authors' frozen selections. The local SMERF diagnostic is an approximation only.
 
+## Replaying the KITTI 00 drive
+
+[Compare each pass](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=drive#passes) · [Trajectories and scores](results/kitti.json) · [Timing and scoring](benchmarks/teaser/README.md)
+
+Both methods used the same 1,024 photos as the [LoopMap viewer](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). We timed one fresh first inference per method on the same H200 after loading the model, with persistent Triton binaries and no warmup. The input is 512 × 160 CPU RGB. Timing includes final camera and depth decoding and point unprojection. Both used all 32 passes. OneShot kept only its last camera estimate because the recent ones did not agree.
+
+| Method | Time ↓ | Route RMSE ↓ | Pose AUC@5 ↑ | Depth AbsRel ↓ |
+|---|---:|---:|---:|---:|
+| LoopMap | 775.54 s | 2.381 m | 62.033 | 7.042% |
+| OneShot | 418.98 s | 2.368 m | 61.759 | 7.067% |
+
+The 1.85× speedup comes from cheaper passes. On the original model, route RMSE fell from 80.53 m to 3.75 m in the first three passes. From pass 8 to pass 32, route RMSE improved from 2.58 to 2.38 m but pose AUC@5 fell from 66.05 to 62.03. These metrics capture different aspects of the reconstruction.
+
+These are our measurements. Passes were decoded in separate replays with matching prediction hashes and stopping signals. Route error is measured in 3D after one similarity alignment per pass. Depth uses the same scale on 18,434,946 pixels with projected laser measurements. This one drive is separate from the seven-size speed curve and from the MapAnything averages.
+
+## Component comparisons on 35 scenes
+
+[All 24 variants](results/components.json) · [Attention heads](results/head-transfer.json) · [View selection](results/view-transfer.json) · [Independent MapAnything scores](results/gate-transfer.json)
+
+We ran 840 fresh first calls at 64 views. Each scene used a random method order on the same H200. The full combination ran 2.09× faster than adaptive LoopMap (20.51 → 9.82 s). Mean local camera AUC@3 went from 87.900 to 88.201 and depth AbsRel from 2.494% to 2.498%. The same inputs and outputs in the independent timing sweep below gave 2.04×. The timings are separate measurements.
+
+- Choosing the nearest 25 views captured more attention than one shared selection on 82 of 83 inputs at 96 views. Restricting actual attention to the neighbors hurt AUC@3 on all 35 reconstruction inputs at 64 views.
+- At four passes, protecting the focused attention heads and correcting the sampled weights cut mean time from 4.06 to 2.64 seconds (1.54×). AUC@3 fell 0.39 points. On 36 outdoor clips at 96 views, an average of 49.5 out of 55 protected heads met the original criterion again. This measures attention patterns only.
+- On a [separate native 64-view draw](benchmarks/GATE.md), adding stable camera averaging to the dense early exit gained 0.168 AUC@5 points on ScanNet++ and 0.014 on TartanAir. Both variants used identical raw depth and stopped on the same passes. The full OneShot method gained 0.202 AUC@5 points over original LoopMap on ScanNet++ and lost 0.151 on TartanAir. Mean point error on TartanAir rose 0.397 percentage points.
+
 ## Speed by input size
 
 [Explore by dataset](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/#scale) · [Mean times and speedups](results/scale.json) · [Paired observations](results/scale-pairs.json)

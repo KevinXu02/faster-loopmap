@@ -34,11 +34,6 @@
     choose.add(new Option(names[r.scene]+' · '+r.views+' views',i,r.views===96,r.views===96));
   }
   const radios = [...document.querySelectorAll('[data-scope]')];
-  const descriptions = {
-    first_s:'The first inference after loading the weights, with a saved Triton cache. CPU RGB to cameras, depth and 3D points.',
-    total_s:'Python startup, imports, model loading and first inference with a saved cache. Excludes RGB file I/O, scoring and output serialization.',
-    cold:'The fused path starts with an empty Triton cache for one run. The other two bars use their three fresh-process medians. Node and filesystem startup can vary.'
-  };
   let scope = 'first_s';
   function draw() {
     const row=cases[Number(choose.value)];
@@ -51,15 +46,13 @@
     }
     byId('gain').textContent = (seconds[0]/seconds[2]).toFixed(2)+'× vs LoopMap';
     byId('gain').style.color=seconds[0]<seconds[2]?'var(--orange)':'var(--blue)';
-    byId('passes').textContent = keys.map(m=>row[m].passes).join(' / ')+' passes, in bar order';
-    const metrics = label => keys.map(m=>row.quality[m][label].toFixed(3)).join(' / ');
-    byId('case-accuracy').textContent='Camera AUC@3 (higher is better) '+metrics('auc')+'. Depth AbsRel in % (lower is better) '+metrics('depth')+'. Same order as the bars. '+(row.scene==='ai_031_008'?'Dense reference depth.':'Sparse COLMAP reference depth.');
-    byId('boundary').textContent=descriptions[scope]+(scope==='first_s'?' For comparison, the earlier fused Stack with automatic attention dispatch took '+row.original.toFixed(2)+' s in its separate run.':'');
+    byId('case-passes').textContent = keys.map(m=>row[m].passes).join(' / ')+' passes, in bar order';
     radios.forEach(r=>r.setAttribute('aria-pressed',String(r.dataset.scope===scope)));
   }
   for (const r of radios) r.addEventListener('click',()=>{scope=r.dataset.scope;draw();});
   choose.addEventListener('change',draw);
   draw();
   const signed = x => (x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(3);
-  byId('rows').innerHTML=MEASURED.table.map(r=>'<tr><th scope="row">'+ds[r.ds]+'<small>'+r.views+' views · '+r.n+' sets</small></th><td>'+r.speed.toFixed(2)+'×</td><td>'+signed(r.auc)+'</td><td>'+signed(r.depth)+'</td></tr>').join('');
+  byId('rows').innerHTML=MEASURED.table.map(r=>
+    '<tr><th scope="row">'+ds[r.ds]+'<small>'+r.n+' scenes</small></th><td>'+signed(r.auc)+'</td><td>'+signed(r.depth)+'</td><td>'+signed(r.xyz)+'</td></tr>').join('');
 })();

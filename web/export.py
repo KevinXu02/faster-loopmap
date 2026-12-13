@@ -32,6 +32,34 @@ def read(path):
     return json.loads(path.read_text())
 
 
+def wai_metrics(raw):
+    return {
+        k: raw[m] * (1 if k in ("a5", "ray") else 100)
+        for k, m in METRICS.items()
+    }
+
+
+def paired(report):
+    """Keep the native 64-view quality audit separate from timed runs."""
+    for dataset, group in report["datasets"].items():
+        for entry in (group, *group["scenes"]):
+            scene = entry.get("scene", "")
+            for method, row in entry["methods"].items():
+                yield dict(
+                    study="paired",
+                    v=report["views"],
+                    ds=DATASETS[dataset],
+                    scene=scene,
+                    m=method,
+                    n=report["sets_per_scene"] if scene else group["count"],
+                    gate=int(row["exit_reason"] == "camera")
+                    if scene
+                    else row["exit_counts"].get("camera", 0),
+                    k=row["passes"],
+                    **wai_metrics(row),
+                )
+
+
 def wai(root):
     """Take original, ordered view sets, matching each to its raw result."""
     buckets = defaultdict(list)
@@ -49,10 +77,7 @@ def wai(root):
                 k=row["passes"],
                 gate=int(row.get("exit_reason") == "camera"),
                 t=row["loop_seconds"] if shape in seen else None,
-                **{
-                    k: raw[m] * (1 if k in ("a5", "ray") else 100)
-                    for k, m in METRICS.items()
-                },
+                **wai_metrics(raw),
             )
             seen.add(shape)
             ds = DATASETS[NAMES[row["dataset"]]]
@@ -248,7 +273,12 @@ def traces(rows):
 
 def export(root):
     results = ROOT.parent / "results"
-    records = [*wai(root), *local(results), *traces(read(root / "replay.json"))]
+    records = [
+        *wai(root),
+        *local(results),
+        *traces(read(root / "replay.json")),
+        *paired(read(results / "gate-transfer.json")),
+    ]
     for r in records:
         for k, v in r.items():
             if isinstance(v, float):

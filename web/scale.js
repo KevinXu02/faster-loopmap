@@ -5,8 +5,8 @@
   'use strict';
   const labels = {all:'All scenes',scannetppv2:'ScanNet++ v2',tav2_wb:'TartanAir v2 WB'};
   const scopes = [
-    {name:'RGB to 3D', id:'speedup', wins:'wins', median:'median_ratio', before:'baseline_s', after:'faster_s'},
-    {name:'Including startup', id:'total_speedup', wins:'total_wins', median:'total_median_ratio', before:'total_baseline_s', after:'total_faster_s'}
+    {name:'First inference', id:'speedup', wins:'wins', median:'median_ratio', before:'baseline_s', after:'faster_s'},
+    {name:'With startup', id:'total_speedup', wins:'total_wins', median:'total_median_ratio', before:'total_baseline_s', after:'total_faster_s'}
   ];
   const fmt = x => x.toFixed(2);
   const ratio = x => fmt(x)+'×';
@@ -50,7 +50,6 @@
         </div>
         ${scopes.map(s=>`<div class="sc-value sc-${s.id}"><span>${s.name}</span><b></b><small></small><em></em><em class="sc-median"></em></div>`).join('')}
       </div>
-      <figcaption>Each line divides LoopMap’s mean time by OneShot’s mean time. The median uses each scene’s own speedup. The second line includes Python startup, imports and model loading.</figcaption>
       <details class="sc-check">
         <summary>Pass count and accuracy <span></span></summary>
         <dl>
@@ -58,7 +57,7 @@
           <div><dt>Camera AUC@3 ↑</dt><dd></dd></div>
           <div><dt>Depth AbsRel ↓</dt><dd></dd></div>
         </dl>
-        <p>LoopMap → OneShot. Local diagnostics on the timed inputs use relative camera poses and a single depth scale fitted to each camera trajectory. The separate MapAnything evaluation uses AUC@5 and point-cloud alignment.</p>
+
       </details>`;
     const find = s=>root.querySelector(s);
     const select = find('select');

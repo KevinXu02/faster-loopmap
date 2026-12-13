@@ -112,7 +112,7 @@
   grid-template-columns: 1fr 1fr 1fr;
   align-items: center;
   margin-top: 18px;
-  border-block: 1px solid var(--sc-rule);
+  border-top: 1px solid var(--sc-rule);
   padding: 17px 0;
 }
 [data-scale] .sc-choice { gap: 8px; justify-content: center }
@@ -143,18 +143,11 @@
 [data-scale] .sc-value b { font-size: clamp(23px, 3.6cqw, 30px); letter-spacing: -.04em; line-height: 1.08 }
 [data-scale] .sc-value small { color: var(--sc-ink); font-size: 14px; white-space: nowrap }
 [data-scale] .sc-value em { color: var(--sc-muted); font: 13px/1.5 Inter, "Helvetica Neue", Arial, sans-serif }
-[data-scale] figcaption {
-  font: inherit;
-  margin: 14px 0 0;
-  font-size: 14px;
-  color: var(--sc-muted);
-  text-wrap: pretty;
-}
 [data-scale] .sc-check {
   border: 0;
   border-top: 1px solid var(--sc-rule);
   padding: 12px 0 0;
-  margin: 14px 0 0;
+  margin: 0;
   font-size: 14px;
   color: var(--sc-ink);
 }
@@ -181,7 +174,6 @@
   [data-scale] .sc-value.sc-speedup { border-left: 0 }
   [data-scale] .sc-value span { font-size: 13px }
   [data-scale] .sc-value em, [data-scale] .sc-value small { font-size: clamp(11px, 3.9cqw, 14px); letter-spacing: -.01em }
-  [data-scale] figcaption { font-size: 13px }
 }
 @container flmscale (max-width: 430px) {
   [data-scale] .sc-title select { width: 100% }

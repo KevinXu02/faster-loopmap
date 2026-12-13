@@ -134,12 +134,7 @@ def load_curve(path):
             ):
                 raise ValueError(f"{prefix}speedup disagrees with mean times")
         checked.append({k: p[k] for k in ("views", "scenes", *fields)})
-    return dict(
-        points=checked,
-        label=f"SEPARATE BENCHMARK / {sum(p['scenes'] for p in points)} PAIRS",
-        sample="35 scenes per point  ·  30 ScanNet++ v2  +  5 TartanAir v2 WB",
-        timing="Ratio of mean times over matched inputs. Fresh processes.",
-    )
+    return dict(points=checked)
 
 
 def frames(root, summary, preview):
@@ -166,6 +161,10 @@ def frames(root, summary, preview):
                 frame.save(root / shot.name / f"frame{i}.jpg", quality=92)
             yield frame
         previous = frame
+    yield from outro(root, summary, previous, preview)
+
+
+def outro(root, summary, previous, preview=False):
     axes, lines, final = ending(summary["curve"])
     if preview:
         final.save(root / "summary.jpg", quality=92)
@@ -185,7 +184,7 @@ def frames(root, summary, preview):
             yield final
 
 
-def encode(root, summary):
+def encode(root, summary, stream=None, poster_index=52):
     output = root / "teaser.mp4"
     cmd = [
         imageio_ffmpeg.get_ffmpeg_exe(),
@@ -211,9 +210,9 @@ def encode(root, summary):
         "-preset",
         "medium",
         "-crf",
-        "17",
+        "18" if "drive" in summary else "17",
         "-maxrate",
-        "5600k",
+        "4250k" if stream is not None else "5600k",
         "-bufsize",
         "7000k",
         "-pix_fmt",
@@ -224,8 +223,10 @@ def encode(root, summary):
         str(output),
     ]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
-        for i, frame in enumerate(frames(root, summary, False)):
-            if i == 52:
+        if stream is None:
+            stream = frames(root, summary, False)
+        for i, frame in enumerate(stream):
+            if i == poster_index:
                 frame.save(root / "poster.jpg", quality=93)
             proc.stdin.write(frame.tobytes())
         proc.stdin.close()

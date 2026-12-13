@@ -112,23 +112,25 @@ def test_oneshot_results():
         .strip()
         .removesuffix(";")
     )
-    report = json.loads((ROOT / "results/oneshot.json").read_text())
-    assert len(payload["table"]) == 5
-    assert payload["total"] == report["total"]
-    assert payload["total"]["timed"] == 103
-    assert payload["total"]["sets"] == 108
+    report = json.loads((ROOT / "results/gate-transfer.json").read_text())
+    assert len(payload["table"]) == 2
+    assert len(payload["gates"]) == 35
+    assert len(payload["gains"]) == 83
+    assert len(payload["overlap"]) == 4
     for row in payload["table"]:
-        group = report["transfer" if row["views"] == 16 else "hard"]["policies"]
-        old, new = (
-            group[k]["datasets"][row["ds"]] for k in ("adaptive", "oneshot")
-        )
-        assert row["speed"] == group["oneshot"]["timing"][row["ds"]]["speedup"]
+        group = report["datasets"][row["ds"]]["methods"]
+        old, new = (group[k] for k in ("adaptive", "oneshot"))
+        assert row["views"] == 64
+        assert row["before"] == old["passes"]
+        assert row["after"] == new["passes"]
         assert row["auc"] == pytest.approx(
             new["pose_auc_5"] - old["pose_auc_5"]
         )
-        assert row["depth"] == pytest.approx(
-            100 * (new["z_depth_abs_rel"] - old["z_depth_abs_rel"])
-        )
+        for short, field in (
+            ("depth", "z_depth_abs_rel"),
+            ("xyz", "pointmaps_abs_rel"),
+        ):
+            assert row[short] == pytest.approx(100 * (new[field] - old[field]))
     cases = json.loads((ROOT / "results/oneshot-startup.json").read_text())
     assert len(cases) == len(payload["cases"]) == 6
     for item, r in zip(cases, payload["cases"], strict=True):

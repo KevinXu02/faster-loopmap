@@ -11,9 +11,27 @@ def read(name):
     return json.loads((RESULTS / (name + ".json")).read_text())
 
 
+def film():
+    clips = []
+    for scene in read("teaser")["scenes"]:
+        methods = {}
+        for name, r in scene["methods"].items():
+            methods[name] = [
+                [
+                    t,
+                    err["rotation_median_deg"],
+                    err["translation_median_deg"],
+                    100 * err["depth_abs_rel"],
+                ]
+                for t, err in zip(r["seconds"], r["scores"], strict=True)
+            ]
+        clips.append(dict(scene=scene["scene"], methods=methods))
+    return clips
+
+
 def export():
     speed = read("oneshot-startup")
-    accuracy = read("oneshot")
+    accuracy = read("gate-transfer")
     old = {(r["scene"], r["views"]): r for r in read("startup")}
     quality = read("oneshot-quality")
     cases = []
@@ -44,24 +62,71 @@ def export():
     if len(cases) != 6:
         raise ValueError("Incomplete startup study")
     table = []
-    for label in ("transfer", "hard"):
-        group = accuracy[label]
-        dense, fast = (group["policies"][k] for k in ("adaptive", "oneshot"))
-        for ds, metrics in fast["datasets"].items():
-            ref = dense["datasets"][ds]
-            t = fast["timing"][ds]
-            table.append(
-                dict(
-                    ds=ds,
-                    n=t["count"],
-                    views=group["views"],
-                    speed=t["speedup"],
-                    auc=metrics["pose_auc_5"] - ref["pose_auc_5"],
-                    depth=100
-                    * (metrics["z_depth_abs_rel"] - ref["z_depth_abs_rel"]),
+    gates = []
+    for ds in ("scannetppv2", "tav2_wb"):
+        group = accuracy["datasets"][ds]
+        methods = group["methods"]
+        paired = group["paired"]["oneshot_minus_adaptive"]
+        table.append(
+            dict(
+                ds=ds,
+                n=group["count"],
+                views=accuracy["views"],
+                before=methods["adaptive"]["passes"],
+                after=methods["oneshot"]["passes"],
+                auc=paired["delta_auc5"],
+                depth=paired["delta_depth_pp"],
+                xyz=paired["delta_xyz_pp"],
+            )
+        )
+        points = []
+        for r in group["scenes"]:
+            orig, last, avg, fast = (
+                r["methods"][m]
+                for m in (
+                    "adaptive",
+                    "adaptive-gate-last",
+                    "adaptive-gate",
+                    "oneshot",
                 )
             )
-    data = dict(cases=cases, table=table, total=accuracy["total"])
+            if last["passes"] != avg["passes"] or r["unique_views"] != 64:
+                raise ValueError("Gate comparison is not paired")
+            points.append(
+                [
+                    orig["passes"],
+                    last["passes"],
+                    avg["pose_auc_5"] - last["pose_auc_5"],
+                    fast["passes"],
+                ]
+            )
+        gates.extend(sorted(points))
+    views = read("view-transfer")
+    stats = views["by_views"]["96"]["matched_83"]
+    coverage = [stats[k] for k in ("diverse", "diverse_with_self", "nearest")]
+    gains = sorted(
+        r["nearest"] - r["diverse"]
+        for r in views["samples"]
+        if r["views"] == 96
+    )
+    heads = read("head-transfer")["matched_83"]["by_views"]
+    overlap = [
+        [int(n), x["hits"]["mean"], x["missed"]["mean"]]
+        for n, x in sorted(heads.items())
+    ]
+    if len(gates) != 35 or len(gains) != 83 or len(overlap) != 4:
+        raise ValueError("Incomplete article comparisons")
+    report = read("components")
+    data = dict(
+        film=film(),
+        components={k: report[k] for k in ("tables", "groups")},
+        cases=cases,
+        table=table,
+        gates=gates,
+        coverage=coverage,
+        gains=gains,
+        overlap=overlap,
+    )
     (ROOT / "article-data.js").write_text(
         "const MEASURED = "
         + json.dumps(data, indent=2, allow_nan=False)

@@ -28,123 +28,76 @@
     `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${s})">` +
     path('M0 0L-11 -17L11 -17Z M-11 -17L-7 -22H7L11 -17',c,1.5) + dot(0,0,2.7,c) + '</g>';
 
-  // Three projections of the same small 3D model. Its faces can also be
-  // sampled as a point cloud, so every view refers to the same landmarks.
-  function house(cx,cy,angle,scale,cloud = false) {
-    const ca = Math.cos(angle), sa = Math.sin(angle);
-    const project = ([x,y,z]) => [
-      +(cx + scale * (x * ca - z * sa)).toFixed(1),
-      +(cy + scale * (.32 * (z * ca + x * sa) - .95 * y)).toFixed(1)
-    ];
-    let drawing = '';
-    function face(c,...v) {
-      const p = v.map(project);
-      if (!cloud) {
-        drawing += `<polygon points="${p.join(' ')}" fill="${c}"/>`;
-        return;
-      }
-      const [a,b,d,e = d] = p;
-      const mix = (u,v,t) => u.map((n,k) => n + (v[k]-n)*t);
-      const samples = (u,v) => Math.max(1,Math.ceil(Math.hypot(u[0]-v[0],u[1]-v[1])/4));
-      const cols = samples(a,b), rows = Math.max(samples(b,d),samples(a,e));
-      const dots = all(cols+1,i=>all(rows+1,j=>{
-        const q = mix(mix(a,b,i/cols),mix(e,d,i/cols),j/rows);
-        return `M${q[0].toFixed(1)} ${q[1].toFixed(1)}h.01`;
-      }));
-      drawing += path(dots,c,2.8);
-    }
-    const wall = (x,y,w,h,c) => face(c,[x,y,.96],[x+w,y,.96],[x+w,y+h,.96],[x,y+h,.96]);
-    const side = angle < 0 ? -1.45 : 1.45;
-    face('#b5ceaf',[-2.25,0,-1.4],[2.25,0,-1.4],[2.25,0,1.4],[-2.25,0,1.4]);
-    face('#e3b677',[side,0,.95],[side,0,-.95],[side,1.65,-.95],[side,1.65,.95]);
-    face('#e3b677',[side,1.65,.95],[side,1.65,-.95],[side,2.6,0]);
-    wall(-1.45,0,2.9,1.65,cloud ? '#cd9b60' : '#fff1c9');
-    wall(-1.13,.53,.7,.72,'#254564');
-    wall(-.82,.53,.06,.72,'#fbf1d8');
-    wall(-1.13,.88,.7,.05,'#fbf1d8');
-    wall(.06,0,.57,1.25,'#165153');
-    wall(.82,.53,.38,.72,'#254564');
-    face('#993d26',[-1.55,1.57,1.06],[1.55,1.57,1.06],[1.55,1.72,1.06],[-1.55,1.72,1.06]);
-    face('#de7442',[-1.55,1.72,1.06],[1.55,1.72,1.06],[1.55,2.67,0],[-1.55,2.67,0]);
-    for (const x of [-1.92,1.92]) {
-      const z = x < 0 ? .2 : .5;
-      face('#51806a',[x-.42,.05,z],[x+.42,.05,z],[x,1.6,z]);
-      face('#225d50',[x,.05,z],[x+.42,.05,z],[x,1.6,z]);
-    }
-    return drawing;
+  // The feedback state and the retained decoder features leave the same
+  // stack on separate paths. Only the first pass bypasses the projection.
+  function loop(stage) {
+    const first = stage===0, feedback = stage===1, test = stage===2, stop = stage===3;
+    const state = '#a5441f';
+    const wire = (d,x,y,angle,on,color=blue) =>
+      (on ? flow(d,color) : path(d,'#9ca8ba')) + arrow(x,y,angle,on ? color : '#9ca8ba');
+    const panel = (x,y,w,h,on,tint=blue) =>
+      rect(x,y,w,h,on ? tint===blue ? pale : '#fdf0e9' : white,6,
+           on ? tint : line,`stroke-width="${on ? 1.7 : 1}"`);
+    const active = first || feedback;
+    const latent = feedback || test;
+    return (
+      panel(12,12,143,46,active) +
+      text(83.5,31,'Input features x₀',active ? blue : ink,15,650) +
+      text(83.5,48,'Built once',grey,14) +
+      wire('M156 40H214',219,40,0,first) +
+      text(187,31,'Pass 1',first ? blue : grey,13.5,600) +
+      wire('M84 59V78',84,82,90,feedback) +
+
+      panel(12,83,143,36,feedback,state) +
+      text(83.5,106,'Mix x₀ and zₖ',feedback ? state : ink,16,650) +
+      wire('M156 100H214',219,100,0,feedback,state) +
+      text(187,90,'Pass k+1',feedback ? state : grey,13.5,600) +
+
+      rect(220,12,168,101,active ? ink : ash,6) +
+      text(304,33,'24 pairs of layers',active ? white : ink,16,650) +
+      text(304,51,'In and across photos',active ? sky : grey,13.5) +
+      all(24,j=>rect(233+6*j,61,4,9,active ? '#8bb1ff' : '#9eacc0',1) +
+                rect(233+6*j,73,4,9,active ? '#f3b385' : '#9eacc0',1)) +
+      (first ? '<g data-sweep>'+rect(233,61,4,21,white,1)+'</g>' : '') +
+      text(304,102,'Reused on each pass',active ? white : grey,13.5) +
+
+      // The final cross-view stream feeds both the next input and the test.
+      (latent ? flow('M240 113V136Q240 145 231 145H184',state) :
+        path('M240 113V136Q240 145 231 145H184','#9ca8ba')) +
+      wire('M184 145H93Q84 145 84 136V124',84,120,-90,feedback,state) +
+      text(162,138,'Updated state zₖ',latent ? state : grey,13.5,600) +
+      text(303,139,'Saved',stop ? blue : grey,14,600) +
+      text(303,156,'features',stop ? blue : grey,14,600) +
+      wire('M184 145V158',184,162,90,test,state) +
+      dot(184,145,3,latent ? state : grey) +
+
+      panel(12,163,193,66,test || stop,state) +
+      text(108.5,181,'Change in camera slots',ink,14) +
+      text(108.5,198,'+ change in tiles',ink,14) +
+      text(108.5,219,'Sum &lt; 0.2   or   k = 32',test || stop ? state : ink,15,650) +
+      wire('M206 207H254',259,207,0,stop,state) +
+      text(232,198,'Stop',stop ? state : grey,13.5,600) +
+
+      wire('M368 113V174',368,178,90,stop) +
+      panel(260,179,128,50,stop) +
+      text(324,199,'Read out once',stop ? blue : ink,15,650) +
+      text(324,218,'Cameras + depth',grey,13.5)
+    );
   }
 
-  function orbit(t) {
-    const a = .51 + .23*Math.sin(t);
-    const x = 200 - 40*.67*Math.sin(a), y = 145+40*(.32*.67*Math.cos(a)-.95*2.07);
-    return house(200,145,a,40,true) +
-      all(3,j=>{
-        const angle = (j-1)*.77 - (a-.51);
-        const u = 200 + 175*Math.sin(angle), v = 145 + 62*Math.cos(angle);
-        const turn = Math.atan2(x-u,v-y)*180/Math.PI;
-        return flow(`M${u} ${v}L${x} ${y}`,blue) + camera(u,v,turn,ink,1.15);
-      }) + dot(x,y,4,orange);
-  }
-
-  function loop(i) {
-    if (i===4) return (
-      text(200,28,'One trip through the network',ink,16,650) +
-      box(18,69,88,51,'Original') + box(138,69,103,51,'Fuse',pale) +
-      box(272,69,111,51,'24 pairs',ink,white) +
-      flow('M106 94H135') + arrow(136,94) + flow('M241 94H269') + arrow(270,94) +
-      box(204,161,110,38,'New state',clay,'#9f421b') +
-      flow('M328 121V172Q328 180 318 180',orange) + arrow(315,180,180,orange) +
-      flow('M204 180H132Q122 180 122 170V145Q122 135 132 135H181Q190 135 190 125',orange) +
-      arrow(190,121,-90,orange) + text(61,142,'Fixed',grey,13) +
-      text(200,226,'Pass 2 onward  ·  same weights each time',grey,14)
-    );
-    if (i===5) return (
-      text(200,27,'Cameras + depth → 3D points',ink,16,650) +
-      '<g class="lf-projection">' + orbit(0) + '</g>'
-    );
-    const labels = ['One house, three viewpoints','DINOv3  ·  one encoding per image',
-                    'Attention inside each view','Attention across views'];
-    const notes = ['Overlapping views', 'Each 16 × 16 patch becomes a token',
-                   'Local features pick up context', 'Patches can compare the same roof'];
-    return text(200,30,labels[i],ink,16,650) + all(3,j=>{
-      const x = 74+j*126, a = (j-1)*.59;
-      let view = rect(x-58,67,116,96,'#cae2ec',4) +
-        dot(x+35,85,8,'#fff3d2') + rect(x-58,125,116,38,'#85a697') + '<g class="lf-projection">' + house(x,137,a,21) + '</g>';
-      if (i) {
-        view += all(5,k=>path(`M${x-58+116*(k+1)/6} 67v96`,white,.85)) +
-          all(4,k=>path(`M${x-58} ${67+96*(k+1)/5}h116`,white,.85));
-        view += dot(x-47,177,4,orange) + all(16,k=>dot(x-36+k*5.2,177,1.95,grey));
-      } else view += text(x,186,`View ${j+1}`,grey);
-      if (i >= 2) {
-        const u = x + (j===2 ? -9.7 : 9.7);
-        if (i===2) for (const [dx,dy] of [[-1,1],[0,-1],[2,1],[-2,2],[1,2]]) {
-          const xx = u + dx*19.33, yy = 96+dy*19.2;
-          view += flow(`M${u} 96L${xx} ${yy}`) + dot(xx,yy,3.8,blue,wave(dy));
-        }
-        view += rect(u-9,87,18,18,'none',1,ink,'stroke-width="2"') + dot(u,96,5,orange,pulse);
-      }
-      return view;
-    }) + (i===3 ? flow('M84 95Q147 8 210 95Q264 8 316 95') : '') +
-      text(200,219,notes[i],grey,14);
-  }
   const figures = {
     loop: {
-      name:'How LoopMap reconstructs a scene',
+      name:'How LoopMap revises its estimates across passes',
       draw:loop,
-      // Reproject the 3D faces, including the sampled cloud and viewing rays.
-      animate(i,frame,t) {
-        if (i===5) frame.querySelector('.lf-projection').innerHTML = orbit(t);
-        if (i===0) frame.querySelectorAll('.lf-projection').forEach((g,j)=>{
-          g.innerHTML = house(74+126*j,137,(j-1)*.59+.2*Math.sin(t),21);
-        });
+      animate(i,root,t) {
+        const pair = Math.floor(24*(3*t/(2*Math.PI)%1));
+        root.querySelector('[data-sweep]').setAttribute('transform',`translate(${pair*6} 0)`);
       },
       steps:[
-        ['Input views','Start with overlapping images. The network has to work out where each camera stood and how far away each visible surface was.'],
-        ['Encode once','DINOv3 turns patches into feature vectors. Each image also gets a camera token in orange and 16 register tokens in gray for extra working space.'],
-        ['Within a view','A patch can borrow information from other patches in its own photo. A window and a roof together help identify a building.'],
-        ['Across views','Each pass runs 24 pairs of within-view and cross-view blocks. Five cross-view blocks exchange only camera and register tokens. The other 19 can match patches.'],
-        ['Repeat','The first pass takes the original tokens directly. Later passes mix them with the previous state. By default, LoopMap stops when the latent change falls below 0.2 or it reaches pass 32.'],
-        ['Decode once','The camera head estimates the position, orientation and optics of each camera. The depth head estimates distance along its optical axis at each pixel. Together they place points in 3D.']
+        ['First pass','LoopMap turns each small image tile (a patch) into a list of numbers (a token). It builds the input x₀ once. On pass 1, each of 24 pairs of layers looks for matches within a photo, then across photos.'],
+        ['Next pass','The letter k counts passes. After pass k, the last layer to compare photos returns its working memory, zₖ. The model mixes those numbers with the original x₀. The same 24 pairs of layers run again.'],
+        ['Check progress','From pass 2, measure how much the numbers in each token changed (root mean square error, RMSE). Add the averages for camera tokens, which describe viewpoints, and patch tokens. Skip the spare memory slots (registers).'],
+        ['Read the result','When the total change falls below 0.2 or k reaches 32, the loop stops. LoopMap uses that pass’s saved features once to estimate where each camera was, which way it faced and the depth at each pixel.']
       ]
     }
   };
@@ -152,30 +105,39 @@
   // The tiny grids model selection. Only the labelled probe statistics below
   // come from actual inputs. An attention logit is a score before softmax.
   figures.head = {
-    name:'Head-aware attention sampling',
+    name:'Which searches need every image tile?',
     steps:[
-      ['Ask a question','A query describes what a token needs. Keys tell it where to look, and values carry the information it can borrow. Each of 16 attention heads runs a separate search.'],
-      ['Protect a head','On a Berlin calibration scene we flagged heads where the top 20% of patches carried over 65% of patch attention. These heads always see every key. The mask stays fixed.'],
-      ['Sample patches','For a patch query in an unprotected head, keep one key per group of about eight patches in each image. Keep all camera and register keys. Camera and register queries still see every key.'],
-      ['Correct weights','With equal scores, sampling alone gives special tokens much more influence. Add log(8) to each sampled patch score in this example. This restores the weight of the group, though individual values can differ.']
+      ['Find a match','Suppose the tile on the left shows a window. Which tiles on the right show the same window? Each of 16 heads compares the tiles in its own way. A closer match gets more weight.'],
+      ['Keep all tiles','A focused head might rely on a single window corner. We group tiles into sets of 128. If the top fifth of sets get over 65% of the weight on tiles in our test room, that head gets to see every tile.'],
+      ['Take a sample','In other heads, each tile checks about 1 in 8 tiles per photo plus all 17 orange dots. One dot holds camera information and 16 serve as working memory (registers). Whenever an orange dot needs an update, it can still look at every tile.'],
+      ['Fix the weights','Suppose all scores are equal. Keeping 8 of 64 tiles drops their share from 79% to 32%. Give each sampled tile eight votes to restore 79%. The 17 orange dots still get one vote each.'],
+      ['New scenes','We repeated the focus test on 83 scenes at each photo count. Blue shows how many of the original 55 heads still qualified on average. Orange counts extra heads that qualified outside the list.']
     ],
     draw(i) {
-      if (i===3) return text(200,27,'Share of attention on patches',ink,16,650) +
+      if (i===4) return text(200,26,'How many heads pass the same test?',ink,16,650) +
+        text(26,54,'Photos',grey,13,600,'start') + text(127,54,'Kept from 55',blue,13,600) +
+        text(336,54,'Outside list',orange,13,600) +
+        all(MEASURED.overlap.length,j=>{
+          const [n,hit,miss]=MEASURED.overlap[j], y=83+42*j;
+          return text(42,y,n,ink,15,600) + bar(82,y-11,151,hit/55,blue,12) +
+            text(265,y,hit.toFixed(1),blue,15,600) + text(336,y,'+'+miss.toFixed(1),'#ad461c',15,600);
+        });
+      if (i===3) return text(200,27,'How much weight goes to image tiles?',ink,16,650) +
         all(3,j=>{
           const n = [64,8,64][j], y = 55+j*50;
-          return text(20,y,['All 64 patches','8 samples','8 samples × 8 weight'][j],ink,14,550,'start') +
+          return text(20,y,['All 64 tiles','8 sampled tiles','8 tiles with 8 votes each'][j],ink,14,550,'start') +
             text(380,y,Math.round(100*n/(n+17))+'%',blue,16,650,'end') +
             rect(20,y+10,360,12,orange,2) + rect(20,y+10,360*n/(n+17),12,blue,2,'none','class="lf-load"');
-        }) + dot(68,215,5,blue) + text(81,220,'Patches',ink,14,550,'start') +
-        dot(193,215,5,orange) + text(206,220,'17 special keys',ink,14,550,'start');
+        }) + dot(68,215,5,blue) + text(81,220,'Image tiles',ink,14,550,'start') +
+        dot(193,215,5,orange) + text(206,220,'17 other slots',ink,14,550,'start');
       const chosen = [5,2,4,0,6,1,3,5];
-      return text(200,28,['A patch query · one example view','Concentrated head · full search','Broad head · stratified samples'][i],ink,16,650) +
+      return text(200,28,['Looking for a match in one photo','Focused search · keep every tile','Broad search · sample 1 in 8 tiles'][i],ink,16,650) +
         all(8,j=>{
           const k = i===1 ? [1,2,1,2,3,1,4,1][j] : chosen[j];
           return path(`M57 122L${115+18*k} ${57+18*j}`,i===1&&j<4?orange:blue,i===1&&j<4?2.3:.85,wave(j));
         }) +
-        dot(56,122,14,ink) + text(56,127,'Q',white,15,650) +
-        text(55,158,'Query',grey,13) +
+        dot(56,122,14,ink) + text(56,127,'?',white,15,650) +
+        text(55,158,'Window tile',grey,13) +
         all(64,j=>{
           const r = j>>3, k = j%8;
           const hot = i===1 && (r<4 && k>0 && k<4);
@@ -183,40 +145,44 @@
           return rect(107+18*k,49+18*r,16,16,hot ? '#1547b4' : active ? (i===2?blue:'#93b8fb') : ash,2,'none', active ? wave(j) : '');
         }) +
         all(17,j=>dot(109+8.5*j,205,3.1,orange)) +
-        text(319,99,i===2?'8 / 64':'64 / 64',blue,21,650) + text(319,120,'patch keys',grey,14) +
-        text(319,161,'17 / 17','#ae461c',21,650) + text(319,182,'special keys',grey,14);
+        text(319,99,i===2?'8 / 64':'64 / 64',blue,21,650) + text(319,120,'tiles searched',grey,14) +
+        text(319,161,'17 / 17','#ae461c',21,650) + text(319,182,'camera + memory',grey,14);
     }
   };
 
   figures.selection = {
-    name:'Other ways to save attention work',
+    name:'How to pick fewer photos or group similar image tiles',
     steps:[
-      ['Diverse views','Pick 25 views that spread out in feature space. Every query uses the same set. The bars measure the fraction of patch attention on those views in five middle blocks. The dots are schematic.'],
-      ['Nearby views','Pick the 25 views most similar to each query view, including itself. More attention lands on this set. That alone did not guarantee better poses when we tried a practical grouped version.'],
-      ['Merge','Group similar patches inside one image. Compute attention on fewer tokens, then expand the result back to the original grid. Two patches that share an update can still have distinct input features.'],
-      ['Reuse','Try caching patch updates across passes. In the Berlin probe, projected patch outputs changed almost twice as much in block 15 as in block 0 from pass 2 to pass 4. A stale copy can miss that change.']
+      ['One shared set','Similar photos sit close together here. Pick 25 blue dots spread across the diagram. Use that set for every search. Bars show the attention each selection captures on average across 83 scenes of 96 photos each.'],
+      ['Similar photos','The orange ring marks the photo looking for matches. “Nearest” keeps it and its 24 most similar photos. “Shared + self” swaps it into the shared 25 if missing. All three methods get 25 photos.'],
+      ['Group tiles','Imagine four tiles showing the same blank wall. We can search once for the group and send the same update back to all four tiles. Each keeps its own starting description.'],
+      ['All 83 scenes','Each bar compares two sets of 25 photos for one scene. A gain of 10 means the nearest photos received 10 percentage points more of the model’s attention. The shared set won in just one scene.']
     ],
     draw(i) {
       if (i===2) {
         const colors = [blue,orange,teal];
-        return text(200,28,'Share updates among similar patches',ink,16,650) +
+        return text(200,28,'Twelve tiles can share three searches',ink,16,650) +
           all(12,j=>{
             const group = [0,1,0,0,2,1,1,2,0,1,2,2][j], y=53+j*12, y2=65+51*group;
             return path(`M72 ${y}C130 ${y} 131 ${y2} 172 ${y2} M228 ${y2}C269 ${y2} 270 ${y} 328 ${y}`,colors[group],1.25,wave(j)) +
               rect(53,y-4,19,8,colors[group]) + rect(328,y-4,19,8,colors[group]);
           }) + all(3,k=>rect(172,48+k*51,56,34,colors[k],4)+text(200,70+k*51,'× 4',white)) +
-          text(61,222,'Original') + text(200,222,'Pooled') + text(339,222,'Expanded');
+          text(61,222,'12 tiles') + text(200,222,'3 groups') + text(339,222,'12 updates');
       }
-      if (i===3) return text(200,28,'Berlin · 96 views · patch drift',ink,16,650) +
-        all(2,j=>{
-          const y = 74+75*j, value = [.213,.416][j];
-          return text(26,y,j?'Block 15':'Block 0',ink,15,600,'start') +
-            text(374,y,(100*value).toFixed(1)+'%',ink,18,650,'end') +
-            bar(26,y+12,348,value/.5,j?orange:blue,15);
-        }) + text(26,198,'0%',grey,13,500,'start') + text(374,198,'50%',grey,13,500,'end') +
-          text(200,223,'Relative change from pass 2 to pass 4',grey);
-      // Synthetic 2D view descriptors, with real Berlin / NYC attention mass
-      // from experiments/HUNT.md (job 1966437, 4 passes, matching band).
+      if (i===3) {
+        const gains = MEASURED.gains;
+        const y = g=>176-6*g;
+        return text(200,27,'Which photos got more attention?',ink,16,650) +
+          [0,10,20].map(g=>path('M55 '+y(g)+'H380',line,1) +
+            text(47,y(g)+4,(g?'+':'')+g,grey,12,500,'end')).join('') +
+          all(gains.length,j=>{
+            const g=gains[j];
+            return rect(56+3.89*j,Math.min(y(g),y(0)),3.2,Math.max(.9,6*Math.abs(g)),g>0?blue:orange,.8);
+          }) +
+          text(210,205,'83 scenes, smallest gain first',ink,14,600) +
+          text(210,225,'Nearest minus shared, in percentage points',grey,13);
+      }
+      // The view layout is schematic. The bars use all matched 96-view inputs.
       const pts = Array.from({length:96},(_,j)=>[23+j%12*15+Math.sin(j*7)*4,55+Math.floor(j/12)*16+Math.cos(j*5)*5]);
       const dist = (a,b) => Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1]);
       const query = 52;
@@ -230,34 +196,35 @@
         chosen.push(id);
       }
       const [qx,qy] = pts[query];
-      return text(200,28,'25 selected views out of 96',ink,16,650) +
+      return text(200,28,'Choosing 25 photos out of 96',ink,16,650) +
         all(25,j=>path(`M${qx} ${qy}L${pts[chosen[j]]}`,'#98b3ef',.8,wave(j))) +
         all(96,j=>dot(...pts[j],chosen.includes(j)?4.6:3.25,chosen.includes(j)?blue:line)) +
         dot(qx,qy,8,'none',`stroke="${orange}" stroke-width="2"`) +
-        text(108,211,'Example view features',grey,13) +
-        all(2,j=>{
-          const value = (i?[41.6,40.4]:[24.3,26.1])[j], y=78+61*j;
-          return text(223,y,j?'NYC':'Berlin',ink,14,600,'start') +
-            text(378,y,value.toFixed(1)+'%',blue,17,650,'end') +
-            bar(223,y+10,155,value/100,blue,12);
-        }) + text(300,211,'Attention share',grey,13);
+        text(108,211,'Similar photos sit closer',grey,13) +
+        all(3,j=>{
+          const value=MEASURED.coverage[j], y=62+51*j, on=j===(i?2:0);
+          const c=on?blue:grey;
+          return text(213,y,['Shared','Shared + self','Nearest'][j],ink,13,600,'start') +
+            text(385,y,value.toFixed(2)+'%',c,15,650,'end') +
+            bar(213,y+9,172,value/100,c,10);
+        }) + text(300,211,'Average share of attention',grey,13);
     }
   };
 
   figures.hybrid = {
-    name:'Hybrid attention and a dense finish',
+    name:'How the hybrid method chooses which tiles to compare',
     steps:[
-      ['Pool early','For early global blocks, keep all the query image’s patch keys. Also add groups of similar keys and values from every image, weighted by group size. Camera and register keys stay separate.'],
-      ['Shift the grid','For other unprotected blocks, keep the whole reference image and shift a 3 × 3 sampling window across views. The window repeats every four patches before block 18 and every five after that.'],
-      ['Protect matches','Blocks 12, 13, 15 and 16 can see every key. Matching details across views is especially sensitive to missing patches in these blocks. The numbers are zero-based.'],
-      ['Finish dense','Once the hybrid stop rule fires, spend one more pass with every global attention block dense. The finishing pass is included in the allowed budget.']
+      ['Group tiles','Early layers keep every tile in the photo looking for matches. Green dots summarize similar tiles from each photo, including that one. Larger groups have more influence. Orange camera and memory slots stay separate.'],
+      ['Shift the grid','Keep every tile in the first photo. In the others, keep a 3 × 3 square in each 4 × 4 region before layer 18, then in each 5 × 5 region. Shift the square between photos so different details survive.'],
+      ['Keep detail','The four blue marks show where we keep every tile to protect fine matches. These are layers 12, 13, 15 and 16, counting from zero. The five orange layers only exchange camera and memory information.'],
+      ['Final check','Once the model is ready to stop, give it one more pass. All 19 layers that compare image tiles across photos can check every tile again. We count this last pass toward the limit.']
     ],
     draw(i) {
-      const titles = ['Early · keep local detail','Grid · sample other views','Matching · full coverage','Final pass · full coverage'];
+      const titles = ['Keep the detail in one photo','Shift the sample across photos','Protect four layers from sampling','Final pass · check every tile'];
       return text(200,25,titles[i],ink,16,650) +
         all(3,f=>{
           const x=20+125*f, exact = i>=2 || (i===0 ? f===1 : f===0);
-          return text(x+54,51,['Reference','Query view','Other view'][f],grey,14) +
+          return text(x+54,51,['First photo','This photo','Other photo'][f],grey,14) +
             all(100,j=>{
               const row = j/10|0, col = j%10;
               const kept = exact || (i===1 && row%5<3 && (col+5-f)%5<3);
@@ -270,60 +237,60 @@
           const full = [12,13,15,16].includes(j) || i===3;
           return rect(21+15*j,195,12,9,special ? orange : full ? blue : line,1);
         }) : '') +
-        text(200,226,['Green dots pool similar patches by key','Example · 3 × 3 keys per 5 × 5 tile',
-                      'Four blocks protected · five special only','All 19 global blocks restored'][i],grey,14);
+        text(200,226,['Green dots group similar image tiles','Keep 3 × 3 tiles out of each 5 × 5 region',
+                      'Four full searches · five skip image tiles','All 19 layers can search every tile'][i],grey,14);
     }
   };
 
   figures.fusion = {
-    name:'Kernel fusion inside a transformer block',
+    name:'How combining GPU programs saves trips to memory',
     steps:[
-      ['Separate work','In a conventional implementation, results from one small GPU operation can travel through device memory before the next operation can use them. The diagram shows one such transfer.'],
-      ['Fuse operations','A single Triton kernel normalizes queries and keys, applies the position rotation when needed and writes the result. Computation uses FP32 inside the kernel, then stores BF16 values for attention.'],
-      ['Residual update','After attention or the feed-forward layer, scale the update and add it to the previous state in one operation. Floating-point rounding can change the later trajectory.'],
-      ['Skip a copy','Five cross-view blocks use only special tokens. Extract the camera and register tokens directly, run their attention and rejoin the untouched patches. This avoids flattening all patches for the split.'],
-      ['Reuse kernels','Changing an input size can trigger another compilation. Pass token counts at runtime so compatible shapes can share a compiled kernel. With --no-fuse, the same attention schedule uses standard PyTorch operations.'],
-      ['First call','Protecting different heads creates different attention shapes. Default dispatch can prepare each shape separately. OneShot skips cuDNN attention plans and uses FlashAttention on eligible inputs. This is separate from the Triton cache.']
+      ['Two programs','A small program on the GPU is called a kernel. Here the first puts search requests and candidate descriptions on a common scale. The second reads those numbers back from GPU memory to add position information.'],
+      ['Join the steps','One program does both jobs. It rescales the numbers, then rotates pairs of them as needed to record where each tile sits. It uses 32-bit arithmetic (FP32) and stores the results in 16 bits (BF16).'],
+      ['Scale and add','A layer suggests an update to the current numbers. One GPU program multiplies the update by a scale and adds it to the old numbers. Small differences in rounding can grow over repeated passes.'],
+      ['Skip a copy','Five layers compare only camera and memory slots across photos. We send the orange dots directly to those layers. The blue image tiles can pass through unchanged, saving a copy of the whole grid.'],
+      ['Reuse code','Preparing GPU code takes time. We tell the program the input size when it runs, so it can handle several image sizes without rebuilding. The --no-fuse option runs separate PyTorch operations.'],
+      ['First run','Each blue bar is a head, one independent search for matches. Different group sizes can make the GPU library cuDNN plan each search separately. OneShot skips this setup and uses FlashAttention when available.']
     ],
     draw(i) {
-      if (i===5) return text(200,27,'One input, many head layouts',ink,16,650) +
+      if (i===5) return text(200,27,'One scene, several search sizes',ink,16,650) +
         all(3,j=>{const x=36+116*j; return text(x+47,55,[4,8,10][j]+' heads',grey,14)+
           all([4,8,10][j],a=>rect(x+9*a,67,7,27,blue,2,'none',wave(a)))+
           flow(`M${x+47} 102 Q${x+47} 124 ${200+65*(j-1)} 140`)+arrow(200+65*(j-1),140,90-25*(1-j));})+
         box(61,143,278,37,'FlashAttention on the GPU',ink,white) +
-        text(200,211,'OneShot skips per-shape cuDNN plans',grey,14);
+        text(200,211,'OneShot avoids planning each size',grey,14);
       if (i===4) return text(200,29,'Different sizes, same operation',ink,16,650) +
         all(3,j=>{
           const x=38+j*123;
           return all(j+3,a=>all(j+4,b=>rect(x+36+(b-(j+3)/2)*12,73+(a-(j+2)/2)*12,10,10,blue,1,'none',wave(a+b)))) +
             flow(`M${x+36} 108Q${x+36} 127 ${200+(j-1)*57} 144`) + arrow(200+(j-1)*57,144,90-25*(1-j));
         }) +
-        box(62,146,276,38,'Cached normalization + rotation',ink,white) +
-        text(200,216,'Reuse for compatible input shapes',grey,14);
-      if (i===3) return text(200,29,'Special tokens take a shorter path',ink,16,650) +
+        box(62,146,276,38,'One program to scale and rotate',ink,white) +
+        text(200,216,'Reuse the program for different sizes',grey,14);
+      if (i===3) return text(200,29,'Only the orange dots need work',ink,16,650) +
         all(2,j=>all(6,k=>all(4,r=>rect(25+271*j+k*13,117+13*r,11,11,blue,1))) +
                    all(6,k=>dot(30+271*j+k*13,90,4.6,orange,wave(k+j)))) +
         flow('M103 90H146 M254 90H293',orange) + arrow(294,90,0,orange) +
         box(146,70,108,40,'Attention',clay,'#973f1d') +
-        flow('M103 142H293') + arrow(294,142) + text(200,165,'Patches pass through',grey,13) +
+        flow('M103 142H293') + arrow(294,142) + text(200,165,'Tiles pass through',grey,13) +
         text(64,202,'Input') + text(334,202,'Output');
       if (i===2) return text(200,29,'Scale and add in one operation',ink,16,650) +
-        box(20,61,100,41,'Old state',ash,ink) + box(20,127,100,41,'Update',sky) +
+        box(20,61,100,41,'Old numbers',ash,ink) + box(20,127,100,41,'Update',sky) +
         box(20,183,100,33,'Scale',sky) +
         flow('M120 81H259Q269 81 269 91V111',grey) + arrow(269,112,90,grey) +
         rect(153,106,149,80,pale,12,blue) +
         flow('M120 148H176 M120 199H187Q197 199 197 189V169 M217 148H248 M289 148H354') +
         arrow(354,148) + dot(197,148,18,blue) + dot(269,148,18,blue) +
         text(197,155,'×',white,22) + text(269,155,'+',white,22) +
-        text(361,133,'New',ink,14) + text(361,168,'state',ink,14);
-      return text(200,29,i?'One combined kernel':'Separate kernels',ink,16,650) +
+        text(361,133,'New',ink,14) + text(361,168,'values',ink,14);
+      return text(200,29,i?'One combined GPU program':'Two separate GPU programs',ink,16,650) +
         rect(21,52,358,36,ash,4) + text(200,75,'GPU memory',grey) +
         (i ? rect(42,132,316,57,pale,8,blue) + flow('M168 160H230') + arrow(230,160)
            : flow('M146 138V89 M254 89V137',orange) + arrow(146,88,-90,orange) + arrow(254,138,90,orange) +
-             text(200,116,'Transfer','#a84518',13)) +
+             text(200,116,'Copy','#a84518',13)) +
         flow('M76 88V137 M324 138V89') + arrow(76,138,90) + arrow(324,88,-90) +
-        box(50,140,120,41,'Normalize',blue,white) + box(230,140,120,41,'Rotate',blue,white) +
-        text(200,217,i?'Keep the intermediate result on chip':'An intermediate write and read',grey);
+        box(50,140,120,41,'Rescale',blue,white) + box(230,140,120,41,'Add position',blue,white) +
+        text(200,217,i?'Pass the numbers straight to the next step':'Write to memory, then read it back',grey);
     }
   };
 
@@ -339,22 +306,22 @@
   figures.ensemble = {
     name:'Camera averaging and a single depth prediction',
     steps:[
-      ['Collect','In this eight-pass example the camera head runs from pass 3. Each curve predicts the same camera path. The paths may use different axes, origins and scales.'],
-      ['Align','Use the first camera to make the axes agree. Center each trajectory and scale it to a common radius. Average the camera predictions, correct the rotations and restore the final scale.'],
-      ['Stable tail','Work backward from the final pass. Stop at the first large change in rotation, center or focal length. Here only passes 6–8 agree. If the last transition fails, use pass 8 alone.'],
-      ['Depth once','Run the depth head only at the end. Combine each view’s final depth with the selected camera predictions. Changing the camera can still change a point’s position in 3D.']
+      ['Track cameras','Each curve shows one guess at the camera path, with a dot for each photo. The camera head is the part of LoopMap that makes these guesses. Here we run it on passes 3 through 8.'],
+      ['Line them up','Two paths can describe the same walk at different sizes and angles. Use the first camera to align directions. Center the paths and match their sizes. Average the cameras, then restore the scale of the final path.'],
+      ['Check agreement','Start at pass 8 and walk backward until camera position, direction or zoom changes too much. Here passes 6–8 agree. If 7 and 8 disagree, use 8 alone.'],
+      ['Depth once','Only pass 8 estimates depth at every pixel. The camera tells us which way to look, and depth tells us how far into the scene to go. Changing the camera can move a 3D point even when depth stays the same.']
     ],
     draw(i) {
       if (i===3) {
-        return text(200,26,'Depth is decoded on pass 8 only',ink,16,650) +
+        return text(200,26,'Estimate depth only on pass 8',ink,16,650) +
           passRibbon(8,[6,7,8],43,true) +
           flow('M269 75V91H127V111') + arrow(127,111,90) +
           flow('M361 75V101H274V111',orange) + arrow(274,111,90,orange) +
-          box(62,113,130,38,'Cameras 6–8') + box(211,113,130,38,'Depth 8',clay,'#953c18') +
+          box(62,113,130,38,'Cameras · 6–8') + box(211,113,130,38,'Depth · 8',clay,'#953c18') +
           flow('M127 152V165H200V181 M276 152V165H200',grey) + arrow(200,184,90,grey) +
           box(134,185,132,36,'3D points',ink,white);
       }
-      return text(200,26,['Raw camera tracks','Same axes and scale','Keep the stable suffix'][i],ink,16,650) +
+      return text(200,26,['One path estimate per pass','Paths lined up at the same scale','Keep the last paths that agree'][i],ink,16,650) +
         passRibbon(8,i===2?[6,7,8]:[3,4,5,6,7,8],43) +
         all(6,j=>{
           const points = Array.from({length:8},(_,k)=>{
@@ -366,56 +333,53 @@
           const c = i===2 && j<3 ? line : j===5 ? ink : j<3 ? orange : blue;
           return path('M'+points.join('L'),c,j===5?2.5:1.4,wave(j)) +
             all(8,k=>dot(...points[k],j===5?3.3:2.2,c));
-        }) + text(200,221,'Illustrative tracks · deviations exaggerated',grey,13);
+        }) + text(200,221,'Example paths · differences enlarged',grey,13);
     }
   };
 
-  // Group 0 of hard/0 and hard/1. Upstream latent signals for passes 2…K,
-  // rounded to four decimals. The blue prefix ends at the measured gate exit.
-  const scan = [1.409,.811,.6013,.481,.3999,.3422,.3038,.2761,.2535,.2352,.2217,.2103,.1983];
-  const old = [4.0783,2.9652,2.1733,1.848,1.7667,1.749,2.0932,3.0028,3.4979,3.0139,2.2723,
-    1.7793,1.4733,1.4621,1.4427,1.4924,1.5598,1.5225,1.531,1.4939,1.7182,2.2192,3.133,
-    3.4884,2.7543,2.0509,1.6785,1.4545,1.3998,1.4147,1.4894];
-
+  // Same scene order on each tab. Each dataset is sorted by the original K,
+  // with the camera gate as the tie-breaker. The third tab isolates averaging.
   figures.gate = {
-    name:'Measured early-exit decisions on two 64-view inputs',
+    name:'Stopping rules on 35 scenes with 64 views each',
     steps:[
-      ['Original rule','On this ScanNet++ v2 input, the change in latent features first fell below 0.2 on pass 14. The original model stopped there. Both this plot and the next use dense attention.'],
-      ['Camera check','Passes 5–8 allow another exit. Here two consecutive camera changes were small and the latent change was at most 0.8, with no more than a 10% increase. Pass 5 qualified. Gray shows the original continuation.'],
-      ['Last only','Keep the same test. Once it fires, use only the last camera estimate. The preceding estimates still inform the decision. On this input both choices trigger at pass 5 and decode depth once.'],
-      ['Hard case','OldScandinavia’s latent change exceeded 0.8 throughout the extra exit window. The 0.2 cutoff never fired either. Both methods used all 32 passes on this input.']
+      ['LoopMap','Each bar tracks one of 35 scenes, with 64 photos per scene. Its height is the number of times LoopMap ran the loop (K). Bars that reach 32 used every allowed pass. Follow the same bars across the next steps.'],
+      ['Camera check','On passes 5–8 we can also stop if the cameras barely move twice in a row and the internal numbers change little enough. Gray shows passes saved. Here we use only the last camera estimate.'],
+      ['Average','Keep the stopping pass fixed and average the final camera estimates that agree. AUC@5 rewards camera pairs with small angular errors, measured up to 5°. Blue shows gains over the last estimate alone. Orange shows losses.'],
+      ['OneShot','OneShot searches fewer tiles in the middle passes and checks all tiles again at the end. Gray shows passes saved compared with LoopMap. Orange shows extra passes. Two bars of equal height can still take different times.']
     ],
     draw(i) {
-      const hard = i===3, values = hard?old:scan, end = hard?32:(i?5:14);
-      const x = k=>54+321*(k-2)/(values.length-1), y = v=>180-130*v/(hard?4.25:1.52);
-      const points = values.map((v,k)=>[x(k+2),y(v)]);
-      const scene = hard ? 'OldScandinavia' : 'ScanNet++ v2 · 725b8f0cba';
-      return text(200,24,scene+' · 64 views',ink,15,650) +
-        text(12,45,'Latent change',grey,13,500,'start') +
-        (i ? rect(x(5)-4,52,x(8)-x(5)+8,128,sky,1) : '') +
-        path('M54 51V180H375',line) +
-        [0.2,0.8].map((v,k) => path(`M54 ${y(v)}H375`,k&&i ? blue : grey,1,'stroke-dasharray="3 4"') +
-          text(44,y(v)+(hard?k?0:6:4),v.toFixed(1),grey,13,550,'end')).join('') +
-        path('M'+points.join('L'),line,2.2) +
-        path('M'+points.slice(0,end-1).join('L'),i?blue:ink,2.5) +
-        all(values.length,j=>dot(...points[j],hard?1.9:2.9,j+2>end?line:i?blue:ink)) +
-        dot(...points[end-2],5.5,orange,pulse) +
-        [2,5,8,values.length+1].map(k=>text(x(k),199,k,grey,13)).join('') +
-        text(200,225,['Original stop · pass 14','Stable mean · passes 3–5','Last prediction · pass 5','Both reach the cap · pass 32'][i],i?blue:ink,15,650);
+      const rows = MEASURED.gates, changes = i===2;
+      const y = k=>changes ? 149-165*k : 186-4.15*k;
+      const ticks = changes ? [-.2,0,.2,.4,.6] : [0,8,16,24,32];
+      const first=44, dx=9.55;
+      const x = j=>first+j*dx+(j>=30?6:0);
+      const metric = changes?'Camera score change (AUC@5 points)':'Passes per scene';
+      return text(200,25,metric,ink,16,650) +
+        ticks.map(k=>path('M40 '+y(k)+'H386',k===0?grey:line,1) +
+          text(33,y(k)+4,(k>0&&changes?'+':'')+k,grey,12,550,'end')).join('') +
+        all(rows.length,j=>{
+          const r=rows[j], v=r[i], baseline=r[0], left=x(j);
+          if (changes) return rect(left,Math.min(y(v),y(0)),7,Math.max(1,165*Math.abs(v)),v>0?blue:v<0?orange:grey,1);
+          return rect(left,y(baseline),7,y(0)-y(baseline),line,1) +
+            rect(left,y(v),7,y(0)-y(v),i?blue:ink,1) +
+            (v>baseline?rect(left,y(v),7,y(baseline)-y(v),orange,1):'');
+        }) +
+        path('M333 44V192',line,1,'stroke-dasharray="2 3"') +
+        text(184,217,'ScanNet++',ink,14,600) + text(357,217,'TartanAir',ink,13,600);
     }
   };
 
   figures.stack = {
-    name:'The combined schedule on a measured 64-view ScanNet++ v2 input',
+    name:'An example of finishing after six passes',
     steps:[
-      ['Full start','Begin with a dense pass to let every patch find matches across the scene. Fused kernels run throughout. Each column represents a pass, regardless of how many milliseconds it took.'],
-      ['Sparse middle','Passes 2–5 use the head-aware pattern. Protected heads retain full attention. Other heads sample patch keys and correct their weights. The camera head starts on pass 3.'],
-      ['Stop request','For this ScanNet++ sample the camera test fired on pass 5. A latent change below 0.2 can also request the finish. If neither rule fires, pass 32 is reserved for the finish.'],
-      ['Full finish','Pass 6 restores full attention and decodes depth once. Here the last four camera predictions agreed. On other inputs, switching back to dense attention can leave only the final camera eligible.']
+      ['Full search','Each column is one trip through the loop. White squares show the tiles available for matching. Start with all tiles so the model can find the same window in distant photos. We combine GPU operations on every pass.'],
+      ['Sample tiles','On passes 2–5, heads that rely on a few precise matches still search every tile. The others search a sample and give each sampled tile extra weight. From pass 3 we also estimate the cameras.'],
+      ['Request a stop','Here the cameras settle by pass 5. A change below 0.2 in the model’s internal numbers can also trigger the last pass. If neither test succeeds, we save pass 32 for that final check.'],
+      ['Final check','On pass 6 every tile can look for matches everywhere again. Estimate depth just once. Average the final run of camera estimates that agree. If the cameras jump on the last pass, use that pass alone.']
     ],
     draw(i) {
       const through = [1,4,5,6][i], x = j=>119+47*j;
-      return text(200,26,'ScanNet++ v2 · 725b8f0cba · 64 views',ink,15,650) +
+      return text(200,26,'How an early exit works',ink,15,650) +
         text(16,57,'Pass',grey,13,600,'start') +
         all(6,j=>{
           const c = j===0 || j===5 ? ink : blue, on = j<through;
@@ -426,22 +390,22 @@
               return rect(x(j)-14+(k%4)*7.5,73+(k>>2)*7.5,5.5,5.5,!on ? line : full || k===5+j||k===12 ? white:'#638ff1',.5);
             });
         }) +
-        ['Attention','Camera','Depth'].map((t,k)=>text(16,[93,137,172][k],t,grey,14,550,'start')).join('') +
+        ['Tile search','Camera','Depth'].map((t,k)=>text(16,[93,137,172][k],t,grey,14,550,'start')).join('') +
         all(6,j=> j>=2 && j<through ? camera(x(j),141,0,blue,.93) : path(`M${x(j)-4} 132h8`,line)) +
         all(6,j=>j===5 && i===3 ? rect(x(j)-12,155,24,22,orange,2,'none',pulse) : path(`M${x(j)-4} 166h8`,line)) +
         (i===2 ? rect(x(4)-22,43,44,102,'none',5,orange,'stroke-width="2"') : '') +
-        rect(16,190,359,32,pale,4) + text(195,211,['Full attention','Head-aware attention','Camera test passes','One dense finish'][i]+' · fused kernels',blue,14,600);
+        rect(16,190,359,32,pale,4) + text(195,211,['All tiles','Sample some tiles','Cameras settle','Check all tiles'][i]+' · combined GPU steps',blue,14,600);
     }
   };
 
   figures.shortcuts = {
-    name:'Fixed-point proposals in an illustrative two-dimensional state',
+    name:'Four ways to change the path to a fixed point',
     steps:[
-      ['Ordinary step','Suppose the network maps a hidden state to the next one. A fixed point is a state it leaves unchanged. Here two coordinates shrink at different rates in a toy map.'],
-      ['Aitken','Estimate a step length from two recent changes. One multiplier stretches the whole update. It may help one coordinate more than another.'],
-      ['Anderson','Mix recent network outputs to make their combined residual small. An ideal three-state fit can hit the fixed point of this simple linear map. The actual solver regularizes its fit.'],
-      ['Broyden','Use the last step and its change in residual to update an estimate of how the map responds. The next proposal can turn away from the ordinary step.'],
-      ['Latent mean','A plain mean of hidden states can pull us back toward older predictions. It also leaves no corresponding set of intermediate features for the depth head. The camera ensemble operates on decoded poses.']
+      ['Usual step','Imagine two numbers hold everything the model knows. They set the position of a dot. Each pass shrinks them at different rates. At the green ring another pass leaves the dot still. That is a fixed point.'],
+      ['Aitken','Watch how the last two moves changed in size and direction. Aitken uses them to estimate how much farther to go along the latest direction. A longer step may help one coordinate more than the other.'],
+      ['Anderson','Anderson mixes recent results to find a point that would barely move on the next pass. Three results are enough to reach the ring in this simple example. A real model can miss.'],
+      ['Broyden','Broyden watches how the model’s suggested move changes after one step. It uses that change to work backward from the goal and predict a better next move.'],
+      ['Average states','The orange dot averages the first three positions and falls behind the latest one. Here each position stands for the model’s internal numbers, or latent state. Our camera average uses the predicted cameras.']
     ],
     draw(i) {
       // F(x,y)=(.66x,.38y), starting at (1,1). Aitken and Broyden
@@ -458,7 +422,7 @@
       const pathPts=[a,b,c,[.66**3,.38**3],[.66**4,.38**4],[.66**5,.38**5],[0,0]].map(project);
       const p=project([c,jump,[0,0],turn,mean][i]);
       const from=pathPts[[1,1,2,1,2][i]];
-      return text(200,25,'Toy state · two coordinates',ink,16,650) +
+      return text(200,25,'Two numbers set the dot’s position',ink,16,650) +
         path('M54 43V179H369',line) +
         path('M'+pathPts.join('L'),line,2.3) +
         all(6,j=>dot(...pathPts[j],j===0?5.5:3.8,j===0?ink:grey)) +
@@ -467,7 +431,7 @@
         dot(352,59,8,'none',`stroke="${teal}" stroke-width="2"`) +
         (i===4?all(3,j=>flow(`M${pathPts[j]}L${p}`,orange)):flow(`M${from}L${p}`,blue)) +
         dot(...p,5.8,i===4?orange:blue,pulse) +
-        text(200,222,['Apply the same map again','Extend one step','Fit a mixture of three steps','Adjust direction using a secant','Average the first three states'][i],i===4?'#9e421a':blue,14,650);
+        text(200,222,['Run one more pass','Take a longer step','Combine three recent results','Learn from the previous step','Average the first three positions'][i],i===4?'#9e421a':blue,14,650);
     }
   };
 

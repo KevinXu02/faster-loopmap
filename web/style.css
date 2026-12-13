@@ -19,11 +19,9 @@ header{border-bottom:1px solid var(--line)}
 .wordmark{gap:.7rem;font:600 1.3rem var(--serif);letter-spacing:-.04em}
 .wordmark svg{color:var(--blue)}
 .hero{padding:2rem 0 1.7rem;align-items:flex-end}
-.eyebrow{color:var(--blue);font-weight:700;letter-spacing:.15em;font-size:.79rem;text-transform:uppercase}
 h1{font:500 clamp(2.3rem,4.6vw,4.6rem)/1.02 var(--serif);letter-spacing:-.052em;margin:.45rem 0 .75rem;color:#0c182a}
 h1 span{font-style:italic;color:#2a50a6;letter-spacing:-.055em}
-.hero p,.meta{margin:0;color:var(--muted)}
-.meta{text-align:right;font-size:.9rem;line-height:1.72;padding-bottom:.15rem}
+.hero p{margin:0;color:var(--muted)}
 nav{display:flex;gap:clamp(1rem,2.6vw,2.4rem);overflow:auto;scrollbar-width:thin;border-bottom:1px solid #bfc9d7}
 nav a{text-decoration:none;color:var(--muted);white-space:nowrap;font-size:1rem;padding:.72rem .08rem;line-height:1.4;border-bottom:3px solid transparent}
 nav a:hover{color:var(--blue)}
@@ -94,7 +92,7 @@ footer a{white-space:nowrap}
 .paper tbody tr th.name a{color:var(--ink);text-decoration-color:#a6b5cb}
 .paper tbody tr th.name a:hover{color:var(--blue)}
 @media(max-width:950px){
- .caption{flex-wrap:wrap;gap:.55rem}.meta{display:none}.hero{padding:1.65rem 0 1rem}
+ .caption{flex-wrap:wrap;gap:.55rem}.hero{padding:1.65rem 0 1rem}
  .page{width:94%} th,td{padding:.47rem .55rem}table{font-size:.9rem}
  th.name{min-width:9rem}.sheet{background:linear-gradient(white,white)}
 }

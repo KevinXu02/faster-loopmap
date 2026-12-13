@@ -8,6 +8,14 @@ For noncommercial research under the [FAIR license](LICENSE).
 
 [Read the illustrated guide](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html) · [Speed by view count](results/scale.json) · [Fusion and cache trials](results/oneshot-startup.json) · [OneShot quality and throughput](results/oneshot.json)
 
+## Watch the loop converge
+
+[Inspect every pass](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html?v=drive#passes) · [Watch the timed film](web/teaser.mp4) · [Reproduce the drive](benchmarks/teaser/README.md)
+
+We ran both methods on the 1,024 images used in the [LoopMap KITTI 00 demo](https://facebookresearch.github.io/loopmap/#lc-kitti-1024). Switch from pass 1 to pass 3 to see the predicted streets line up with the measured route. LoopMap’s route error fell from 80.53 to 3.75 metres. Both methods kept running for all 32 passes. OneShot took 418.98 seconds versus 775.54 for LoopMap (1.85×) on the same H200. [Compare the final accuracy](RESULTS.md#replaying-the-kitti-00-drive).
+
+[Per-method comparisons](results/components.json) cover 24 variants on 35 scenes with 64 views each. The full OneShot combination reduced mean first-call time from 20.51 to 9.82 seconds (2.09×). A separate [MapAnything test](benchmarks/GATE.md) checks whether the camera and depth results transfer to a different draw of 64 views.
+
 ## First-call speed by view count
 
 [![First-call and startup-inclusive speedups over LoopMap for 16 to 100 images on the same 35 scenes](results/scale.jpg)](https://faster-loopmap-benchmark.xucr200270650.chatgpt.site/blog.html#scaling)

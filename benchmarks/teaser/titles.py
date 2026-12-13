@@ -206,9 +206,7 @@ def ending(curve):
     points = curve["points"]
     axes = Image.new("RGB", (WIDTH, HEIGHT), BG)
     draw = ImageDraw.Draw(axes)
-    text(draw, 54, 76, "Speedup by number of views", 52, "bold")
-    text(draw, 1546, 69, curve["label"], 24, "mono", ACCENT, "rs")
-    text(draw, 56, 126, curve["sample"], 29, color=MUTED)
+    text(draw, 54, 103, "Average speedup by number of views", 52, "bold")
     draw.line((54, 154, 1546, 154), LINE, width=2)
     for x, (key, color, title) in zip((148, 843), SERIES, strict=True):
         draw.line((x - 30, 198, x + 30, 198), color, width=5)
@@ -216,7 +214,7 @@ def ending(curve):
         text(draw, x + 49, 208, title, 30, "bold", color)
 
     # Linear spacing preserves the uneven sampling between 16 and 100 views.
-    left, right, top, bottom = 150, 1480, 269, 650
+    left, right, top, bottom = 150, 1480, 281, 726
     ticks = _ticks(points)
 
     def height(value):
@@ -229,8 +227,8 @@ def ending(curve):
         x = round(left + (p["views"] - lo) * (right - left) / (hi - lo))
         xs.append(x)
         draw.line((x, top, x, bottom), "#252f39", width=1)
-        text(draw, x, 735, str(p["views"]), 28, "bold", FG, "ms")
-    text(draw, 815, 778, "Input views", 26, color=MUTED, anchor="ms")
+        text(draw, x, 795, str(p["views"]), 28, "bold", FG, "ms")
+    text(draw, 815, 846, "Input views", 26, color=MUTED, anchor="ms")
     for tick in ticks:
         y = height(tick)
         is_base = tick == 1
@@ -248,18 +246,6 @@ def ending(curve):
             FG if is_base else MUTED,
             "rs",
         )
-
-    draw.line((54, 803, 1546, 803), LINE, width=2)
-    text(draw, 54, 859, "Mean LoopMap time ÷ mean Faster LoopMap time", 24)
-    text(
-        draw,
-        1546,
-        859,
-        "Same H200 per pair   /   fresh processes   /   cached Triton",
-        23,
-        color=MUTED,
-        anchor="rs",
-    )
 
     lines = axes.copy()
     draw = ImageDraw.Draw(lines)

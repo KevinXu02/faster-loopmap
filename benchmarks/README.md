@@ -53,6 +53,24 @@ The first timer runs from CPU RGB with weights loaded through synchronized GPU c
 
 The curve divides the mean LoopMap time by the mean OneShot time within each size. The additional `all_pairs` field sums seconds across sizes before dividing, so longer inputs carry more weight. The secondary per-scene quality fields use [local pose and depth diagnostics](metrics.py) with a single camera-derived scale. For MapAnything quality numbers, use the separate experiments with the upstream scorer.
 
+## Method comparisons at 64 views
+
+Use the prepared inputs from [the first-call sweep](#first-call-speed-by-view-count) and keep its `results/scale-pairs.json`. Run one scene per index. Each launches 24 separate processes in a seeded random order on one H200. The full set of 35 indices gives 840 first calls. The timing starts from RGB in CPU memory with the model loaded and ends after reconstruction and GPU synchronization.
+
+```bash
+set -e
+for i in {0..34}; do
+  python -m benchmarks.components --input runs/scale-inputs \
+    --output runs/components --checkpoint "$CKPT" --index "$i"
+done
+python -m benchmarks.components_report --source runs/components \
+  --output results/components.json
+```
+
+Indices may run in parallel. The report checks the image hashes and the two reference outputs against the original sweep. The local scores use camera AUC@3 and mean relative depth error after scaling by camera centers. Each scene has equal weight. Each method table divides the mean first-row time by the mean for each alternative.
+
+The [independent MapAnything test](GATE.md) draws 64 views directly and uses the released dense evaluator. The [comparison film and inspector](teaser/README.md) require separate per-pass captures. Regenerate `web/article-data.js` with `python -m web.article` after all reports are ready.
+
 ## Camera transfer and hard cases
 
 The transfer check uses the first two seeds per scene. The hard diagnostic uses four seeds for each of three scenes chosen from an earlier low-AUC screen. These are overlapping benchmark data. Treat the two tables as separate diagnostics.
@@ -222,3 +240,57 @@ python -m web.orbit runs/teaser-oneshot/study
 For each input, use the same H200 for every method. One fresh process creates the cache. A second process uses a different number of images and a cropped resolution, followed by three rotated orders of the baseline, native stack and fused stack in separate processes. No method gets a model warmup. Triton's compilation listener counts kernel hits and misses. The report rejects any misses after the initial call or changes to the predicted poses, intrinsics or depth between repetitions. The cache check covers the fused normalization and position kernel in the combined paths. It does not cover other kernels in the independent Hybrid preset.
 
 The inference timer starts with RGB in CPU memory after loading the model and ends after CUDA synchronization. The total also includes Python startup, imports and loading weights, while excluding input file I/O and output serialization. A fresh interpreter does not imply a cold filesystem or a newly downloaded checkpoint. No measurements in the film include rendering. Browser data only include local experiments with 16 or more images. The original paper's mixed-size reference tables are labeled separately.
+
+## Head and view transfer
+
+Both probes observe four full passes of dense LoopMap with adaptive stopping disabled. They measure attention concentration and coverage. Use the paired reconstruction benchmarks above for speed and accuracy.
+
+### Prepare the inputs
+
+Reuse `runs/scale-inputs` from [the view-count sweep](#first-call-speed-by-view-count), or run the first command in the MapAnything environment. Set `SPATIAL` to the extracted SpatialVID-HQ root containing `data/train/SpatialVID_HQ_metadata.csv` and `videos/`. Use the same `DATA`, `CKPT` and `CAPTURES` as above.
+
+```bash
+python -m benchmarks.scale_inputs --data-root "$DATA" --output runs/scale-inputs
+```
+
+Switch to the inference environment with the `smerf` extra installed. Keep the generated manifest with the inputs. The preparation and view-probe scripts reuse existing files, so start with fresh output directories when changing the inputs, checkpoint or code.
+
+```bash
+mkdir -p runs results
+extra=(--spatial "$SPATIAL" --eth "$DATA/eth3d" \
+       --manifest runs/head-manifest.json --output runs/head-inputs)
+python -m benchmarks.head_inputs "${extra[@]}" --plan
+python -m benchmarks.head_inputs "${extra[@]}"
+```
+
+The **83 shared scenes** comprise 30 ScanNet++ v2 scenes and five TartanAir v2 WB scenes with 100 images each, plus 48 SpatialVID-HQ clips. The [selection script](head_inputs.py) checks every 25th metadata row starting at index zero. It retains 1280 × 720 clips with at least 192 frames, `dynamicRatio` in [0, 0.02] and `moveDist` ≥ 0.5. Seed 424 selects 12 clips each from interiors, urban streets, natural landscapes and waterfronts. Each clip contributes 96 evenly spaced frames resized to 512 × 288. The last three groups form the 36-clip outdoor subset.
+
+The head probe also includes 11 ETH3D scenes with at least 16 PNGs. It sorts images by filename, rotates portraits to landscape and resizes to 512 × 336. Both probes select evenly spaced indices across each prepared sequence, including the endpoints. Sizes from one scene share images.
+
+### Run the probes
+
+```bash
+python -m benchmarks.head_transfer run --checkpoint "$CKPT" \
+  --berlin-root "$CAPTURES" --views 96 --output runs/head-berlin
+python -m benchmarks.head_transfer run --checkpoint "$CKPT" \
+  --input runs/scale-inputs --output runs/head-transfer
+python -m benchmarks.head_transfer run --checkpoint "$CKPT" \
+  --input runs/head-inputs --output runs/head-extra
+python -m benchmarks.head_transfer_report --source runs/head-transfer runs/head-extra \
+  --berlin runs/head-berlin/berlin-living_room-96.json --output results/head-transfer.json
+
+python -m benchmarks.view_transfer --checkpoint "$CKPT" \
+  --input runs/head-inputs runs/scale-inputs --output runs/view-transfer
+python -m benchmarks.view_transfer_report --source runs/view-transfer \
+  --heads results/head-transfer.json --output results/view-transfer.json
+```
+
+The commands run serially. To distribute either probe over input files, add `--shards N --index i` for each index from 0 to N−1. Run Berlin once and wait for all shards before reporting. The optional `--original` argument to `head_transfer_report` takes the original Berlin calibration JSONL for a per-pass numerical comparison.
+
+**Head concentration.** The 96-view Berlin living room must reproduce the fixed mask of 55 heads. Berlin is excluded from transfer averages. For each of 19 global blocks and 16 heads, sample four stratified patch queries per view with seed 424, reusing their positions across blocks and passes. Compute the full softmax, then remove special keys and group the remaining patch keys in frame order into contiguous blocks of 128. A block can span views. For each query, rank blocks by attention mass and retain the top 20% rounded up. Divide the mean retained patch mass by the mean total patch mass across queries and passes. A score strictly above 0.65 selects a head for comparison with the fixed mask.
+
+The [head report](../results/head-transfer.json) contains 332 shared inputs at 16, 32, 64 and 96 views, plus 18 ETH3D inputs (11 at 16, six at 32 and one at 64). Precision divides the overlap by 55. Recall divides it by the number selected on that input.
+
+**View coverage.** At 64 and 96 views, each pass computes cosine similarity between view descriptors from the mean patch keys of global block zero. Compare three sets of 25 views. The first uses farthest-first sampling from view zero. The second replaces the last selection with the query view if absent. The third includes the query view and its 24 closest neighbors.
+
+For two patch queries per view, sum the attention on **all keys** of the selected views, including camera and register keys. Average over queries, 16 heads, global blocks 11, 12, 13, 15 and 16 (zero-based), and four passes. The [view report](../results/view-transfer.json) matches all 166 RGB hashes to the head probe, weights scenes equally within each view count and expresses coverage in percent and paired differences in percentage points.

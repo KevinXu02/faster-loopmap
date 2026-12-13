@@ -1,0 +1,83 @@
+/* The first row of each group is its control. All timings use fresh processes. */
+(() => {
+  'use strict';
+  const {groups,tables} = MEASURED.components;
+  const labels = {
+    dense4:'LoopMap, 4 passes', last8:'LoopMap, 8 passes', adaptive:'LoopMap, up to 32',
+    shared:'Shared 25', near:'Nearest 25', merge:'Merge patches',
+    flash4:'Separate programs', fused4:'Full search, fused',
+    unprotected:'Sample all heads', unweighted:'Skip weight correction', head:'Both safeguards',
+    hybrid:'Hybrid throughout', finish:'Hybrid + dense finish',
+    all8:'Average passes 3–8', stable8:'Stable average',
+    last:'Camera exit, last pose', stable:'Camera exit + average',
+    adaptive8:'LoopMap, up to 8', aitken:'Aitken', anderson:'Anderson', broyden:'Broyden',
+    native:'OneShot, no fusion', oneshot:'OneShot', stack:'Default GPU setup'
+  };
+  const fixed = x=>x.toFixed(2);
+  const speed = x=>fixed(x)+'×';
+  const titles = {all:'All scenes',scannetppv2:'ScanNet++',tav2_wb:'TartanAir'};
+  const cell = (s,cls='')=>'<td class="'+cls+'">'+s+'</td>';
+  const row = (label,values)=>'<tr><th scope="row">'+label+'</th>'+values+'</tr>';
+  const speedCell = x=>cell(speed(x),x>=1.005?'faster':x<.995?'slower':'');
+  const signed = x=>Math.abs(x)<.0005?'0.000':(x>0?'+':'−')+Math.abs(x).toFixed(3);
+  const count = x=>Number.isInteger(x)?String(x):x.toFixed(1);
+
+  function mount(figure) {
+    const section=figure.closest('section');
+    const final=section.id==='total';
+    const keys=tables[section.id];
+    const varying=['stopping','loop','solvers','together','startup'].includes(section.id);
+    const name=section.querySelector('h2').textContent;
+    const filter=document.createElement('select');
+    filter.setAttribute('aria-label','Choose dataset for '+name);
+    for (const [key,label] of Object.entries(titles)) {
+      filter.add(new Option(label+' ('+groups[key].n+')',key));
+    }
+    const tools=document.createElement('div');
+    tools.className='comparison-tools';
+    tools.append(filter);
+    const toggle=document.createElement('button');
+    toggle.type='button';
+    toggle.setAttribute('aria-pressed','false');
+    if(!final) tools.append(toggle);
+    const table=document.createElement('table');
+    table.setAttribute('aria-label',name);
+    const thead=table.createTHead(), tbody=table.createTBody();
+    figure.append(tools,table);
+    let delta=false;
+    function draw() {
+      const ds=filter.value;
+      if (final) {
+        const points=(ds==='all'?SCALING:SCALING.datasets[ds]).points;
+        thead.innerHTML='<tr><th scope="col">Views</th><th scope="col">LoopMap</th><th scope="col">OneShot</th><th scope="col">Speedup</th><th scope="col">With<br>startup</th></tr>';
+        tbody.innerHTML=points.map(p=>row(p.views,
+          cell(fixed(p.baseline_s)+' s')+cell(fixed(p.faster_s)+' s')+speedCell(p.speedup)+cell(speed(p.total_speedup))
+        )).join('');
+        return;
+      }
+      const m=groups[ds].methods, base=m[keys[0]];
+      const mark=delta?'Δ ':'';
+      const passes='<span class="long-label">Passes</span><abbr class="short-label" title="Mean passes">K</abbr>';
+      const ratio='<span class="long-label">Speedup</span><span class="short-label">Speed</span>';
+      const headings=['Method',...(varying?[passes]:[]),'Time ↓',ratio,mark+'AUC@3 ↑',mark+'Depth ↓'];
+      thead.innerHTML='<tr>'+headings.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr>';
+      toggle.textContent=delta?'Show scores':'Show changes';
+      toggle.setAttribute('aria-pressed',String(delta));
+      tbody.innerHTML=keys.map(k=>{
+        const r=m[k];
+        const compare=(key,direction)=>{
+          const d=r[key]-base[key], diff=delta && r!==base;
+          const value=delta?(diff?signed(d):'—'):r[key].toFixed(3)+(key==='depth_pct'?'%':'');
+          return cell(value,diff&&Math.abs(d)>=.0005?(direction*d>0?'better':'worse'):'');
+        };
+        return row(labels[k],(varying?cell(count(r.passes)):'')+
+          cell(fixed(r.first_s)+'s')+speedCell(base.first_s/r.first_s)+
+          compare('auc3',1)+compare('depth_pct',-1));
+      }).join('');
+    }
+    filter.addEventListener('change',draw);
+    toggle.addEventListener('click',()=>{delta=!delta; draw();});
+    draw();
+  }
+  document.querySelectorAll('[data-comparison]').forEach(mount);
+})();
