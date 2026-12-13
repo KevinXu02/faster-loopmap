@@ -38,6 +38,10 @@ select{appearance:none;padding:.42rem 2rem .42rem .8rem;background:white url("da
 .caption{margin:0 0 .72rem;align-items:baseline}
 .caption p{margin:0;font-size:.93rem;color:#3d4d64}
 .caption strong{color:var(--ink)}
+.full-stats{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1.5rem;margin:.42rem 0 .35rem;font-variant-numeric:tabular-nums}
+.full-stats strong{font-size:1.15rem}
+.full-stats span:last-child strong{color:var(--blue)}
+.full-repeat{font-size:.88rem;color:var(--muted)}
 .legend{gap:1rem;flex-shrink:0;color:#46536a;font-size:.875rem}
 .legend span{display:flex;align-items:center;gap:.4rem}
 .legend i{height:.85rem;width:1.12rem;border-radius:2px}
@@ -83,6 +87,9 @@ td.barcol{min-width:9rem;width:20%}
 .track .up{background:#239481}
 .better{color:#026859;background:#ddf4ec}
 .worse{color:#9e3424;background:#ffebe5}
+.diff-row td,.diff-row th.name{background:#f8f9fb}
+.diff-row td.up{background:#ddf4ec}
+.diff-row td.down{background:#ffebe5}
 details{margin-top:2.25rem;border-block:1px solid var(--line);padding:1rem 0}
 summary{cursor:pointer;font-weight:650}
 details>div{max-width:80ch;margin-top:1em}

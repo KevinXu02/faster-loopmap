@@ -1,0 +1,263 @@
+{
+  "study": {
+    "scene": "study",
+    "indices": [
+      76,
+      18,
+      7,
+      44,
+      69,
+      32,
+      11,
+      21,
+      64,
+      3,
+      78,
+      52,
+      80,
+      36,
+      54,
+      15
+    ],
+    "views": 16,
+    "resolution_hw": [
+      288,
+      512
+    ],
+    "grid_hw": [
+      18,
+      32
+    ],
+    "patch_size": 16,
+    "patches": 576,
+    "layer": 15,
+    "special": 17,
+    "steps": 8,
+    "iterations": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "adaptive_stopping": false,
+    "rope": false,
+    "heads": [
+      "mean",
+      8,
+      5
+    ],
+    "bin_size": 16,
+    "bins_per_view": 38,
+    "block_size": 128,
+    "matrix": "Max for camera, registers and each 16-patch bin on both axes.",
+    "pair": "View 0 to view 1, patch keys only, no renormalization.",
+    "by_view": "View 0 patch queries to each view including special tokens.",
+    "top_mass": "Best ceil(20%) of patch blocks divided by all patch mass.",
+    "precision": "Dense Q/K in SDPA input precision, FP32 logits and softmax before head averaging.",
+    "rgb_sha256": "bcb0a68b57dc2ae3d488bc31b5a7d4376c73f0c404ecb2a0d6a6fd0b4880071f",
+    "rgb_uint8_sha256": "78b3b4ca31a625cc471e7a8cd1e85066c8709a175f0b067b0cc0a1b25efbcdd8",
+    "checkpoint_sha256": "7ac34169981e2846142595f1a4080a22134b68b6a9e8f41e391d103ed3621e57",
+    "gpu": "NVIDIA H200",
+    "torch": "2.11.0+cu128",
+    "start_xy": [
+      13,
+      6
+    ],
+    "photo_1_mean_top_mass": {
+      "1": [
+        0.6377998625652658,
+        0.9629228800121281,
+        0.30128548392612076
+      ],
+      "2": [
+        0.6396973444045417,
+        0.9562442779747976,
+        0.27092799748707974
+      ],
+      "4": [
+        0.6368595818057656,
+        0.9532282404187653,
+        0.26357609895057976
+      ],
+      "8": [
+        0.6373608395353787,
+        0.9533827187907364,
+        0.26508142488698166
+      ]
+    }
+  },
+  "nyc_living_room": {
+    "scene": "nyc_living_room",
+    "indices": [
+      30,
+      31,
+      1,
+      38,
+      11,
+      21,
+      14,
+      8,
+      25,
+      56,
+      17,
+      27,
+      44,
+      48,
+      34,
+      57
+    ],
+    "views": 16,
+    "resolution_hw": [
+      288,
+      512
+    ],
+    "grid_hw": [
+      18,
+      32
+    ],
+    "patch_size": 16,
+    "patches": 576,
+    "layer": 15,
+    "special": 17,
+    "steps": 8,
+    "iterations": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "adaptive_stopping": false,
+    "rope": false,
+    "heads": [
+      "mean",
+      8,
+      5
+    ],
+    "bin_size": 16,
+    "bins_per_view": 38,
+    "block_size": 128,
+    "matrix": "Max for camera, registers and each 16-patch bin on both axes.",
+    "pair": "View 0 to view 1, patch keys only, no renormalization.",
+    "by_view": "View 0 patch queries to each view including special tokens.",
+    "top_mass": "Best ceil(20%) of patch blocks divided by all patch mass.",
+    "precision": "Dense Q/K in SDPA input precision, FP32 logits and softmax before head averaging.",
+    "rgb_sha256": "2d2b2fbf8e8ef71481468aa051aa3fce70b6283c2a19263a17ee5103d793500d",
+    "rgb_uint8_sha256": "3056a74e475c40a372d06ad5d106ce8d2c40690aff0c1738814120de11615001",
+    "checkpoint_sha256": "7ac34169981e2846142595f1a4080a22134b68b6a9e8f41e391d103ed3621e57",
+    "gpu": "NVIDIA H200",
+    "torch": "2.11.0+cu128",
+    "start_xy": [
+      15,
+      6
+    ],
+    "photo_1_mean_top_mass": {
+      "1": [
+        0.615929659559495,
+        0.962248081755307,
+        0.3512608494816555
+      ],
+      "2": [
+        0.6049481534088651,
+        0.9547410965379741,
+        0.35266339406371117
+      ],
+      "4": [
+        0.6036155168484483,
+        0.9499211678695347,
+        0.3075868466662036
+      ],
+      "8": [
+        0.6053049834962521,
+        0.9512938879844215,
+        0.29216619415415657
+      ]
+    }
+  },
+  "ai_031_008": {
+    "scene": "ai_031_008",
+    "indices": [
+      0,
+      47,
+      12,
+      44,
+      26,
+      33,
+      38,
+      17,
+      2,
+      9,
+      31,
+      39,
+      49,
+      54,
+      24,
+      57
+    ],
+    "views": 16,
+    "resolution_hw": [
+      384,
+      512
+    ],
+    "grid_hw": [
+      24,
+      32
+    ],
+    "patch_size": 16,
+    "patches": 768,
+    "layer": 15,
+    "special": 17,
+    "steps": 8,
+    "iterations": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "adaptive_stopping": false,
+    "rope": false,
+    "heads": [
+      "mean",
+      8,
+      5
+    ],
+    "bin_size": 16,
+    "bins_per_view": 50,
+    "block_size": 128,
+    "matrix": "Max for camera, registers and each 16-patch bin on both axes.",
+    "pair": "View 0 to view 1, patch keys only, no renormalization.",
+    "by_view": "View 0 patch queries to each view including special tokens.",
+    "top_mass": "Best ceil(20%) of patch blocks divided by all patch mass.",
+    "precision": "Dense Q/K in SDPA input precision, FP32 logits and softmax before head averaging.",
+    "rgb_sha256": "0fcca38625fcd809139ec77b7e666530a154edee05f4fd44b27f05d8e0eefcce",
+    "rgb_uint8_sha256": "6b83c9e34e5ab9dcf7d5f715ae86a0d51be3430a06b2e37953ec29624821cf11",
+    "checkpoint_sha256": "7ac34169981e2846142595f1a4080a22134b68b6a9e8f41e391d103ed3621e57",
+    "gpu": "NVIDIA H200",
+    "torch": "2.11.0+cu128",
+    "start_xy": [
+      9,
+      10
+    ],
+    "photo_1_mean_top_mass": {
+      "1": [
+        0.6624481607383738,
+        0.9641236376482993,
+        0.26501178318479407
+      ],
+      "2": [
+        0.660362776213636,
+        0.9632676092442125,
+        0.2548177871503867
+      ],
+      "4": [
+        0.6555551450389127,
+        0.9613110666008046,
+        0.25277949500984204
+      ],
+      "8": [
+        0.6536763053154573,
+        0.9600406717509031,
+        0.2516316638405745
+      ]
+    }
+  }
+}

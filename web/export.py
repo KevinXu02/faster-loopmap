@@ -9,7 +9,7 @@ from statistics import fmean
 from benchmarks import ablation
 from benchmarks.exit_report import POLICIES, paired_records
 from benchmarks.report import NAMES
-from benchmarks.sweep import jobs, run_name
+from benchmarks.sweep import VIEWS, jobs, run_name
 
 ROOT = Path(__file__).parent
 DATASETS = {
@@ -37,6 +37,45 @@ def wai_metrics(raw):
         k: raw[m] * (1 if k in ("a5", "ray") else 100)
         for k, m in METRICS.items()
     }
+
+
+def full(report):
+    """Use the audited pools, including small inputs only in the full pool."""
+    if (
+        tuple(report["views"]) != VIEWS
+        or report["sets_per_scene"] != 10
+        or report["cap"] != 32
+    ):
+        raise ValueError("Expected the complete 32-iteration MapAnything run")
+    pools = {
+        "all": report["by_dataset"],
+        "long": report["long"]["by_dataset"],
+        **{
+            int(n): group["datasets"]
+            for n, group in report["by_view"].items()
+            if int(n) >= 16
+        },
+    }
+    for view, datasets in pools.items():
+        for dataset, group in datasets.items():
+            for entry in (group, *group["scenes"]):
+                for method in ("adaptive", "oneshot"):
+                    row = entry["methods"][method]
+                    yield dict(
+                        study="full",
+                        v=view,
+                        ds=DATASETS[dataset],
+                        scene=entry.get("scene", ""),
+                        m=method,
+                        n=entry["count"],
+                        timed=entry["timed_sets"],
+                        sets_with_repeats=entry["sets_with_repeats"],
+                        repeated_inputs=entry["repeated_inputs"],
+                        gate=row["exit_counts"].get("camera", 0),
+                        k=row["passes"],
+                        t=row["mean_seconds"],
+                        **wai_metrics(row),
+                    )
 
 
 def paired(report):
@@ -279,6 +318,8 @@ def export(root):
         *traces(read(root / "replay.json")),
         *paired(read(results / "gate-transfer.json")),
     ]
+    if (results / "full.json").exists():
+        records.extend(full(read(results / "full.json")))
     for r in records:
         for k, v in r.items():
             if isinstance(v, float):

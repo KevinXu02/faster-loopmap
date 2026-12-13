@@ -4,7 +4,9 @@ const uniq = items => [...new Set(items)];
 const map = (arr, fn) => arr.map(fn).join("");
 const esc = v => String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const studies = {
-  scale:"加速曲线", paired:"64 视图配对", oneshot:"Ours 精度",combined:"稳定平均消融",chains:"组合版长序列", gate:"提前退出", sparse:"稀疏加速", camera:"相机平均", room:"房间与长链",
+  scale:"加速曲线",
+  ...(BENCH.rows.some(r=>r.study==="full")?{full:"MapAnything 全量"}:{}),
+  paired:"64 视图配对", oneshot:"Ours 精度",combined:"稳定平均消融",chains:"组合版长序列", gate:"提前退出", sparse:"稀疏加速", camera:"相机平均", room:"房间与长链",
   long:"长序列", trace:"迭代轨迹", runtime:"固定轮数测速", paper:"论文 TDX · 23"
 };
 const names = {
@@ -17,11 +19,13 @@ const names = {
   "fused-8":"平均 3–8 + Fused"
 };
 const titles = {
+  full:"MapAnything · 上限 32 轮",
   paired:"四种方法的配对精度",
   oneshot:"Ours · 质量与预热后速度",chains:"Stack · 同卡长序列", combined:"Stack 与稳定平均消融", gate:"自适应停机与提前退出", sparse:"相同 4 轮上限", camera:"平均窗口对照", room:"单次深度解码",
   long:"真实长序列", trace:"SMERF 难度分组", runtime:"固定 4 轮", paper:"论文报告值 · TDX"
 };
 const opts = {
+  full:[["all","全部 8 档"],["long","16–100 视图"],...[16,24,32,50,100].map(n=>[n,n+" 视图"])],
   gate:[[16,"16 视图"],[64,"64 视图 · 难例"]],
   sparse:[16,24,32,50,100].map(n=>[n,n+" 视图"]),
   room:[["ber","Berlin · 96"],["nyc","NYC · 64"],["hyp","Hypersim · 64"],["chain","长链 · 128"]],
@@ -45,6 +49,7 @@ const method=m=>{
   return ({last:"末次 ",fixed:"末次 ",all:"平均 3–",camera:"平均 3–",last3:"平均 "+(n-2)+"–",stable:"稳定平均 · "}[type]||"")+n;
 };
 const order={
+  full:["adaptive","oneshot"],
   paired:["adaptive","adaptive-gate-last","adaptive-gate","oneshot"],
   oneshot:["adaptive","oneshot"],
   combined:["adaptive","adaptive-gate-last","adaptive-gate","stack"],
@@ -68,6 +73,7 @@ const text = {
   paper:["论文原表混合了不同视图数，仅作参考，无法筛出 16+ 子集。"]
 };
 const notes={
+  full:"Δ 为 Ours 减去 LoopMap，百分数的差以百分点计。早退列只统计触发相机停机规则的组数。加速为配对样本的总耗时之比。",
   paired:"轮数为每场景均值，早退列统计触发相机停机规则的场景数。两种稠密早退策略的停机轮数和原始深度完全相同。",
   oneshot:"本版使用稠密首尾轮次、中间分头采样、融合算子、稳定平均、动态停机和一次深度解码。禁用 cuDNN 注意力以减少进程首次调用的准备耗时。此处仍沿用相同的 MapAnything 预热计时协议。",
   chains:"此表对照 Stack 与同卡原版，计时包含 CPU 到 GPU 的图像传输，深度参考来自稀疏 COLMAP 轨迹。不同于首次调用优化版。",
@@ -81,7 +87,7 @@ const notes={
   runtime:"时间包含四次推理和最终解码。显存峰值包含模型权重。合成输入只测速度与显存，不提供精度。",
   paper:"来源为 LoopMap 论文附录表 15 和表 26–49 中的 TDX 列。此处只比较原版 LoopMap 的四种迭代配置，单独标出 4 轮到 32 轮的分数变化。"
 };
-const isWai=()=>["paired","oneshot","combined","gate","sparse","camera"].includes(study);
+const isWai=()=>["full","paired","oneshot","combined","gate","sparse","camera"].includes(study);
 const hasTiming=()=>study!=="paired";
 let compact=matchMedia("(max-width:620px)").matches;
 let study,view,ds,delta,focusMethod,focusMetric,sortOrder,exportRows,exportHeaders;
@@ -120,7 +126,7 @@ function cols(full=false){
   if(study==="runtime")return [["Runtime",["t","x"]],["Memory",["mem","reserved"]]];
   if(!isWai())return [["Pose AUC ↑",["a3","a5",...(view==="chain"||["long","chains"].includes(study)&&view!==4?["far3"]:[])]],["Geometry",["ate","depth"]],["Inference",["k","t","x","mem"]]];
   const inference=["k"];
-  if(["paired","gate","combined","oneshot"].includes(study))inference.push("gate");
+  if(["full","paired","gate","combined","oneshot"].includes(study))inference.push("gate");
   if(hasTiming())inference.push("t","x");
   return [["Pose",["a5","ate","ray"]],["Depth",["depth","di"]],["Point map",["point","pi"]],["Inference",inference]];
 }
@@ -132,9 +138,24 @@ function groupTitle(r){
 }
 function groupLegend(r){
   if(study==="paired")return `${r.n} 个场景`;
+  if(study==="full")return `${r.n} 组输入　${r.timed} 组计时　${r.sets_with_repeats} 组含重复图像`;
   if(isWai())return `${r.n} 组输入　${r.timed} 组计时`;
   if(study==="trace")return r.n+" 组";
   return "";
+}
+function fullSummary(rows){
+  const groups=rows.filter(r=>!r.scene);
+  const base=groups.filter(r=>r.m==="adaptive");
+  const count=k=>base.reduce((s,r)=>s+r[k],0).toLocaleString("en-US");
+  const seconds=m=>groups.filter(r=>r.m===m).reduce((s,r)=>s+r.t*r.timed,0);
+  const ours=seconds("oneshot");
+  const speed=ours?(seconds("adaptive")/ours).toFixed(2)+"×":"—";
+  const sizes=({all:"全部 8 档（2、4、8、16、24、32、50、100 视图）",long:"5 档（16、24、32、50、100 视图）"})[view]||view+" 视图";
+  const scenes=rows.filter(r=>r.scene&&r.m==="adaptive").length;
+  return `<strong>${titles.full}</strong>　${sizes}，共 ${scenes} 个场景，每场景每档 10 组。
+    <span class="full-stats"><span>配对输入 <strong>${count("n")}</strong> 组</span>
+    <span>预热后计时 <strong>${count("timed")}</strong> 组</span><span>总加速 <strong>${speed}</strong></span></span>
+    <span class="full-repeat">${count("sets_with_repeats")} 组含重复图像，${count("repeated_inputs")} 组与同一场景先前采样的图像及顺序完全相同。两类均保留。</span>`;
 }
 function rank(values,direction,precision){
   if(!direction)return ()=>"";
@@ -145,20 +166,23 @@ function rank(values,direction,precision){
 function signed(v,p){
   return (Number(v.toFixed(p))>0?"+":"")+Number(v.toFixed(p)).toFixed(p);
 }
-function cell(r,b,k,rows,sep){
+function cell(r,b,k,rows,sep,diffRow=false){
   const [title,p,dir]=labels[k],v=r[k];
   let cls=sep?"sep ":"",s="";
-  if(v==null)return `<td class="${cls}na">—</td>`;
-  if(delta&&k!=="x"&&k!=="gate"){
+  const comparable=k!=="x"&&k!=="gate";
+  if(v==null||diffRow&&!comparable)return `<td class="${cls}na">—</td>`;
+  if((delta||diffRow)&&comparable){
     let diff=v-b[k];
     if(r===b){s="基准";cls+=" zero";}
     else{s=signed(diff,p);cls+=!Number(diff.toFixed(p))?"zero":dir===0?"":diff*dir>0?"up":"down";}
   }else{
-    cls+=rank(rows.map(q=>q[k]),dir,p)(v);
+    if(study!=="full")cls+=rank(rows.map(q=>q[k]),dir,p)(v);
     s=v.toFixed(p)+(k==="x"?"×":"");
     if(k==="gate"&&!["oneshot","stack","adaptive-gate","adaptive-gate-last"].includes(r.m))s="—";
   }
-  return `<td class="${cls}" title="${esc(method(r.m))} · ${title}　${v.toFixed(5)}">${s}</td>`;
+  const diff=(delta||diffRow)&&comparable&&r!==b;
+  const label=diff?`Δ ${method(r.m)} − ${method(b.m)}`:method(r.m);
+  return `<td class="${cls}" title="${esc(label)} · ${title}　${diff?signed(v-b[k],5):v.toFixed(5)}">${s}</td>`;
 }
 function addCsvRow(name,r,base,keys){
   const values=keys.map(k=>{
@@ -166,7 +190,8 @@ function addCsvRow(name,r,base,keys){
     if(k==="gate"&&hasTiming()&&!["oneshot","stack","adaptive-gate","adaptive-gate-last"].includes(r.m))return null;
     return r[k];
   });
-  exportRows.push([name,r.m,r.n,...(hasTiming()?[r.timed]:[]),...values]);
+  const repeats=study==="full"?[r.sets_with_repeats,r.repeated_inputs]:[];
+  exportRows.push([name,r.m,r.n,...(hasTiming()?[r.timed]:[]),...repeats,...values]);
 }
 function render(){
   const chart = study==="scale";
@@ -179,14 +204,16 @@ function render(){
   const dsList=uniq(rows.map(r=>r.ds));
   const showDS=isWai()||study==="trace";
   const dataset=showDS?select("dataset","数据集",[["*","全部数据集"],...dsList.map(s=>[s,s])],ds):"";
-  $("controls").innerHTML=`<div class="filters">${versions?tabs("version",versions,view):""}${dataset}</div>
-    <div class="group-tools">${study!=="paper"?'<button id="compact" type="button">'+(compact?"全部列":"精简列")+'</button>':""}${study==="paper"?select("paperorder","排序",[["alpha","数据集"],["delta","改善幅度"],["value","自适应得分"]],sortOrder):tabs("delta",[["0","原始值"],["1","对原版差值"]],+delta)}</div>`;
-  $("explanation").innerHTML=`<strong>${titles[study]}</strong>　${text[study][view===64?1:0]||text[study][0]}`;
-  $("legend").innerHTML=delta?'<span><i class="better"></i>改善</span><span><i class="worse"></i>退化</span>':'<span><i class="best"></i>最优</span><span><i class="second"></i>次优</span>';
-  $("note").innerHTML=notes[study]+(isWai()?" ATE 为对齐后的相机中心平均误差 × 100，Rel 越小越好，Inl 阈值为 1.03。":"")+
-    (delta?" 差值为当前方法减去原版，百分数以百分点计。"+(hasTiming()?"加速仍显示倍数。":"早退仍显示场景数。"):"");
-  if(study==="paper"){renderPaper();return;}
   const selected=rows.filter(r=>ds==="*"||r.ds===ds);
+  const full=study==="full";
+  const display=full?[["0","原值 + 差值"],["1","仅看差值"]]:[["0","原始值"],["1","对原版差值"]];
+  $("controls").innerHTML=`<div class="filters">${versions?tabs("version",versions,view):""}${dataset}</div>
+    <div class="group-tools">${study!=="paper"?'<button id="compact" type="button">'+(compact?"全部列":"精简列")+'</button>':""}${study==="paper"?select("paperorder","排序",[["alpha","数据集"],["delta","改善幅度"],["value","自适应得分"]],sortOrder):tabs("delta",display,+delta)}</div>`;
+  $("explanation").innerHTML=full?fullSummary(selected):`<strong>${titles[study]}</strong>　${text[study][view===64?1:0]||text[study][0]}`;
+  $("legend").innerHTML=delta||full?'<span><i class="better"></i>改善</span><span><i class="worse"></i>退化</span>':'<span><i class="best"></i>最优</span><span><i class="second"></i>次优</span>';
+  $("note").innerHTML=notes[study]+(isWai()?" ATE 为对齐后的相机中心平均误差 × 100，Rel 越小越好，Inl 阈值为 1.03。":"")+
+    (delta&&!full?" 差值为当前方法减去原版，百分数以百分点计。"+(hasTiming()?"加速仍显示倍数。":"早退仍显示场景数。"):"");
+  if(study==="paper"){renderPaper();return;}
   let groups=new Map();
   for(let r of selected){
     if(isWai()&&r.scene)continue;
@@ -198,17 +225,19 @@ function render(){
   let head=`<thead><tr><th rowspan="2" class="name">Method</th>${map(schema,([name,fields])=>`<th class="band sep" colspan="${fields.length}">${name}</th>`)}</tr>
    <tr>${map(schema,([name,fields])=>map(fields,(k,i)=>`<th class="${i?"":"sep"}">${k==="a5"&&name==="Pose"?"AUC@5":labels[k][0]}${name.startsWith("Pose AUC")?"":labels[k][2]===1?" ↑":labels[k][2]===-1?" ↓":""}</th>`))}</tr></thead>`;
   const csvKeys=cols(true).flatMap(b=>b[1]);
-  exportRows=[];exportHeaders=["group","method","sets",...(hasTiming()?["timed_sets"]:[]),...csvKeys];
+  exportRows=[];exportHeaders=["group","method","sets",...(hasTiming()?["timed_sets"]:[]),...(full?["sets_with_repeats","repeated_inputs"]:[]),...csvKeys];
   const body=map([...groups],([name,g])=>{
     let priority=order[study]||[];
     if(priority.length)g.sort((a,b)=>priority.indexOf(a.m)-priority.indexOf(b.m));
     const b=g[0];
     for(const r of g)if(r.t)r.x=b.t/r.t;
     let label=`<tr class="dataset"><th scope="rowgroup" colspan="${keys.length+1}"><span><b>${esc(name)}</b><small>${groupLegend(b)}</small></span></th></tr>`;
-    return label+map(g,r=>{
+    const cells=(r,diffRow=false)=>map(schema,([_,fields])=>map(fields,(k,i)=>cell(r,b,k,g,!i,diffRow)));
+    const scores=map(g,r=>{
       addCsvRow(name,r,b,csvKeys);
-      return `<tr><th class="name" scope="row">${method(r.m)}</th>${map(schema,([_,fields])=>map(fields,(k,i)=>cell(r,b,k,g,!i)))}</tr>`;
+      return `<tr><th class="name" scope="row">${method(r.m)}</th>${cells(r)}</tr>`;
     });
+    return label+scores+(full&&!delta?`<tr class="diff-row"><th class="name" scope="row">Δ 差值</th>${cells(g[1],true)}</tr>`:"");
   });
   $("table").innerHTML=`<div class="sheet" tabindex="0" aria-label="横向滚动结果表"><table>${head}<tbody>${body}</tbody></table></div>`;
   if(isWai())renderDetails(selected,csvKeys);
@@ -217,10 +246,10 @@ function render(){
 function renderDetails(rows,csvKeys){
   let methods=uniq(rows.map(r=>r.m)).sort((a,b)=>order[study].indexOf(a)-order[study].indexOf(b));
   const base=methods.shift();
-  if(!methods.includes(focusMethod))focusMethod=({paired:"oneshot",oneshot:"oneshot",combined:"stack",gate:"adaptive-gate",camera:"stable-8"})[study]||"head";
+  if(!methods.includes(focusMethod))focusMethod=({full:"oneshot",paired:"oneshot",oneshot:"oneshot",combined:"stack",gate:"adaptive-gate",camera:"stable-8"})[study]||"head";
   const fields=[["a5","AUC@5"],["depth","Depth Rel %"],["point","Point Rel %"],["di","Depth Inl %"],["pi","Point Inl %"]];
   if(hasTiming())fields.push(["t","耗时 (s)"]);
-  else fields.push(["ate","ATE"],["ray","Ray °"]);
+  if(!hasTiming()||study==="full")fields.push(["ate","ATE"],["ray","Ray °"]);
   const k=focusMetric,dir=labels[k][2];
   const byScene=new Map(rows.filter(r=>r.scene&&r.m===base).map(r=>[r.ds+r.scene,r]));
   const data=rows.filter(r=>r.scene&&r.m===focusMethod).map(r=>{
@@ -244,7 +273,7 @@ function renderDetails(rows,csvKeys){
     const last=hasTiming()
       ?`<td>${r.t&&b.t?(b.t/r.t).toFixed(2)+"×":"—"}</td>`
       :`<td>${b.k} → ${r.k}</td><td>${r.gate?"是":"否"}</td>`;
-    return `<tr><th class="name" scope="row">${esc(humanScene(r.scene))}</th><td>${r.ds}</td><td>${r.n}</td>
+    return `<tr><th class="name" scope="row">${esc(humanScene(r.scene))}</th><td>${r.ds}</td><td>${r.n}</td>${study==="full"?"<td>"+r.timed+"</td>":""}
        <td>${score(b[k])}</td><td>${score(r[k])}</td>
        <td class="${Number(a)?flag:"zero"}">${a}</td>
        <td class="barcol"><span class="track"><i class="${flag}" style="width:${amount}%;left:${left}%"></i></span></td>
@@ -255,8 +284,8 @@ function renderDetails(rows,csvKeys){
     <div class="group-tools">${select("focus","方法",methods.map(m=>[m,method(m)]),focusMethod)}
     ${select("metric","指标",fields,focusMetric)}
     ${select("sort","排序",[["worst","退化优先"],["best","改善优先"],["name","场景名称"]],sortOrder)}</div></div>
-    <div tabindex="0" class="sheet detail-table" aria-label="逐场景结果"><table><thead><tr><th class="name">场景</th><th>数据集</th><th>组数</th>
-       <th>原版</th><th>${title}</th><th>差值</th><th style="text-align:center">−　 0　 +</th>${hasTiming()?"<th>加速</th>":"<th>轮数</th><th>早退</th>"}</tr></thead><tbody>${body}</tbody></table></div>
+    <div tabindex="0" class="sheet detail-table" aria-label="逐场景结果"><table><thead><tr><th class="name">场景</th><th>数据集</th><th>组数</th>${study==="full"?"<th>计时组数</th>":""}
+       ${study==="full"?"<th>LoopMap · "+title+"</th><th>Ours · "+title+"</th>":"<th>原版</th><th>"+title+"</th>"}<th>差值</th><th style="text-align:center">−　 0　 +</th>${hasTiming()?"<th>加速</th>":"<th>轮数</th><th>早退</th>"}</tr></thead><tbody>${body}</tbody></table></div>
        <p class="fine">${hasTiming()?"每行比较同一场景、相同图像顺序下的均值。加速仅使用配对计时，首次运行未计时的样本仍参与精度统计。":"轮数按原版 → 所选方法显示。早退表示所选方法触发了相机停机规则。"} CSV 保留原始场景 ID。</p>`;
   for(const {r:row,b} of data)for(const r of [b,row]){
     addCsvRow(r.ds+" / "+r.scene,r,b,csvKeys);

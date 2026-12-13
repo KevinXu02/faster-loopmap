@@ -134,6 +134,8 @@ def predictions(c2w, intrinsics, depth, points):
 class LoopMapAdapter(torch.nn.Module):
     """One reconstruction per set. Only RGB is passed to LoopMap."""
 
+    hash_rgb = False
+
     def __init__(self, mapper, method, steps, log):
         super().__init__()
         self.mapper = mapper
@@ -156,6 +158,10 @@ class LoopMapAdapter(torch.nn.Module):
             "unique_views": len(set(names)),
             "size_hw": list(images.shape[-2:]),
         }
+        if self.hash_rgb:
+            record["rgb_sha256"] = hashlib.sha256(
+                images.detach().cpu().contiguous().numpy()
+            ).hexdigest()
         if self.mapper is None:
             # Explicit --check-reference only. Reproject raw reference
             # quantities to check the adapter against the upstream evaluator.
