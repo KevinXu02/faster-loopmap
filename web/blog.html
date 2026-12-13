@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="blog.css?v=clock4">
   <link rel="stylesheet" href="figures.css?v=iteration">
   <link rel="stylesheet" href="orbit.css">
-  <link rel="stylesheet" href="gallery.css?v=clock4">
-  <script defer src="gallery.js?v=clock4"></script>
+  <link rel="stylesheet" href="gallery.css?v=scenes">
+  <script defer src="gallery.js?v=scenes"></script>
   <link rel="stylesheet" href="scale.css?v=maps">
   <link rel="stylesheet" href="attention.css?v=maps">
   <script defer src="attention.js?v=full"></script>
@@ -76,12 +76,6 @@
       </div>
       <div id="teaser">
       <figure class="gallery" id="gallery" aria-label="Compare two interactive 3D reconstructions">
-        <div class="gl-scenes" role="group" aria-label="Choose a scene">
-          <button type="button" data-id="kitti" aria-pressed="true"><img loading="lazy" src="view-kitti.webp" alt="">KITTI 00<span>1,024 photos</span></button>
-          <button type="button" data-id="lamar" aria-pressed="false"><img loading="lazy" src="view-lamar.webp" alt="">LaMAR LIN<span>512 photos</span></button>
-          <button type="button" data-id="spires" aria-pressed="false"><img loading="lazy" src="view-spires.webp" alt="">Oxford Spires<span>256 photos</span></button>
-          <button type="button" data-id="berlin" aria-pressed="false"><img loading="lazy" src="view-berlin.webp" alt="">SMERF Berlin<span>128 photos</span></button>
-        </div>
         <div class="gl-row">
           <div class="gl-tabs" role="group" aria-label="Comparison mode">
             <button type="button" data-axis="time" aria-pressed="true">Elapsed time</button>
@@ -107,6 +101,12 @@
               <div class="gl-measures"></div>
             </div>
           </div>
+          <button class="gl-arrow" type="button" data-act="prev" aria-label="Previous scene">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <button class="gl-arrow" type="button" data-act="next" aria-label="Next scene">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
           <div id="gl-status" role="status">Loading the 3D reconstruction…</div>
         </div>
         <div class="gl-playback">
@@ -120,6 +120,12 @@
           <label><input type="checkbox" checked id="gl-estimate">Predicted cameras</label>
           <label><input type="checkbox" checked id="gl-reference">Reference cameras</label>
           <a id="gl-link" href="https://facebookresearch.github.io/loopmap/#lc-kitti-1024">Compare with VGGT-Ω ↗</a>
+        </div>
+        <div class="gl-scenes" role="group" aria-label="Choose a scene">
+          <button type="button" data-id="kitti" aria-pressed="true"><img loading="lazy" src="view-kitti.webp" alt="">KITTI 00<span>1,024 photos</span></button>
+          <button type="button" data-id="lamar" aria-pressed="false"><img loading="lazy" src="view-lamar.webp" alt="">LaMAR LIN<span>512 photos</span></button>
+          <button type="button" data-id="spires" aria-pressed="false"><img loading="lazy" src="view-spires.webp" alt="">Oxford Spires<span>256 photos</span></button>
+          <button type="button" data-id="berlin" aria-pressed="false"><img loading="lazy" src="view-berlin.webp" alt="">SMERF Berlin<span>128 photos</span></button>
         </div>
         <figcaption id="gl-caption"></figcaption>
       </figure>

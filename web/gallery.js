@@ -228,8 +228,17 @@
     return cache.get(id);
   }
 
+  function moveScene(offset) {
+    const index=sceneButtons.findIndex(b=>b.getAttribute("aria-pressed")==="true");
+    const i=(index+offset+sceneButtons.length)%sceneButtons.length;
+    pick(sceneButtons[i].dataset.id);
+  }
+  action("prev").onclick=()=>moveScene(-1);
+  action("next").onclick=()=>moveScene(1);
+
   async function pick(id) {
     const ticket=++turn;
+    const iteration=d && axis==="iteration" ? Number(slider.value) : 1;
     pause();
     sceneButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===id)));
     status.hidden=false;
@@ -249,7 +258,7 @@
       duration=Math.max(a.seconds,b.seconds);
       resetView();
       const firstPair=Math.max(base[0].seconds,ours[0].seconds);
-      setAxis(axis,axis==="iteration"?1:firstPair);
+      setAxis(axis,axis==="iteration"?Math.min(maxK,iteration):firstPair);
       const site={kitti:"KITTI 00",berlin:"SMERF Berlin",lamar:"LaMAR LIN",spires:"Christ Church 02"}[id];
       const extra=id==="berlin" ? " Depth uses sparse reference points." :
         id==="kitti" ? " Depth uses the car’s laser measurements." :
@@ -376,7 +385,7 @@
   const observer=new IntersectionObserver(entries=>{
     if (entries.some(e=>e.isIntersecting)) {
       observer.disconnect();
-      if (!turn) pick(sceneButtons.find(b=>b.getAttribute("aria-pressed")==="true").dataset.id);
+      if (!turn) moveScene(0);
     }
   },{rootMargin:"250px"});
   observer.observe(gallery);
