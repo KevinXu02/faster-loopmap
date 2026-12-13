@@ -88,3 +88,39 @@ def test_pose_metric_and_stopping():
     assert score(pred)["auc5"] == pytest.approx(0)
     assert stop_step(np.ones(31)) == 32
     assert stop_step(np.array([0.2, 0.1] + [1.0] * 29)) == 3
+
+
+def test_adaptive_matches_original_stop_and_depth(tiny_model):
+    mapper = LoopMapper(tiny_model, device="cpu")
+    images = torch.rand(3, 3, 32, 48)
+    expected = mapper.loop(images, max_steps=8)
+    result = reconstruct_ensemble(
+        mapper, images, steps=8, adaptive=True, window="stable"
+    )
+    assert result.executed_steps == expected.executed_steps
+    assert result.stopped == expected.stopped
+    assert result.signals == pytest.approx(expected.signals)
+    torch.testing.assert_close(
+        result.primary.depth, expected.primary.depth, rtol=0, atol=0
+    )
+
+
+def test_early_stop_has_one_head(tiny_model, monkeypatch):
+    import faster_loopmap.ensemble as ensemble
+
+    monkeypatch.setattr(
+        ensemble, "latent_stopping_signal", lambda *_: torch.tensor(0.0)
+    )
+    mapper = LoopMapper(tiny_model, device="cpu")
+    images = torch.rand(2, 3, 32, 48)
+    calls = []
+    with tiny_model.camera_head.register_forward_hook(
+        lambda *_: calls.append(1)
+    ):
+        result = reconstruct_ensemble(
+            mapper, images, adaptive=True, window="stable"
+        )
+    assert result.executed_steps == 2
+    assert result.stopped
+    assert len(calls) == 1
+    assert result.primary.depth.shape == (2, 32, 48)

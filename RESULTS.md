@@ -1,0 +1,168 @@
+# H200 results
+
+These are independent measurements using one NVIDIA H200 per process. [Reproduction instructions](benchmarks/README.md) describe data, splits, timing boundaries and software versions.
+
+The complete sweep below covers the released MapAnything dense N-view benchmark under the VGGT-Ω settings. The camera comparisons use subsets. The [LoopMap paper](https://arxiv.org/html/2612.10865v1#A12) uses a separate frozen suite of 194,127 sets across 23 datasets. We could not locate the authors' frozen selections. The local SMERF diagnostic is an approximation only.
+
+## Should the camera heads be averaged?
+
+Keep the iteration budget and the averaging window separate. On Berlin and NYC room sequences, averaging passes 3–8 improves pose at almost the cost of eight passes. In the hardest transfer case, those early predictions still drift. Their inclusion can erase the benefit of later refinement. Use a stable suffix when long-baseline accuracy matters, and retain adaptive stopping when the required budget is unknown.
+
+### Dense N-view transfer
+
+The first two seeds of all 48 scenes give 96 paired groups of 16 views. Four groups contain repeated images. Quality is the equal-weight mean over ETH3D, ScanNet++ and TartanAir v2 WB. The first sample at each resolution is excluded from latency, leaving 94 timed groups. [Per-dataset results](results/camera-transfer.json)
+
+| Camera policy | Passes | Seconds | Speedup | AUC@5 ↑ | Depth AbsRel ↓ | XYZ AbsRel ↓ |
+|---|---:|---:|---:|---:|---:|---:|
+| Upstream adaptive | 13.90 | 1.698 | 1.00× | 93.484 | 3.122% | 5.229% |
+| Final 8 | 8.00 | 0.942 | 1.80× | 93.587 | 4.262% | 6.554% |
+| Mean 3–8 | 8.00 | 0.938 | 1.81× | 93.386 | 4.352% | 6.913% |
+| Mean 6–8 | 8.00 | 0.939 | 1.81× | 93.569 | 4.352% | 6.717% |
+| Stable suffix at 8 | 8.00 | 0.942 | 1.80× | 93.702 | 4.261% | 6.552% |
+| Final 5 | 5.00 | 0.614 | 2.76× | 93.329 | 4.293% | 6.976% |
+| Mean 3–5 | 5.00 | 0.609 | 2.79× | 92.812 | 4.314% | 7.022% |
+| Adaptive + stable | 13.90 | 1.679 | 1.01× | 93.550 | 3.123% | 5.225% |
+| Adaptive + stable + fused | 13.88 | 1.067 | 1.59× | 93.694 | 4.294% | 6.169% |
+
+The depth regression at eight passes is concentrated in OldScandinavia. One 16-view group has 34.63 percentage points higher depth AbsRel with the stable eight-pass result than with upstream adaptive stopping. ETH3D and ScanNet++ change by less than 0.01 percentage point each on average. MapAnything uses a common point-cloud normalization for points and camera-space depth. Changing poses can therefore affect scored depth even for identical raw depth tensors.
+
+The non-fused adaptive ensemble matches the original stopping step on all 96 groups. The fused path stops one pass sooner on two groups. A third case is more important for depth. On the first OldScandinavia sample all three adaptive runs reach pass 32, but depth AbsRel is 28.42% for both non-fused paths and 63.37% with fusion. The extra iterations alone do not prevent this failure. Keep dense non-fused refinement available for precision-sensitive workloads.
+
+### Targeted hard cases
+
+Four 64-view groups per scene on ScanNet++ 725b8f0cba, OldScandinavia and Supermarket. Scenes were selected for low scores in an earlier screen. These 12 groups have no repeated images. Upstream aggregation weights the two datasets equally. Ten samples are timed. [Per-scene results](results/camera-hard.json)
+
+| Camera policy | Passes | Seconds | Speedup | AUC@5 ↑ | Depth AbsRel ↓ | XYZ AbsRel ↓ |
+|---|---:|---:|---:|---:|---:|---:|
+| Upstream adaptive | 30.17 | 35.156 | 1.00× | 86.641 | 4.238% | 3.644% |
+| Final 8 | 8.00 | 8.886 | 3.96× | 85.709 | 4.416% | 4.582% |
+| Mean 3–8 | 8.00 | 9.094 | 3.87× | 84.922 | 4.429% | 5.941% |
+| Mean 6–8 | 8.00 | 9.103 | 3.86× | 85.651 | 4.419% | 4.706% |
+| Stable suffix at 8 | 8.00 | 8.942 | 3.93× | 85.788 | 4.416% | 4.574% |
+| Final 32 | 32.00 | 35.143 | 1.00× | 86.712 | 4.236% | 3.643% |
+| Mean 3–32 | 32.00 | 35.706 | 0.98× | 86.207 | 4.247% | 4.268% |
+| Mean 30–32 | 32.00 | 35.074 | 1.00× | 86.816 | 4.233% | 3.653% |
+| Stable suffix at 32 | 32.00 | 35.251 | 1.00× | 86.910 | 4.236% | 3.615% |
+
+OldScandinavia AUC@5 rises from **87.52 to 91.24** between final passes 8 and 32. The corresponding full-window means are 84.02 and 88.37, while the stable suffix scores 87.55 and 91.24. The other two scenes show smaller gains from averaging. This is why a single global mean can be misleading.
+
+The adaptive follow-up runs one shard per scene. Speedup uses the same nine warm samples for each method. All twelve contribute to accuracy. [Adaptive results](results/camera-adaptive.json)
+
+| Camera policy | Passes | Seconds | Speedup | AUC@5 ↑ | Depth AbsRel ↓ | XYZ AbsRel ↓ |
+|---|---:|---:|---:|---:|---:|---:|
+| Upstream adaptive | 30.17 | 34.491 | 1.00× | 86.641 | 4.238% | 3.644% |
+| Adaptive + stable | 30.17 | 36.839 | 0.94× | 86.868 | 4.238% | 3.618% |
+| Adaptive + stable + fused | 30.25 | 28.103 | 1.23× | 86.876 | 4.242% | 3.680% |
+
+The non-fused ensemble also matches the original stopping step on all 12 hard groups. One fused prediction runs an extra pass. With only nine timed groups, small latency differences are noisy. The fused improvement on these 64-view cases does not establish depth safety for other inputs.
+
+### Camera ensemble with one depth decode
+
+Room timing starts with CPU RGB and ends at synchronized poses, intrinsics, depth and world points. Each entry averages per-sequence medians of three repetitions after one warmup. Checkpoint loading, image decoding and evaluation are excluded. The fixed-horizon camera variant always uses the final depth tensor. Across all 32 paired fixed/ensemble room and chain comparisons its largest absolute pixel difference was zero. Room depth is evaluated after scaling from the camera trajectory, so scored values can differ slightly.
+
+SMERF depth uses sparse COLMAP tracks. Hypersim uses dense reference depth. One of the three Hypersim scenes has AUC@3 near 4 for all policies. [All rooms, configurations and peak memory](results/camera-rooms.json)
+
+| Inputs | Policy | Seconds | Speedup | AUC@3 ↑ | Depth AbsRel ↓ |
+|---|---|---:|---:|---:|---:|
+| Berlin 3 × 96 | Upstream adaptive | 31.385 | 1.00× | 89.566 | 1.016% |
+| Berlin 3 × 96 | Final 8 | 8.005 | 3.92× | 89.510 | 1.106% |
+| Berlin 3 × 96 | Mean 3–5 | 5.112 | 6.14× | 89.626 | 1.121% |
+| Berlin 3 × 96 | Mean 3–6 | 6.081 | 5.16× | 89.717 | 1.114% |
+| Berlin 3 × 96 | Mean 3–7 | 7.040 | 4.46× | 89.802 | 1.110% |
+| Berlin 3 × 96 | Mean 3–8 | 8.032 | 3.91× | 89.847 | 1.106% |
+| Berlin 3 × 96 | Mean 3–8 + fused | 6.539 | 4.80× | 89.843 | 1.106% |
+| NYC 5 × 64 | Upstream adaptive | 14.187 | 1.00× | 88.367 | 1.337% |
+| NYC 5 × 64 | Final 8 | 4.313 | 3.29× | 88.320 | 1.350% |
+| NYC 5 × 64 | Mean 3–5 | 2.765 | 5.13× | 88.585 | 1.345% |
+| NYC 5 × 64 | Mean 3–8 | 4.328 | 3.28× | 88.705 | 1.351% |
+| NYC 5 × 64 | Mean 3–8 + fused | 3.333 | 4.26× | 88.747 | 1.355% |
+| Hypersim 3 × 64 | Upstream adaptive | 4.232 | 1.00× | 65.485 | 2.711% |
+| Hypersim 3 × 64 | Final 8 | 6.630 | 0.64× | 65.535 | 2.722% |
+| Hypersim 3 × 64 | Mean 3–5 | 4.232 | 1.00× | 65.521 | 2.730% |
+| Hypersim 3 × 64 | Mean 3–8 | 6.642 | 0.64× | 65.586 | 2.722% |
+| Hypersim 3 × 64 | Mean 3–8 + fused | 5.322 | 0.80× | 65.598 | 2.725% |
+
+For the two 128-view chains, averaging passes 3–8 improves overall AUC@3 from 86.295 to 87.059 in Berlin and 88.262 to 88.436 in NYC. For the farthest pairs alone, the respective scores fall from 89.219 to 89.201 and 91.877 to 91.752.
+
+### Difficulty and iteration count
+
+We traced the full 32-pass sequence on 173 unique ordered inputs from Berlin and NYC. The 280 profile/order entries can select the same input more than once. These are correlated samples from two captures. The table covers the 68 unique sets with graph radius at least 7. Far pairs are the top decile by graph distance including ties. These traces omit depth and are used only for pose analysis. [All groups and profile-weighted results](results/camera-trajectories.json)
+
+| Policy | AUC@5 ↑ | Far AUC@5 ↑ | Wins / losses vs final at same horizon |
+|---|---:|---:|---:|
+| last-1 | 81.054 | 77.226 | — |
+| last-3 | 90.174 | 87.701 | — |
+| last-5 | 90.910 | 88.932 | — |
+| last-8 | 91.110 | 89.663 | — |
+| all-8 | 91.335 | 89.407 | 52 / 16 |
+| last3-8 | 91.224 | 89.527 | 56 / 12 |
+| stable-8 | 91.222 | 89.694 | 45 / 10 |
+| last-12 | 91.079 | 89.475 | — |
+| last-16 | 91.020 | 89.349 | — |
+| last-24 | 91.117 | 90.051 | — |
+| last-32 | 91.056 | 89.715 | — |
+| all-32 | 91.753 | 90.360 | 65 / 3 |
+| last3-32 | 91.236 | 89.926 | 54 / 14 |
+| stable-32 | 91.334 | 90.006 | 49 / 5 |
+| last-adaptive | 91.158 | 89.804 | — |
+| all-adaptive | 91.733 | 90.232 | 60 / 8 |
+| last3-adaptive | 91.370 | 90.041 | 63 / 5 |
+| stable-adaptive | 91.365 | 89.957 | 47 / 7 |
+
+The largest gains occur in early iterations here. The 32-pass full mean is very effective on these two captures, winning 65 of 68 hard comparisons, but it loses on the MapAnything hard subset. The stable window limits early drift at the cost of discarding some useful predictions.
+
+## Sparse acceleration
+
+The dense baseline uses upstream adaptive stopping with a four-pass cap. The two methods share the same cap and may stop earlier based on camera changes. This measures the combination of kernel acceleration, sparse attention and stopping. The model sees only RGB. WAI timing starts after loading, batching and GPU transfer. It includes setup of per-call operators and all inference through the point map, with synchronization on both sides. Scoring is outside the timer.
+
+Each method sees the same 3,840 ordered groups, ten seeds per scene at eight view counts. The sampler repeats some image IDs in 370 groups. All quality scores include these groups. We timed 3,799 calls per method after excluding each process's first call per resolution. Total speedup divides summed dense time by summed variant time. Quality is macro-averaged across datasets and then view counts. [Full numerical report](results/mapanything.json)
+
+| Views | Dense AUC@5 | Head AUC@5 | Hybrid AUC@5 | Head speedup | Hybrid speedup |
+|---|---:|---:|---:|---:|---:|
+| 2 | 84.145 | 82.415 | 84.002 | 0.96× | 1.03× |
+| 4 | 91.422 | 90.133 | 90.009 | 1.36× | 1.47× |
+| 8 | 93.154 | 93.190 | 93.217 | 1.74× | 1.74× |
+| 16 | 93.578 | 93.199 | 93.182 | 1.98× | 1.85× |
+| 24 | 94.210 | 93.981 | 94.052 | 2.14× | 1.89× |
+| 32 | 94.357 | 94.057 | 93.924 | 2.23× | 1.91× |
+| 50 | 95.063 | 94.886 | 94.723 | 2.47× | 1.94× |
+| 100 | 95.389 | 95.283 | 95.106 | 2.81× | 1.92× |
+| Overall | 92.665 | 92.143 | 92.277 | 2.47× | 1.89× |
+
+| Method | Timed seconds | Depth AbsRel ↓ | XYZ AbsRel ↓ |
+|---|---:|---:|---:|
+| dense | 5271.33 | 3.160% | 4.768% |
+| head | 2134.18 | 3.038% | 4.502% |
+| hybrid | 2784.50 | 3.146% | 4.488% |
+
+### Long real sequences
+
+One warmup and three synchronized repetitions per method with CPU RGB input. Berlin living room was used to select protected attention heads. [Detailed results including both chains at caps 8 and 32](results/long.json)
+
+| Input | Cap | Dense s | Head s | Hybrid s | Head speedup | Hybrid speedup |
+|---|---:|---:|---:|---:|---:|---:|
+| berlin_chain 128 | 32 | 46.800 | 4.866 | 4.368 | 9.62× | 10.72× |
+| berlin_chain 128 | 8 | 11.817 | 4.812 | 4.320 | 2.46× | 2.74× |
+| living_room 369 | 4 | 42.314 | 13.158 | 19.780 | 3.22× | 2.14× |
+| nyc_chain 128 | 32 | 9.020 | 2.915 | 3.654 | 3.09× | 2.47× |
+| nyc_chain 128 | 8 | 9.015 | 2.912 | 3.658 | 3.10× | 2.46× |
+| nyc_kitchen_dining 222 | 4 | 16.722 | 5.520 | 7.867 | 3.03× | 2.13× |
+| study 214 | 4 | 15.957 | 5.259 | 7.453 | 3.03× | 2.14× |
+
+The large Berlin chain speedup at cap 32 is primarily due to early stopping. The dense model runs 32 passes, head runs 7 and hybrid runs 5. The NYC chain stops at 6, 4 and 4 respectively.
+
+### Fixed four-pass synthetic test
+
+Using the upstream single-H200 memory benchmark at 624 × 416 with TF32 enabled and no adaptive probes gives the following single measurements. Cold start can dominate short inputs. [Timings and memory](results/fixed4-h200.json)
+
+| Frames | Dense s | Head s | Hybrid s | Head speedup | Hybrid speedup |
+|---|---:|---:|---:|---:|---:|
+| 1 | 1.0 | 1.3 | 1.0 | 0.77× | 1.00× |
+| 10 | 1.4 | 5.1 | 2.6 | 0.27× | 0.54× |
+| 25 | 2.2 | 5.3 | 3.0 | 0.42× | 0.73× |
+| 50 | 4.3 | 6.1 | 4.1 | 0.70× | 1.05× |
+| 100 | 11.8 | 8.9 | 8.2 | 1.33× | 1.44× |
+| 200 | 38.3 | 18.3 | 23.4 | 2.09× | 1.64× |
+| 300 | 81.1 | 33.5 | 47.8 | 2.42× | 1.70× |
+| 400 | 141.3 | 54.2 | 81.5 | 2.61× | 1.73× |
+| 500 | 223.0 | 81.5 | 126.3 | 2.74× | 1.77× |

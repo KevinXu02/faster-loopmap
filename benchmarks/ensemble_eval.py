@@ -9,7 +9,7 @@ from faster_loopmap.ensemble.window import WINDOWS
 
 from . import evaluate
 
-POLICIES = ("adaptive", "last", *WINDOWS)
+POLICIES = ("adaptive", "last", *WINDOWS, "adaptive-stable", "adaptive-fused")
 
 
 def predict(mapper, images, *, method, max_steps):
@@ -18,6 +18,15 @@ def predict(mapper, images, *, method, max_steps):
             images,
             max_steps=max_steps,
             adaptive_stopping=None if method == "adaptive" else False,
+        )
+    if method.startswith("adaptive-"):
+        return reconstruct_ensemble(
+            mapper,
+            images,
+            steps=max_steps,
+            adaptive=True,
+            window="stable",
+            fused=method == "adaptive-fused",
         )
     return reconstruct_ensemble(mapper, images, steps=max_steps, window=method)
 
@@ -32,7 +41,7 @@ def main():
         run(args)
         path = args.output / "run.json"
         meta = json.loads(path.read_text())
-        meta["adaptive"] = args.method == "adaptive"
+        meta["adaptive"] = args.method.startswith("adaptive")
         package = Path(__file__).resolve().parents[1] / "faster_loopmap"
         meta["ensemble_sha256"] = hashlib.sha256(
             Path(__file__).read_bytes()

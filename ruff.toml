@@ -17,4 +17,3 @@ select = [
     "I",
 ]
 ignore = ["SIM117"]
-

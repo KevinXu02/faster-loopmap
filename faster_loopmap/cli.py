@@ -54,8 +54,11 @@ def main(argv=None):
         p.error("Use a new .npz destination")
     method = ALIASES.get(args.method, args.method)
     camera = method == "camera"
-    if camera and (args.max_steps or (args.steps or 8) < 3):
-        p.error("Use --steps >= 3 with camera")
+    if camera and (
+        (args.max_steps and args.steps)
+        or (args.max_steps or args.steps or 8) < 3
+    ):
+        p.error("Choose --steps or --max-steps with camera, minimum 3")
     if not camera and (args.window or args.steps or args.fused):
         p.error("--steps, --window and --fused apply only to camera")
     if method == HYBRID and args.max_steps == 1:
@@ -74,7 +77,8 @@ def main(argv=None):
         result = reconstruct_ensemble(
             mapper,
             images,
-            steps=args.steps or 8,
+            steps=args.max_steps or args.steps or 8,
+            adaptive=args.max_steps is not None,
             fused=args.fused,
             window=args.window or "all",
         )
@@ -90,19 +94,17 @@ def main(argv=None):
             images=images.numpy(),
             frames=np.array([p.name for p in paths]),
             method=method,
-            adaptive=not camera,
+            adaptive=not camera or args.max_steps is not None,
             fused=camera and args.fused or method in (HEAD, HYBRID),
             window=(args.window or "all") if camera else "",
-            max_steps=(args.steps or 8) if camera else (args.max_steps or 32),
+            max_steps=args.max_steps or args.steps or (8 if camera else 32),
             stopped=result.stopped,
             signals=np.array(result.signals),
             camera_changes=np.array(
                 getattr(result, "camera_changes", None) or []
             ).reshape(-1, 3),
         )
-    print(
-        f"{len(paths)} views, {result.executed_steps} passes, {args.output}"
-    )
+    print(f"{len(paths)} views, {result.executed_steps} passes, {args.output}")
 
 
 if __name__ == "__main__":

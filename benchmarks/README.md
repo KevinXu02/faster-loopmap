@@ -1,0 +1,112 @@
+# Reproduction guide
+
+Run these modules from the root of the checkout. Set `CKPT` to the downloaded LoopMap safetensors file. The reference run used [revision 62fda96](https://huggingface.co/facebook/loopmap/tree/62fda9617533dc0da792a8ac0062b5fb86dfd051). SHA-256 hashes for the checkpoint, scorer and ordered inputs are in [mapanything.json](../results/mapanything.json). Each job used one H200. Use separate processes and fresh output directories.
+
+## MapAnything dense N-view
+
+The [upstream VGGT-Ω launcher](https://github.com/facebookresearch/map-anything/blob/b9e220cd778b8559e8a868a553bc6890e684ae94/bash_scripts/benchmark/dense_n_view/vggt_omega.sh) defines the eight input sizes. Use an editable install so the repository, configs and scoring script remain together. A separate Python environment with the same CUDA PyTorch build can keep the dependencies isolated.
+
+```bash
+git clone https://github.com/facebookresearch/map-anything.git ../map-anything
+git -C ../map-anything checkout b9e220cd778b8559e8a868a553bc6890e684ae94
+python -m pip install -e ../map-anything -e '.[test]'
+export OPENCV_IO_ENABLE_OPENEXR=1
+python -m pytest -q tests/test_mapanything.py
+```
+
+Unpack the [benchmark release](https://huggingface.co/datasets/facebook/map-anything-benchmarking/tree/4e93cd6969ccf2a8836c2d256df5aaf2ffa91936) under `DATA` following [the archive manifest](mapanything_files.json). The three subdirectories are `eth3d`, `scannetppv2` and `tav2_wb`. Each scene directory must directly contain `scene_meta.json`. Scene selection happens after constructing the full epoch so filtering retains the original random walks. Each scene gets ten deterministic seeds. Missing samples raise an error.
+
+```bash
+python -m benchmarks.sweep --count
+for job in $(seq 0 65)
+do
+  python -m benchmarks.sweep --index "$job" --output runs/full \
+    --checkpoint "$CKPT" --data-root "$DATA" --steps 4 --workers 2
+done
+python -m benchmarks.report runs/full runs/mapanything.json
+```
+
+The 66 jobs can run independently. For the reference run the first wave used the uncached loader. Subsequent processes reused deterministic ETH3D frame decodes per worker. The cached and direct loader paths produced identical tensors on two four-view and two 32-view office samples. Use `python -m benchmarks.evaluate` directly to bypass the cache.
+
+The adapter passes unnormalized RGB to LoopMap. The upstream code handles valid masks, point-cloud scale normalization, depth, pose AUC, ATE and ray scoring. The metric-scale column is omitted because LoopMap outputs have arbitrary scale. Report aggregation pools raw samples per dataset, averages the three datasets equally, then averages the eight view counts equally. The report checks per-set image order, model and scorer hashes, full coverage and agreement with upstream shard summaries. Each process skips its first call at each resolution for timing. Quality uses every set.
+
+## Camera transfer and hard cases
+
+The transfer check uses the first two seeds per scene. The hard diagnostic uses four seeds for each of three scenes chosen from an earlier low-AUC screen. These are overlapping benchmark data. Treat the two tables as separate diagnostics.
+
+```bash
+camera_run() {
+  local dest="$1" views="$2" count="$3" label="$4" workers="$5"
+  shift 5
+  python -m benchmarks.ensemble_eval --checkpoint "$CKPT" --data-root "$DATA" \
+    --output "$dest/$label" --views "$views" --sets-per-scene "$count" \
+    --workers "$workers" --steps "${label##*-}" --method "${label%-*}" "$@"
+}
+for label in adaptive-32 last-5 all-5 last-8 all-8 last3-8 stable-8 adaptive-stable-32 adaptive-fused-32
+do
+  camera_run runs/transfer 16 2 "$label" 4
+done
+python -m benchmarks.ensemble_report runs/transfer runs/camera-transfer.json \
+  --extra adaptive-stable-32 adaptive-fused-32
+
+hard=(scannetppv2/725b8f0cba tav2_wb/OldScandinavia tav2_wb/Supermarket)
+for label in adaptive-32 last-8 all-8 last3-8 stable-8 last-32 all-32 last3-32 stable-32
+do
+  camera_run runs/hard 64 4 "$label" 2 --scenes "${hard[@]}"
+done
+python -m benchmarks.ensemble_report runs/hard runs/camera-hard.json --hard
+for index in 0 1 2
+do
+  for label in adaptive-stable-32 adaptive-fused-32
+  do
+    camera_run "runs/ext/$index" 64 4 "$label" 2 --scenes "${hard[$index]}"
+  done
+done
+python -m benchmarks.hard_report runs/hard runs/ext runs/camera-adaptive.json
+```
+
+Here `last` is the original fixed-pass model. `adaptive` uses its default latent cutoff. Both adaptive ensemble variants use only a stable suffix. The fused one enables dense Triton operators. The final sharded comparison skips the first call in each scene for all three methods, leaving nine timed calls. The original hard comparison skips the first call of each resolution, leaving ten. Both score all twelve groups. Fixed-policy measurements correspond to commit `86f55c0`. The later optional adaptive path changes the ensemble file hash.
+
+## SMERF and Hypersim
+
+Use the undistorted [SMERF captures](https://smerf-3d.github.io/#data), with `$CAPTURES/berlin` and `$CAPTURES/nyc` each containing `sparse/0` and `images`. The [selection manifest](rooms.json) gives registered COLMAP image IDs in evaluation order and edges for the two chain diagnostics. The references are SfM on the observed images. Sparse depth uses a z-buffer at tracked pixels. The test does not measure generalization to unseen views.
+
+```bash
+python -m benchmarks.rooms --root "$CAPTURES" --room study --views 96 \
+  --checkpoint "$CKPT" --output runs/study.jsonl
+python -m benchmarks.rooms --root "$CAPTURES" --room living_room --views 369 \
+  --checkpoint "$CKPT" --cap 4 --output runs/long.jsonl
+```
+
+With no cap the runner measures camera averaging. Use 96 views for each Berlin room, 64 for NYC rooms and 128 for chains. A cap selects the sparse comparison. Use 4 for the three long rooms and 8 or 32 for both chains. The three Hypersim test sequences use 64 views. They require processed `<scene>/cam_00` directories with ordered frame IDs in `meta.json`, rectified `NNNNNN_rgb.png`, optical-axis `NNNNNN_depth.npy` and `NNNNNN_cam.npz` containing OpenCV camera-to-world `pose` and `intrinsics`. The loader filters invalid rotations before sampling. The raw Hypersim release needs preprocessing.
+
+Local room AUC is the exact integral of the accuracy CDF for the worse of relative rotation and signed translation-direction errors across ordered noncoincident pairs. One camera-derived similarity scale is applied to depths for the entire sequence. MapAnything uses its own pose scorer and normalizes depth with the point cloud. Scores across protocols should be read separately.
+
+## Local TDX-style camera diagnostic
+
+```bash
+for city in berlin nyc
+do
+  python -m benchmarks.select "$CAPTURES/$city" "runs/$city.json"
+  python -m benchmarks.trajectory --capture "$CAPTURES/$city" \
+    --manifest "runs/$city.json" --checkpoint "$CKPT" \
+    --output "runs/trajectory/$city"
+done
+python -m benchmarks.analyze runs/trajectory runs/analysis.json
+```
+
+The seven traversal, density and extent combinations and two orders follow the design in [LoopMap Appendix L](https://arxiv.org/html/2612.10865v1#A12). The candidate search, voxel and near-duplicate scales in SfM units, graph weights and ordering are local choices. Ordered sequences are deduplicated before the primary average. The export also retains the profile-weighted summary. These sets are correlated subsets of just two captures. Do not interpret win counts as independent trials.
+
+Use graph radius ≥7 to define the hard subset. Keep only rotation error for pairs closer than the median camera radius times tan(0.5°). The far subset includes ties at the 90th percentile of unweighted hop distance. Camera-only traces contain 32 predictions and 31 latent transitions each. The first transition below 0.2 defines the adaptive endpoint. These traces supply no depth scores or timings.
+
+## Fixed-pass runtime
+
+```bash
+for method in dense head hybrid
+do
+  python -m benchmarks.runtime --checkpoint "$CKPT" --policy "$method" \
+    --frames 1 10 25 50 100 200 300 400 500
+done
+```
+
+This uses the [upstream synthetic timing harness](https://github.com/facebookresearch/loopmap/blob/c9000a8307def5920f118fdb3dc70438f164d3f6/docs/benchmarks.md) with four passes at 624 × 416. It disables early stopping and intermediate camera probes. Shape-specific cold-start costs can dominate short sequences.

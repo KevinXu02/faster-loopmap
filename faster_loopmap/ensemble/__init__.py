@@ -1,9 +1,14 @@
 """Average camera predictions and decode depth only on the last pass."""
 
+import math
 from contextlib import nullcontext
 
 import torch
 from loopmap.inference import LoopResult, Reconstruction
+from loopmap.models.adaptive_stopping import (
+    AdaptiveStoppingConfig,
+    latent_stopping_signal,
+)
 from loopmap.utils.camera import (
     closed_form_inverse_se3,
     encoding_to_camera,
@@ -47,8 +52,13 @@ def average_cameras(encoded, size_hw):
 
 
 @torch.inference_mode()
-def reconstruct_ensemble(mapper, images, *, steps=8, fused=False, window="all"):
-    """Run a fixed number of passes. Average cameras from pass 3 onward.
+def reconstruct_ensemble(
+    mapper, images, *, steps=8, fused=False, window="all", adaptive=False
+):
+    """Average camera predictions from pass 3 through the final pass.
+
+    With adaptive=True the latent rule can stop before the requested cap.
+    If the rule fires before pass 3 only the final camera is used.
 
     With fused=True only dense Triton optimizations are enabled. Neither
     attention sampling nor latent averaging is applied.
@@ -75,16 +85,28 @@ def reconstruct_ensemble(mapper, images, *, steps=8, fused=False, window="all"):
     batch = images.to(mapper.device, non_blocking=True).unsqueeze(0)
     latent = None
     cameras = []
+    stopped = False
+    signals = []
+    cutoff = AdaptiveStoppingConfig().cutoff
     with context, torch.autocast(device_type=batch.device.type, enabled=False):
         replay = model.initialize_latent_state(batch)
         for k in range(1, steps + 1):
-            outputs, start, latent = model.refine_latent_once(
+            outputs, start, next_state = model.refine_latent_once(
                 batch, replay, latent
             )
-            if k == steps:
+            if adaptive and latent is not None:
+                value = latent_stopping_signal(latent, next_state, start).item()
+                if not math.isfinite(value):
+                    raise ValueError(f"Nonfinite latent residual on pass {k}")
+                signals.append(value)
+                stopped = value < cutoff
+            latent = next_state
+            if stopped or k == steps:
                 last, depth = model.decode_refinement(batch, outputs, start)
                 cameras.append(last)
-            elif k >= 3:
+                del outputs
+                break
+            if k >= 3:
                 cameras.append(
                     model.camera_head(outputs, patch_token_start=start)
                 )
@@ -99,5 +121,5 @@ def reconstruct_ensemble(mapper, images, *, steps=8, fused=False, window="all"):
         camera_points = pixel_rays(K, *size) * depth.unsqueeze(-1)
         points = torch.einsum("vij,vhwj->vhwi", c2w[:, :3, :3], camera_points)
         points += c2w[:, None, None, :3, 3]
-    result = Reconstruction(c2w, K, depth, points, steps)
-    return LoopResult({steps: result}, steps, False, steps, [])
+    result = Reconstruction(c2w, K, depth, points, k)
+    return LoopResult({k: result}, k, stopped, k, signals)

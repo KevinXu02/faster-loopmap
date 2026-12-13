@@ -4,6 +4,12 @@ Single-GPU inference and paired benchmarks for [Meta LoopMap](https://github.com
 Uses the original checkpoint and provides optional sparse attention, fused kernels and camera aggregation.
 For noncommercial research under the [FAIR license](LICENSE).
 
+## Choosing a configuration
+
+- For a tight latency budget on long room sequences, use eight passes and a camera ensemble. The fused version ran 4.80× faster than upstream adaptive on the three 96-view Berlin rooms. Sparse depth AbsRel increased from 1.016% to 1.106%.
+- For uncertain geometry, start with `--method camera --max-steps 32 --window stable`. This preserves the original stopping criterion. Leave fusion off when depth is critical. We observed a large depth regression on one OldScandinavia sample even at 32 fused passes.
+- For a four-pass budget, `head` delivered 2.47× and `hybrid` 1.89× over the dense baseline across 3,840 paired MapAnything inputs. The respective AUC@5 costs were 0.52 and 0.39 points. See [results and caveats](RESULTS.md).
+
 ## Install
 
 Use a Linux CUDA environment with BF16 support. The measurements used Python 3.12, PyTorch 2.11.0+cu128, Triton and one NVIDIA H200 per process. Install the matching PyTorch build first.
@@ -21,7 +27,7 @@ The package pins upstream LoopMap at [c9000a8](https://github.com/facebookresear
 faster-loopmap --checkpoint model.safetensors --images photos --output room.npz \
   --method camera --steps 8 --window all --fused
 faster-loopmap --checkpoint model.safetensors --images photos --output chain.npz \
-  --method camera --steps 32 --window stable
+  --method camera --max-steps 32 --window stable
 faster-loopmap --checkpoint model.safetensors --images photos --output long.npz \
   --method head --max-steps 4
 ```
@@ -36,11 +42,13 @@ from faster_loopmap.ensemble import reconstruct_ensemble
 
 mapper = LoopMapper.from_checkpoint(Path("model.safetensors"))
 images = load_images(sorted(Path("photos").glob("*.jpg")), long_side=512)
-out = reconstruct_ensemble(mapper, images, steps=8, window="stable").primary
+out = reconstruct_ensemble(
+    mapper, images, steps=32, adaptive=True, window="stable"
+).primary
 fast = reconstruct(mapper, images, method=HEAD, max_steps=4).primary
 ```
 
-Use a single eval-mode mapper per worker. The sparse and fused paths temporarily override methods on that mapper. They require standard BF16 LoopMap blocks with 16 heads of width 64. Sequence parallelism, offloading and concurrent calls on a shared mapper are unsupported.
+The CLI defaults to `hybrid`. Choose the method explicitly for comparisons. Use a single eval-mode mapper per worker. The sparse and fused paths temporarily override methods on that mapper. They require standard BF16 LoopMap blocks with 16 heads of width 64. Sequence parallelism, offloading and concurrent calls on a shared mapper are unsupported.
 
 ## Methods
 
@@ -49,7 +57,7 @@ Use a single eval-mode mapper per worker. The sparse and fused paths temporarily
 | `dense` | Upstream adaptive inference. Default upper limit of 32 passes. |
 | `head` | `resparse.head+fused@pose`. Preserve concentrated heads and special queries. Sample roughly one eighth of patch keys on other heads and correct the mass of sampled keys. |
 | `hybrid` | `hybrid+fused/dense+fused@pose.fast`. Use local and pooled context early, protect matching layers, then thin patch keys. Reserve one full-attention pass for the finish. |
-| `camera` | Fixed horizon, default 8. From pass 3, collect camera predictions. Only the final pass decodes depth. Use `--fused` for dense Triton kernels. |
+| `camera` | Use a fixed horizon with `--steps` (default 8) or preserve the latent stopping rule with `--max-steps`. From pass 3, collect camera predictions. Only the final pass decodes depth. Use `--fused` for dense Triton kernels. |
 
 Both sparse paths use the upstream latent cutoff and can also stop on camera stability. The head mask was calibrated on the Berlin living room. Treat that room as in-sample. The hybrid stop thresholds are twice as loose and the dense finish counts towards the cap. Kernel fusion changes floating-point reduction order.
 
@@ -58,5 +66,7 @@ Camera predictions use view 0 axes, mean-centered trajectories and RMS scale nor
 - `--window all` uses all camera predictions from pass 3.
 - `--window last3` uses up to three trailing predictions.
 - `--window stable` uses the longest trailing run with consecutive changes below 0.15° RMS rotation, 0.005 RMS normalized center displacement and 0.005 RMS log focal change. It falls back to the final prediction on an unstable last transition. This changes the averaging window only.
+
+If the latent cutoff fires before pass 3, only the final camera is used. The adaptive camera path has the same stopping criterion as the stock model. Fused floating-point changes can move the stopping time.
 
 See the [measurements](RESULTS.md) and [reproduction guide](benchmarks/README.md). The experiments use [LoopMap](https://arxiv.org/abs/2612.10865), its original model and the [MapAnything evaluation code](https://github.com/facebookresearch/map-anything). SMERF references are from the [Zip-NeRF and SMERF authors](https://smerf-3d.github.io/#data). This is an independent implementation.

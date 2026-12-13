@@ -1,0 +1,192 @@
+{
+  "metadata": {
+    "benchmark_sha256": "2cbd21102de80a2af948879fc8a5fc051732db4eac21c4635d45cdf2b81a085e",
+    "checkpoint_sha256": "7ac34169981e2846142595f1a4080a22134b68b6a9e8f41e391d103ed3621e57",
+    "dataset_revision": "4e93cd6969ccf2a8836c2d256df5aaf2ffa91936",
+    "code_sha256": "c8358e26f065ef210fcd788e1bd222cfd8c701767d3294014a32bacf1ef086d6",
+    "torch": "2.11.0+cu128",
+    "device": "NVIDIA H200"
+  },
+  "policies": {
+    "adaptive": {
+      "sets": 12,
+      "timed_sets": 9,
+      "sets_with_repeats": 0,
+      "mean_unique_views": 64.0,
+      "passes": 30.166666666666668,
+      "seconds": 310.42343263188377,
+      "mean_seconds": 34.49149251465375,
+      "median_seconds": 41.13840446504764,
+      "datasets": {
+        "scannetppv2": {
+          "pointmaps_abs_rel": 0.04383105970919132,
+          "pointmaps_inlier_thres_103": 0.8722605407238007,
+          "pose_ate_rmse": 0.025521999010257937,
+          "pose_auc_5": 78.72023809523807,
+          "z_depth_abs_rel": 0.04492409899830818,
+          "z_depth_inlier_thres_103": 0.7974094599485397,
+          "ray_dirs_err_deg": 0.09541437961161137
+        },
+        "tav2_wb": {
+          "pointmaps_abs_rel": 0.029047442134469748,
+          "pointmaps_inlier_thres_103": 0.929442435503006,
+          "pose_ate_rmse": 0.006014466091289491,
+          "pose_auc_5": 94.56225198412697,
+          "z_depth_abs_rel": 0.03983109095133841,
+          "z_depth_inlier_thres_103": 0.8197391852736473,
+          "ray_dirs_err_deg": 0.24610057473182678
+        }
+      },
+      "average": {
+        "pointmaps_abs_rel": 0.036439250921830535,
+        "pointmaps_inlier_thres_103": 0.9008514881134033,
+        "pose_ate_rmse": 0.015768232550773715,
+        "pose_auc_5": 86.64124503968253,
+        "z_depth_abs_rel": 0.042377594974823296,
+        "z_depth_inlier_thres_103": 0.8085743226110935,
+        "ray_dirs_err_deg": 0.17075747717171907
+      },
+      "speedup": 1.0
+    },
+    "adaptive-stable": {
+      "sets": 12,
+      "timed_sets": 9,
+      "sets_with_repeats": 0,
+      "mean_unique_views": 64.0,
+      "passes": 30.166666666666668,
+      "seconds": 331.552163638873,
+      "mean_seconds": 36.83912929320812,
+      "median_seconds": 41.05960283568129,
+      "datasets": {
+        "scannetppv2": {
+          "pointmaps_abs_rel": 0.043737635016441345,
+          "pointmaps_inlier_thres_103": 0.8723569959402084,
+          "pose_ate_rmse": 0.02549439026603984,
+          "pose_auc_5": 79.12450396825396,
+          "z_depth_abs_rel": 0.044912523590028286,
+          "z_depth_inlier_thres_103": 0.7974133044481277,
+          "ray_dirs_err_deg": 0.09455334953963757
+        },
+        "tav2_wb": {
+          "pointmaps_abs_rel": 0.02862139348872006,
+          "pointmaps_inlier_thres_103": 0.9295434057712555,
+          "pose_ate_rmse": 0.005866735727208269,
+          "pose_auc_5": 94.61061507936508,
+          "z_depth_abs_rel": 0.03983858902938664,
+          "z_depth_inlier_thres_103": 0.819755844771862,
+          "ray_dirs_err_deg": 0.24409699440002441
+        }
+      },
+      "average": {
+        "pointmaps_abs_rel": 0.0361795142525807,
+        "pointmaps_inlier_thres_103": 0.900950200855732,
+        "pose_ate_rmse": 0.015680562996624056,
+        "pose_auc_5": 86.86755952380952,
+        "z_depth_abs_rel": 0.04237555630970746,
+        "z_depth_inlier_thres_103": 0.8085845746099949,
+        "ray_dirs_err_deg": 0.169325171969831
+      },
+      "ensemble_sha256": "6a3c579fbe608ef8e22996ade40e9e28556aaaba234de99ac71e7ee6a140c691",
+      "per_scene": {
+        "scannetppv2/725b8f0cba": {
+          "pointmaps_abs_rel": 0.043737635016441345,
+          "pointmaps_inlier_thres_103": 0.8723569959402084,
+          "pose_ate_rmse": 0.02549439026603984,
+          "pose_auc_5": 79.12450396825396,
+          "z_depth_abs_rel": 0.044912523590028286,
+          "z_depth_inlier_thres_103": 0.7974133044481277,
+          "ray_dirs_err_deg": 0.09455334953963757
+        },
+        "tav2_wb/OldScandinavia": {
+          "pointmaps_abs_rel": 0.04152957908809185,
+          "pointmaps_inlier_thres_103": 0.8949746936559677,
+          "pose_ate_rmse": 0.008778380657666403,
+          "pose_auc_5": 91.24255952380952,
+          "z_depth_abs_rel": 0.055443113669753075,
+          "z_depth_inlier_thres_103": 0.7312792390584946,
+          "ray_dirs_err_deg": 0.3424668610095978
+        },
+        "tav2_wb/Supermarket": {
+          "pointmaps_abs_rel": 0.01571320788934827,
+          "pointmaps_inlier_thres_103": 0.9641121178865433,
+          "pose_ate_rmse": 0.0029550907967501342,
+          "pose_auc_5": 97.97867063492063,
+          "z_depth_abs_rel": 0.024234064389020205,
+          "z_depth_inlier_thres_103": 0.9082324504852295,
+          "ray_dirs_err_deg": 0.14572712779045105
+        }
+      },
+      "speedup": 0.9362732826862119
+    },
+    "adaptive-fused": {
+      "sets": 12,
+      "timed_sets": 9,
+      "sets_with_repeats": 0,
+      "mean_unique_views": 64.0,
+      "passes": 30.25,
+      "seconds": 252.92836180329323,
+      "mean_seconds": 28.103151311477024,
+      "median_seconds": 33.88452373351902,
+      "datasets": {
+        "scannetppv2": {
+          "pointmaps_abs_rel": 0.043723618146032095,
+          "pointmaps_inlier_thres_103": 0.8723359704017639,
+          "pose_ate_rmse": 0.02549916442485102,
+          "pose_auc_5": 79.10218253968253,
+          "z_depth_abs_rel": 0.04492140933871269,
+          "z_depth_inlier_thres_103": 0.7972141951322556,
+          "ray_dirs_err_deg": 0.09450342692434788
+        },
+        "tav2_wb": {
+          "pointmaps_abs_rel": 0.029884449439123273,
+          "pointmaps_inlier_thres_103": 0.9309133142232895,
+          "pose_ate_rmse": 0.007824564796827528,
+          "pose_auc_5": 94.64905753968253,
+          "z_depth_abs_rel": 0.0399167335126549,
+          "z_depth_inlier_thres_103": 0.8193130195140839,
+          "ray_dirs_err_deg": 0.24158684723079205
+        }
+      },
+      "average": {
+        "pointmaps_abs_rel": 0.036804033792577684,
+        "pointmaps_inlier_thres_103": 0.9016246423125267,
+        "pose_ate_rmse": 0.016661864610839273,
+        "pose_auc_5": 86.87562003968253,
+        "z_depth_abs_rel": 0.042419071425683796,
+        "z_depth_inlier_thres_103": 0.8082636073231697,
+        "ray_dirs_err_deg": 0.16804513707756996
+      },
+      "ensemble_sha256": "6a3c579fbe608ef8e22996ade40e9e28556aaaba234de99ac71e7ee6a140c691",
+      "per_scene": {
+        "scannetppv2/725b8f0cba": {
+          "pointmaps_abs_rel": 0.043723618146032095,
+          "pointmaps_inlier_thres_103": 0.8723359704017639,
+          "pose_ate_rmse": 0.02549916442485102,
+          "pose_auc_5": 79.10218253968253,
+          "z_depth_abs_rel": 0.04492140933871269,
+          "z_depth_inlier_thres_103": 0.7972141951322556,
+          "ray_dirs_err_deg": 0.09450342692434788
+        },
+        "tav2_wb/OldScandinavia": {
+          "pointmaps_abs_rel": 0.043541070073843,
+          "pointmaps_inlier_thres_103": 0.8980072736740112,
+          "pose_ate_rmse": 0.012303222320623032,
+          "pose_auc_5": 91.27480158730158,
+          "z_depth_abs_rel": 0.05564018152654171,
+          "z_depth_inlier_thres_103": 0.7298476845026016,
+          "ray_dirs_err_deg": 0.33982715755701065
+        },
+        "tav2_wb/Supermarket": {
+          "pointmaps_abs_rel": 0.016227828804403543,
+          "pointmaps_inlier_thres_103": 0.9638193547725677,
+          "pose_ate_rmse": 0.0033459072730320253,
+          "pose_auc_5": 98.0233134920635,
+          "z_depth_abs_rel": 0.02419328549876809,
+          "z_depth_inlier_thres_103": 0.9087783545255661,
+          "ray_dirs_err_deg": 0.14334653690457344
+        }
+      },
+      "speedup": 1.227317610483341
+    }
+  }
+}

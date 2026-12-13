@@ -359,6 +359,106 @@
       },
       "ensemble_sha256": "9ecdd9188ecf2d9763b14c2e064d3c888456ddb0cf9d4d13a7a4722214c7853e",
       "speedup": 2.788778084330073
+    },
+    "adaptive-stable-32": {
+      "sets": 96,
+      "timed_sets": 94,
+      "sets_with_repeats": 4,
+      "mean_unique_views": 15.739583333333334,
+      "passes": 13.895833333333334,
+      "seconds": 157.85467912536114,
+      "mean_seconds": 1.67930509707831,
+      "median_seconds": 0.6986469930270687,
+      "datasets": {
+        "eth3d": {
+          "pointmaps_abs_rel": 0.009689961577980565,
+          "pointmaps_inlier_thres_103": 0.9766032237272996,
+          "pose_ate_rmse": 0.002324460314092568,
+          "pose_auc_5": 95.39102564102564,
+          "z_depth_abs_rel": 0.007626591393580804,
+          "z_depth_inlier_thres_103": 0.973378775211481,
+          "ray_dirs_err_deg": 0.15384958311915398
+        },
+        "scannetppv2": {
+          "pointmaps_abs_rel": 0.024263949568072953,
+          "pointmaps_inlier_thres_103": 0.9337119360764822,
+          "pose_ate_rmse": 0.004823801324879293,
+          "pose_auc_5": 97.275,
+          "z_depth_abs_rel": 0.02577284836831192,
+          "z_depth_inlier_thres_103": 0.8989250481128692,
+          "ray_dirs_err_deg": 0.09862765607734521
+        },
+        "tav2_wb": {
+          "pointmaps_abs_rel": 0.12278255904093385,
+          "pointmaps_inlier_thres_103": 0.756188342673704,
+          "pose_ate_rmse": 0.04752866167016993,
+          "pose_auc_5": 87.98333333333333,
+          "z_depth_abs_rel": 0.06030506463721395,
+          "z_depth_inlier_thres_103": 0.6566250767558813,
+          "ray_dirs_err_deg": 0.2868864946067333
+        }
+      },
+      "average": {
+        "pointmaps_abs_rel": 0.05224549006232912,
+        "pointmaps_inlier_thres_103": 0.8888345008258286,
+        "pose_ate_rmse": 0.018225641103047262,
+        "pose_auc_5": 93.54978632478633,
+        "z_depth_abs_rel": 0.031234834799702224,
+        "z_depth_inlier_thres_103": 0.8429763000267437,
+        "ray_dirs_err_deg": 0.17978791126774418
+      },
+      "ensemble_sha256": "6a3c579fbe608ef8e22996ade40e9e28556aaaba234de99ac71e7ee6a140c691",
+      "speedup": 1.0109169566046607
+    },
+    "adaptive-fused-32": {
+      "sets": 96,
+      "timed_sets": 94,
+      "sets_with_repeats": 4,
+      "mean_unique_views": 15.739583333333334,
+      "passes": 13.875,
+      "seconds": 100.25586500391364,
+      "mean_seconds": 1.0665517553607835,
+      "median_seconds": 0.4403788326308131,
+      "datasets": {
+        "eth3d": {
+          "pointmaps_abs_rel": 0.009684360084625391,
+          "pointmaps_inlier_thres_103": 0.9770157405963311,
+          "pose_ate_rmse": 0.0023285482650042006,
+          "pose_auc_5": 95.36538461538461,
+          "z_depth_abs_rel": 0.007626227282274228,
+          "z_depth_inlier_thres_103": 0.97399463561865,
+          "ray_dirs_err_deg": 0.15384273660870698
+        },
+        "scannetppv2": {
+          "pointmaps_abs_rel": 0.024269534492244324,
+          "pointmaps_inlier_thres_103": 0.9337003191312154,
+          "pose_ate_rmse": 0.0048238717224464165,
+          "pose_auc_5": 97.3,
+          "z_depth_abs_rel": 0.025779152909914654,
+          "z_depth_inlier_thres_103": 0.8992088377475739,
+          "ray_dirs_err_deg": 0.09860757005711397
+        },
+        "tav2_wb": {
+          "pointmaps_abs_rel": 0.15111853871494532,
+          "pointmaps_inlier_thres_103": 0.752784892404452,
+          "pose_ate_rmse": 0.04989969906751868,
+          "pose_auc_5": 88.41666666666666,
+          "z_depth_abs_rel": 0.09541972801089287,
+          "z_depth_inlier_thres_103": 0.6486215740442276,
+          "ray_dirs_err_deg": 0.28114069253206253
+        }
+      },
+      "average": {
+        "pointmaps_abs_rel": 0.061690811097271675,
+        "pointmaps_inlier_thres_103": 0.8878336507106662,
+        "pose_ate_rmse": 0.019017373018323097,
+        "pose_auc_5": 93.6940170940171,
+        "z_depth_abs_rel": 0.04294170273436058,
+        "z_depth_inlier_thres_103": 0.8406083491368171,
+        "ray_dirs_err_deg": 0.1778636663992945
+      },
+      "ensemble_sha256": "6a3c579fbe608ef8e22996ade40e9e28556aaaba234de99ac71e7ee6a140c691",
+      "speedup": 1.591707096647024
     }
   }
 }
