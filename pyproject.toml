@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "faster-loopmap"
+version = "0.1.0"
+description = "Training-free acceleration and paired evaluations for LoopMap"
+license = "LicenseRef-FAIR-Noncommercial-Research"
+license-files = ["LICENSE"]
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "loopmap @ git+https://github.com/facebookresearch/loopmap.git@c9000a8307def5920f118fdb3dc70438f164d3f6",
+    "torch>=2.4",
+    "numpy",
+    "triton; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "ruff==0.16.10"]
+smerf = ["pycolmap>=3.12", "scipy"]
+
+[project.scripts]
+faster-loopmap = "faster_loopmap.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["faster_loopmap*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

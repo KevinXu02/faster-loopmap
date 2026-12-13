@@ -1,0 +1,103 @@
+"""Average camera predictions and decode depth only on the last pass."""
+
+from contextlib import nullcontext
+
+import torch
+from loopmap.inference import LoopResult, Reconstruction
+from loopmap.utils.camera import (
+    closed_form_inverse_se3,
+    encoding_to_camera,
+    pixel_rays,
+)
+
+from .window import WINDOWS, suffix_length
+
+
+def average_cameras(encoded, size_hw):
+    """Align K x N predictions by view 0 axes and the RMS center radius.
+
+    Return camera-to-world transforms and intrinsics in the final pass's
+    length unit. The depth tensor can therefore be used without rescaling.
+    """
+    if encoded.ndim != 3 or min(encoded.shape[:2]) < 1:
+        raise ValueError("Expected one or more sets of camera predictions")
+    poses, intrinsics = encoding_to_camera(encoded.float(), size_hw)
+    steps, views = encoded.shape[:2]
+    c2w = closed_form_inverse_se3(poses.flatten(0, 1)).view(steps, views, 4, 4)
+    # This follows the first-camera convention of the upstream point decoder.
+    c2w = (torch.linalg.inv(c2w[:, :1]) @ c2w).double()
+    axes = c2w[:, :1, :3, :3].mT
+    rotations = axes @ c2w[:, :, :3, :3]
+    centers = c2w[:, :, :3, 3]
+    centers = (centers - centers.mean(1, keepdim=True)) @ axes[:, 0].mT
+    radius = centers.square().sum(-1).mean(-1).sqrt()
+    # Pure rotations and single views have no reliable scale. If any
+    # radius vanishes, use the final translations instead of expanding noise.
+    unit = centers / radius.clamp_min(1e-8)[:, None, None]
+    mean = torch.where(
+        (radius > 1e-8).all(), unit.mean(0) * radius[-1], centers[-1]
+    )
+    u, _, vh = torch.linalg.svd(rotations.mean(0))
+    u[:, :, 2] *= torch.linalg.det(u @ vh).sign()[:, None]
+    r = u @ vh
+    result = torch.eye(4, device=r.device, dtype=r.dtype).repeat(views, 1, 1)
+    result[:, :3, :3] = r[0].T @ r
+    result[:, :3, 3] = (mean - mean[0]) @ r[0]
+    return result.float(), intrinsics.double().mean(0).float()
+
+
+@torch.inference_mode()
+def reconstruct_ensemble(mapper, images, *, steps=8, fused=False, window="all"):
+    """Run a fixed number of passes. Average cameras from pass 3 onward.
+
+    With fused=True only dense Triton optimizations are enabled. Neither
+    attention sampling nor latent averaging is applied.
+    """
+    if window not in WINDOWS:
+        raise ValueError(f"Choose one of {WINDOWS}")
+    if not isinstance(steps, int) or steps < 3:
+        raise ValueError("Camera averaging starts at pass 3")
+    model = mapper.model
+    if (
+        model.training
+        or model.memory_efficient_inference is not None
+        or model.sequence_parallel_inference is not None
+        or images.ndim != 4
+        or images.shape[0] < 1
+        or images.shape[1] != 3
+    ):
+        raise ValueError("Use single-device eval with images shaped (N,3,H,W)")
+    context = nullcontext()
+    if fused:
+        from ..attention import accelerate
+
+        context = accelerate(mapper, images, "dense")
+    batch = images.to(mapper.device, non_blocking=True).unsqueeze(0)
+    latent = None
+    cameras = []
+    with context, torch.autocast(device_type=batch.device.type, enabled=False):
+        replay = model.initialize_latent_state(batch)
+        for k in range(1, steps + 1):
+            outputs, start, latent = model.refine_latent_once(
+                batch, replay, latent
+            )
+            if k == steps:
+                last, depth = model.decode_refinement(batch, outputs, start)
+                cameras.append(last)
+            elif k >= 3:
+                cameras.append(
+                    model.camera_head(outputs, patch_token_start=start)
+                )
+            del outputs
+        depth = depth[0].float()
+        if not (torch.isfinite(depth) & (depth > 0)).all():
+            raise ValueError("Invalid final depth")
+        size = tuple(depth.shape[-2:])
+        encoded = torch.cat(cameras, dim=0)
+        length = suffix_length(encoded, size, window)
+        c2w, K = average_cameras(encoded[-length:], size)
+        camera_points = pixel_rays(K, *size) * depth.unsqueeze(-1)
+        points = torch.einsum("vij,vhwj->vhwi", c2w[:, :3, :3], camera_points)
+        points += c2w[:, None, None, :3, 3]
+    result = Reconstruction(c2w, K, depth, points, steps)
+    return LoopResult({steps: result}, steps, False, steps, [])

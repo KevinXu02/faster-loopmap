@@ -1,0 +1,364 @@
+{
+  "metadata": {
+    "benchmark_sha256": "2cbd21102de80a2af948879fc8a5fc051732db4eac21c4635d45cdf2b81a085e",
+    "checkpoint_sha256": "7ac34169981e2846142595f1a4080a22134b68b6a9e8f41e391d103ed3621e57",
+    "dataset_revision": "4e93cd6969ccf2a8836c2d256df5aaf2ffa91936",
+    "code_sha256": "c8358e26f065ef210fcd788e1bd222cfd8c701767d3294014a32bacf1ef086d6",
+    "torch": "2.11.0+cu128",
+    "device": "NVIDIA H200"
+  },
+  "views": 16,
+  "sets_per_scene": 2,
+  "policies": {
+    "adaptive-32": {
+      "sets": 96,
+      "timed_sets": 94,
+      "sets_with_repeats": 4,
+      "mean_unique_views": 15.739583333333334,
+      "passes": 13.895833333333334,
+      "seconds": 159.57797180721536,
+      "mean_seconds": 1.6976379979490996,
+      "median_seconds": 0.7032656675437465,
+      "datasets": {
+        "eth3d": {
+          "pointmaps_abs_rel": 0.009718939787350021,
+          "pointmaps_inlier_thres_103": 0.9765710532665253,
+          "pose_ate_rmse": 0.002309232175803818,
+          "pose_auc_5": 95.42948717948717,
+          "z_depth_abs_rel": 0.007595795761937132,
+          "z_depth_inlier_thres_103": 0.9734583657521468,
+          "ray_dirs_err_deg": 0.1532902135871924
+        },
+        "scannetppv2": {
+          "pointmaps_abs_rel": 0.02431629141792655,
+          "pointmaps_inlier_thres_103": 0.9336334089438121,
+          "pose_ate_rmse": 0.004874471019673487,
+          "pose_auc_5": 97.12222222222222,
+          "z_depth_abs_rel": 0.025780704244971274,
+          "z_depth_inlier_thres_103": 0.8989428718884785,
+          "ray_dirs_err_deg": 0.099212297052145
+        },
+        "tav2_wb": {
+          "pointmaps_abs_rel": 0.12284364905208349,
+          "pointmaps_inlier_thres_103": 0.7564563441090286,
+          "pose_ate_rmse": 0.047759479993105224,
+          "pose_auc_5": 87.9,
+          "z_depth_abs_rel": 0.0602693947032094,
+          "z_depth_inlier_thres_103": 0.6572262235917151,
+          "ray_dirs_err_deg": 0.29638786911964415
+        }
+      },
+      "average": {
+        "pointmaps_abs_rel": 0.05229296008578669,
+        "pointmaps_inlier_thres_103": 0.8888869354397887,
+        "pose_ate_rmse": 0.018314394396194176,
+        "pose_auc_5": 93.48390313390314,
+        "z_depth_abs_rel": 0.031215298236705935,
+        "z_depth_inlier_thres_103": 0.8432091537441134,
+        "ray_dirs_err_deg": 0.18296345991966054
+      },
+      "ensemble_sha256": "9ecdd9188ecf2d9763b14c2e064d3c888456ddb0cf9d4d13a7a4722214c7853e",
+      "speedup": 1.0
+    },
+    "last-8": {
+      "sets": 96,
+      "timed_sets": 94,
+      "sets_with_repeats": 4,
+      "mean_unique_views": 15.739583333333334,
+      "passes": 8.0,
+      "seconds": 88.5405747545883,
+      "mean_seconds": 0.9419210080275352,
+      "median_seconds": 0.8871112855849788,
+      "datasets": {
+        "eth3d": {
+          "pointmaps_abs_rel": 0.009687923074055176,
+          "pointmaps_inlier_thres_103": 0.9766623882146982,
+          "pose_ate_rmse": 0.002404043657598622,
+          "pose_auc_5": 95.47435897435898,
+          "z_depth_abs_rel": 0.0076282641384750605,
+          "z_depth_inlier_thres_103": 0.9733535395218775,
+          "ray_dirs_err_deg": 0.15331830858038023
+        },
+        "scannetppv2": {
+          "pointmaps_abs_rel": 0.02427735021337867,
+          "pointmaps_inlier_thres_103": 0.9338051080703735,
+          "pose_ate_rmse": 0.004839578642150554,
+          "pose_auc_5": 97.15277777777779,
+          "z_depth_abs_rel": 0.025714669299001496,
+          "z_depth_inlier_thres_103": 0.8988522837559382,
+          "ray_dirs_err_deg": 0.09982398351033529
+        },
+        "tav2_wb": {
+          "pointmaps_abs_rel": 0.1626431092619896,
+          "pointmaps_inlier_thres_103": 0.7537332685664296,
+          "pose_ate_rmse": 0.05400317671503289,
+          "pose_auc_5": 88.13333333333334,
+          "z_depth_abs_rel": 0.09451552480459213,
+          "z_depth_inlier_thres_103": 0.6478144186316058,
+          "ray_dirs_err_deg": 0.28406110852956773
+        }
+      },
+      "average": {
+        "pointmaps_abs_rel": 0.06553612751647449,
+        "pointmaps_inlier_thres_103": 0.8880669216171672,
+        "pose_ate_rmse": 0.02041559967159402,
+        "pose_auc_5": 93.58682336182336,
+        "z_depth_abs_rel": 0.04261948608068956,
+        "z_depth_inlier_thres_103": 0.8400067473031405,
+        "ray_dirs_err_deg": 0.17906780020676108
+      },
+      "ensemble_sha256": "9ecdd9188ecf2d9763b14c2e064d3c888456ddb0cf9d4d13a7a4722214c7853e",
+      "speedup": 1.802314613944222
+    },
+    "all-8": {
+      "sets": 96,
+      "timed_sets": 94,
+      "sets_with_repeats": 4,
+      "mean_unique_views": 15.739583333333334,
+      "passes": 8.0,
+      "seconds": 88.162786597386,
+      "mean_seconds": 0.9379019850785745,
+      "median_seconds": 0.8834470580331981,
+      "datasets": {
+        "eth3d": {
+          "pointmaps_abs_rel": 0.00976085471204267,
+          "pointmaps_inlier_thres_103": 0.9770152064470145,
+          "pose_ate_rmse": 0.002392510394345699,
+          "pose_auc_5": 95.49358974358975,
+          "z_depth_abs_rel": 0.0076530993414612915,
+          "z_depth_inlier_thres_103": 0.9730384395672724,
+          "ray_dirs_err_deg": 0.15404892512238944
+        },
+        "scannetppv2": {
+          "pointmaps_abs_rel": 0.024281066578502455,
+          "pointmaps_inlier_thres_103": 0.9337710996468862,
+          "pose_ate_rmse": 0.004823593805369254,
+          "pose_auc_5": 97.2638888888889,
+          "z_depth_abs_rel": 0.025699325767345727,
+          "z_depth_inlier_thres_103": 0.8988669862349828,
+          "ray_dirs_err_deg": 0.09858792449037233
+        },
+        "tav2_wb": {
+          "pointmaps_abs_rel": 0.1733429990708828,
+          "pointmaps_inlier_thres_103": 0.7490709471516311,
+          "pose_ate_rmse": 0.05855949451163648,
+          "pose_auc_5": 87.4,
+          "z_depth_abs_rel": 0.09720220146700739,
+          "z_depth_inlier_thres_103": 0.6421055728569627,
+          "ray_dirs_err_deg": 0.2949084922671318
+        }
+      },
+      "average": {
+        "pointmaps_abs_rel": 0.06912830678714264,
+        "pointmaps_inlier_thres_103": 0.8866190844151772,
+        "pose_ate_rmse": 0.021925199570450474,
+        "pose_auc_5": 93.38582621082622,
+        "z_depth_abs_rel": 0.0435182088586048,
+        "z_depth_inlier_thres_103": 0.8380036662197393,
+        "ray_dirs_err_deg": 0.18251511395996453
+      },
+      "ensemble_sha256": "9ecdd9188ecf2d9763b14c2e064d3c888456ddb0cf9d4d13a7a4722214c7853e",
+      "speedup": 1.8100377491011246
+    },
+    "last3-8": {
+      "sets": 96,
+      "timed_sets": 94,
+      "sets_with_repeats": 4,
+      "mean_unique_views": 15.739583333333334,
+      "passes": 8.0,
+      "seconds": 88.24795720586553,
+      "mean_seconds": 0.9388080553815482,
+      "median_seconds": 0.8848405776079744,
+      "datasets": {
+        "eth3d": {
+          "pointmaps_abs_rel": 0.009705470319694052,
+          "pointmaps_inlier_thres_103": 0.9767194665395297,
+          "pose_ate_rmse": 0.0023888960858899307,
+          "pose_auc_5": 95.43589743589745,
+          "z_depth_abs_rel": 0.007634485194172997,
+          "z_depth_inlier_thres_103": 0.973332941532135,
+          "ray_dirs_err_deg": 0.15416810575586098
+        },
+        "scannetppv2": {
+          "pointmaps_abs_rel": 0.024290308511505525,
+          "pointmaps_inlier_thres_103": 0.9338041951258977,
+          "pose_ate_rmse": 0.00482526502147992,
+          "pose_auc_5": 97.27222222222223,
+          "z_depth_abs_rel": 0.025704687034400802,
+          "z_depth_inlier_thres_103": 0.898860905567805,
+          "ray_dirs_err_deg": 0.09927625730633735
+        },
+        "tav2_wb": {
+          "pointmaps_abs_rel": 0.16751703526824713,
+          "pointmaps_inlier_thres_103": 0.754886642517522,
+          "pose_ate_rmse": 0.05687017421989641,
+          "pose_auc_5": 88.0,
+          "z_depth_abs_rel": 0.09723211880773305,
+          "z_depth_inlier_thres_103": 0.6467173139331862,
+          "ray_dirs_err_deg": 0.28467983230948446
+        }
+      },
+      "average": {
+        "pointmaps_abs_rel": 0.0671709380331489,
+        "pointmaps_inlier_thres_103": 0.8884701013943165,
+        "pose_ate_rmse": 0.021361445109088755,
+        "pose_auc_5": 93.56937321937323,
+        "z_depth_abs_rel": 0.04352376367876895,
+        "z_depth_inlier_thres_103": 0.8396370536777087,
+        "ray_dirs_err_deg": 0.17937473179056093
+      },
+      "ensemble_sha256": "9ecdd9188ecf2d9763b14c2e064d3c888456ddb0cf9d4d13a7a4722214c7853e",
+      "speedup": 1.8082908302902765
+    },
+    "stable-8": {
+      "sets": 96,
+      "timed_sets": 94,
+      "sets_with_repeats": 4,
+      "mean_unique_views": 15.739583333333334,
+      "passes": 8.0,
+      "seconds": 88.52239881176502,
+      "mean_seconds": 0.9417276469336704,
+      "median_seconds": 0.8876236290670931,
+      "datasets": {
+        "eth3d": {
+          "pointmaps_abs_rel": 0.009685386258822221,
+          "pointmaps_inlier_thres_103": 0.9768093067866105,
+          "pose_ate_rmse": 0.0023622374049379682,
+          "pose_auc_5": 95.5576923076923,
+          "z_depth_abs_rel": 0.007630726053880958,
+          "z_depth_inlier_thres_103": 0.9734359727456019,
+          "ray_dirs_err_deg": 0.15409233335119027
+        },
+        "scannetppv2": {
+          "pointmaps_abs_rel": 0.024279843922704457,
+          "pointmaps_inlier_thres_103": 0.933771566549937,
+          "pose_ate_rmse": 0.004824078811026483,
+          "pose_auc_5": 97.2638888888889,
+          "z_depth_abs_rel": 0.025699331634677948,
+          "z_depth_inlier_thres_103": 0.8988668809334437,
+          "ray_dirs_err_deg": 0.09859465174376965
+        },
+        "tav2_wb": {
+          "pointmaps_abs_rel": 0.16258507184684276,
+          "pointmaps_inlier_thres_103": 0.7538835528306663,
+          "pose_ate_rmse": 0.05393617928879109,
+          "pose_auc_5": 88.28333333333333,
+          "z_depth_abs_rel": 0.09450743040069938,
+          "z_depth_inlier_thres_103": 0.6477367781801149,
+          "ray_dirs_err_deg": 0.2823219157755375
+        }
+      },
+      "average": {
+        "pointmaps_abs_rel": 0.06551676734278981,
+        "pointmaps_inlier_thres_103": 0.8881548087224046,
+        "pose_ate_rmse": 0.020374165168251846,
+        "pose_auc_5": 93.70163817663818,
+        "z_depth_abs_rel": 0.04261249602975276,
+        "z_depth_inlier_thres_103": 0.8400132106197201,
+        "ray_dirs_err_deg": 0.1783363002901658
+      },
+      "ensemble_sha256": "9ecdd9188ecf2d9763b14c2e064d3c888456ddb0cf9d4d13a7a4722214c7853e",
+      "speedup": 1.8026846758473376
+    },
+    "last-5": {
+      "sets": 96,
+      "timed_sets": 94,
+      "sets_with_repeats": 4,
+      "mean_unique_views": 15.739583333333334,
+      "passes": 5.0,
+      "seconds": 57.722326344810426,
+      "mean_seconds": 0.6140673015405365,
+      "median_seconds": 0.5748506272211671,
+      "datasets": {
+        "eth3d": {
+          "pointmaps_abs_rel": 0.009818280670935145,
+          "pointmaps_inlier_thres_103": 0.9766985498941861,
+          "pose_ate_rmse": 0.0023839336877507144,
+          "pose_auc_5": 95.3076923076923,
+          "z_depth_abs_rel": 0.007686941400886728,
+          "z_depth_inlier_thres_103": 0.9727362073384799,
+          "ray_dirs_err_deg": 0.15496565430210188
+        },
+        "scannetppv2": {
+          "pointmaps_abs_rel": 0.02437006963106493,
+          "pointmaps_inlier_thres_103": 0.9338877101739248,
+          "pose_ate_rmse": 0.004888560016409282,
+          "pose_auc_5": 97.09722222222221,
+          "z_depth_abs_rel": 0.025720323311785857,
+          "z_depth_inlier_thres_103": 0.8990968247254689,
+          "ray_dirs_err_deg": 0.09881481863558292
+        },
+        "tav2_wb": {
+          "pointmaps_abs_rel": 0.1751060551032424,
+          "pointmaps_inlier_thres_103": 0.7553969336673617,
+          "pose_ate_rmse": 0.06099536062755364,
+          "pose_auc_5": 87.58333333333333,
+          "z_depth_abs_rel": 0.09539422430098057,
+          "z_depth_inlier_thres_103": 0.6409812101628631,
+          "ray_dirs_err_deg": 0.3003263235092163
+        }
+      },
+      "average": {
+        "pointmaps_abs_rel": 0.06976480180174749,
+        "pointmaps_inlier_thres_103": 0.8886610645784909,
+        "pose_ate_rmse": 0.022755951443904545,
+        "pose_auc_5": 93.32941595441595,
+        "z_depth_abs_rel": 0.04293382967121772,
+        "z_depth_inlier_thres_103": 0.8376047474089373,
+        "ray_dirs_err_deg": 0.18470226548230037
+      },
+      "ensemble_sha256": "9ecdd9188ecf2d9763b14c2e064d3c888456ddb0cf9d4d13a7a4722214c7853e",
+      "speedup": 2.7645797027299186
+    },
+    "all-5": {
+      "sets": 96,
+      "timed_sets": 94,
+      "sets_with_repeats": 4,
+      "mean_unique_views": 15.739583333333334,
+      "passes": 5.0,
+      "seconds": 57.22146652825177,
+      "mean_seconds": 0.6087390056196996,
+      "median_seconds": 0.57036436162889,
+      "datasets": {
+        "eth3d": {
+          "pointmaps_abs_rel": 0.009920215090880027,
+          "pointmaps_inlier_thres_103": 0.9762708292557642,
+          "pose_ate_rmse": 0.002419325985391165,
+          "pose_auc_5": 95.2948717948718,
+          "z_depth_abs_rel": 0.0077428778705115504,
+          "z_depth_inlier_thres_103": 0.972176962173902,
+          "ray_dirs_err_deg": 0.15432933517373526
+        },
+        "scannetppv2": {
+          "pointmaps_abs_rel": 0.024329614437495668,
+          "pointmaps_inlier_thres_103": 0.933840827147166,
+          "pose_ate_rmse": 0.004868070005638335,
+          "pose_auc_5": 97.20833333333333,
+          "z_depth_abs_rel": 0.025717921027292808,
+          "z_depth_inlier_thres_103": 0.8990875472625096,
+          "ray_dirs_err_deg": 0.09848432230452696
+        },
+        "tav2_wb": {
+          "pointmaps_abs_rel": 0.17641722364351153,
+          "pointmaps_inlier_thres_103": 0.7498475538566709,
+          "pose_ate_rmse": 0.05995520852652275,
+          "pose_auc_5": 85.93333333333334,
+          "z_depth_abs_rel": 0.09596635568886995,
+          "z_depth_inlier_thres_103": 0.634733796492219,
+          "ray_dirs_err_deg": 0.3109197854995728
+        }
+      },
+      "average": {
+        "pointmaps_abs_rel": 0.07022235105729574,
+        "pointmaps_inlier_thres_103": 0.8866530700865337,
+        "pose_ate_rmse": 0.02241420150585075,
+        "pose_auc_5": 92.81217948717949,
+        "z_depth_abs_rel": 0.04314238486222477,
+        "z_depth_inlier_thres_103": 0.835332768642877,
+        "ray_dirs_err_deg": 0.18791114765927833
+      },
+      "ensemble_sha256": "9ecdd9188ecf2d9763b14c2e064d3c888456ddb0cf9d4d13a7a4722214c7853e",
+      "speedup": 2.788778084330073
+    }
+  }
+}
