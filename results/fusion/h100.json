@@ -1,0 +1,5803 @@
+{
+  "timing": "Seconds from a loaded model and CPU images to synchronized cameras, depth and point cloud. One call per fresh process. Includes optional attention imports. Custom Triton kernels use the disk cache.",
+  "speedup": "Mean current seconds divided by mean candidate seconds within each group. Current uses dense first and last iterations with by-head sampling in between (d43a795).",
+  "quality": "AUC@3 points and depth AbsRel percentage points, candidate minus current. Positive AUC and negative depth deltas are improvements.",
+  "groups": [
+    {
+      "scenes": 19,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "views": 64,
+      "max_steps": 32,
+      "summary": {
+        "current": {
+          "equal_step_speedup": 1.0,
+          "both_at_cap": 10,
+          "both_at_cap_speedup": 1.0,
+          "first_s": 12.665922358656596,
+          "speedup": 1.0,
+          "median_speedup": 1.0,
+          "wins": 0,
+          "iterations": 21.63157894736842,
+          "changed_iterations": 0,
+          "auc3": 88.49741212577041,
+          "delta_auc3_points": 0.0,
+          "worst_delta_auc3_points": 0.0,
+          "depth_abs_rel_pct": 2.2502980124060548,
+          "delta_depth_pp": 0.0,
+          "worst_delta_depth_pp": 0.0,
+          "peak_gb": 9.829549568,
+          "same_output": 19
+        },
+        "deep": {
+          "equal_step_speedup": 1.0585179778433937,
+          "both_at_cap": 10,
+          "both_at_cap_speedup": 1.1055097557403875,
+          "first_s": 11.965713028759254,
+          "speedup": 1.0585179778433937,
+          "median_speedup": 1.0775057417534077,
+          "wins": 14,
+          "iterations": 21.63157894736842,
+          "changed_iterations": 0,
+          "auc3": 88.50412885723539,
+          "delta_auc3_points": 0.006716731464982517,
+          "worst_delta_auc3_points": -0.10591555026302046,
+          "depth_abs_rel_pct": 2.2369848082504196,
+          "delta_depth_pp": -0.013313204155635241,
+          "worst_delta_depth_pp": 0.03176663207386454,
+          "peak_gb": 9.599270912,
+          "same_output": 0
+        },
+        "packed": {
+          "equal_step_speedup": 1.020289174385684,
+          "both_at_cap": 10,
+          "both_at_cap_speedup": 1.0239497526662351,
+          "first_s": 12.414051502881767,
+          "speedup": 1.020289174385684,
+          "median_speedup": 1.0182096593630567,
+          "wins": 16,
+          "iterations": 21.63157894736842,
+          "changed_iterations": 0,
+          "auc3": 88.49741212577041,
+          "delta_auc3_points": 0.0,
+          "worst_delta_auc3_points": 0.0,
+          "depth_abs_rel_pct": 2.2502980124060548,
+          "delta_depth_pp": 0.0,
+          "worst_delta_depth_pp": 0.0,
+          "peak_gb": 9.735716864,
+          "same_output": 19
+        },
+        "packed-add": {
+          "equal_step_speedup": 1.0619446451991628,
+          "both_at_cap": 10,
+          "both_at_cap_speedup": 1.0727318112357331,
+          "first_s": 11.927102242020498,
+          "speedup": 1.0619446451991628,
+          "median_speedup": 1.0488334174047893,
+          "wins": 16,
+          "iterations": 21.63157894736842,
+          "changed_iterations": 0,
+          "auc3": 88.49741212577041,
+          "delta_auc3_points": 0.0,
+          "worst_delta_auc3_points": 0.0,
+          "depth_abs_rel_pct": 2.2502980124060548,
+          "delta_depth_pp": 0.0,
+          "worst_delta_depth_pp": 0.0,
+          "peak_gb": 9.735716864,
+          "same_output": 19
+        }
+      },
+      "rows": [
+        {
+          "scene": "scannetppv2-062e5a23a6",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 3.911467325873673,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067930624,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "22858435fbac452302d237b5813f1b65dd57023865fa0839b6ac630dc2746553",
+          "output_sha256": "a9780c0a047058be87b58761b8ea061f89194bd90f9ca4b71c51af86273132f0",
+          "auc3": 90.56725917644688,
+          "depth_pct": 1.6655784806817688,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-062e5a23a6",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 7.370424866210669,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.91458304,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "22858435fbac452302d237b5813f1b65dd57023865fa0839b6ac630dc2746553",
+          "output_sha256": "7b64b322a0612ea32131b0fe07a888c9eca5b9c892a3f19190af617353f9ee11",
+          "auc3": 90.6132349565386,
+          "depth_pct": 1.6638586904111776,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-062e5a23a6",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 3.7293504010885954,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004891648,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "22858435fbac452302d237b5813f1b65dd57023865fa0839b6ac630dc2746553",
+          "output_sha256": "a9780c0a047058be87b58761b8ea061f89194bd90f9ca4b71c51af86273132f0",
+          "auc3": 90.56725917644688,
+          "depth_pct": 1.6655784806817688,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-062e5a23a6",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 3.867054567206651,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004891648,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "22858435fbac452302d237b5813f1b65dd57023865fa0839b6ac630dc2746553",
+          "output_sha256": "a9780c0a047058be87b58761b8ea061f89194bd90f9ca4b71c51af86273132f0",
+          "auc3": 90.56725917644688,
+          "depth_pct": 1.6655784806817688,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-0eba3981c9",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 13.506225313059986,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067997184,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "985d2227510e201b4c3c86fb7380264af63ccebc943919f6560f87676ccac66e",
+          "output_sha256": "1eee1cf6a2a14deb9a67215d6001c7e97756e79fb9db3443bfc3d3d45f27e80e",
+          "auc3": 92.54236803162766,
+          "depth_pct": 2.8406559210096116,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-0eba3981c9",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 12.266360518988222,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.9146496,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "985d2227510e201b4c3c86fb7380264af63ccebc943919f6560f87676ccac66e",
+          "output_sha256": "e831e8f68f7498fe56bef7162ccaf757699dc1341e78d432d972ca7c2df4270f",
+          "auc3": 92.5226156916381,
+          "depth_pct": 2.837437261304558,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-0eba3981c9",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 12.941987968049943,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004958208,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "985d2227510e201b4c3c86fb7380264af63ccebc943919f6560f87676ccac66e",
+          "output_sha256": "1eee1cf6a2a14deb9a67215d6001c7e97756e79fb9db3443bfc3d3d45f27e80e",
+          "auc3": 92.54236803162766,
+          "depth_pct": 2.8406559210096116,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-0eba3981c9",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 13.224558354821056,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004958208,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "985d2227510e201b4c3c86fb7380264af63ccebc943919f6560f87676ccac66e",
+          "output_sha256": "1eee1cf6a2a14deb9a67215d6001c7e97756e79fb9db3443bfc3d3d45f27e80e",
+          "auc3": 92.54236803162766,
+          "depth_pct": 2.8406559210096116,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-3c8d535d49",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 13.589436129666865,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067997184,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "c3b58e95ce8a5dda753b2e0a4141e87cefbd8d3a82529ecc5ce269b792ffac47",
+          "output_sha256": "9f6019920982e95ff42744a7120a4748db80971e7af62532e57b152ff0f13a24",
+          "auc3": 94.42859491345405,
+          "depth_pct": 1.6290034444309975,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-3c8d535d49",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 12.514096727594733,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.9146496,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "c3b58e95ce8a5dda753b2e0a4141e87cefbd8d3a82529ecc5ce269b792ffac47",
+          "output_sha256": "75356b08aba15089cd9a281f60393c3f525e9197b13889e952609d61ea6e5280",
+          "auc3": 94.43584898850756,
+          "depth_pct": 1.6323376464989179,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-3c8d535d49",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 12.861120387911797,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004958208,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "c3b58e95ce8a5dda753b2e0a4141e87cefbd8d3a82529ecc5ce269b792ffac47",
+          "output_sha256": "9f6019920982e95ff42744a7120a4748db80971e7af62532e57b152ff0f13a24",
+          "auc3": 94.42859491345405,
+          "depth_pct": 1.6290034444309975,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-3c8d535d49",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 16.239308427087963,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004958208,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "c3b58e95ce8a5dda753b2e0a4141e87cefbd8d3a82529ecc5ce269b792ffac47",
+          "output_sha256": "9f6019920982e95ff42744a7120a4748db80971e7af62532e57b152ff0f13a24",
+          "auc3": 94.42859491345405,
+          "depth_pct": 1.6290034444309975,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-413085a827",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 6.574826239608228,
+          "iterations": 13,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067948544,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "d8a7b3bef365c926cf86c7b3aa48cec9f992072f2faaf5802f30915f9fb1921c",
+          "output_sha256": "a829042cfa16e9e6a67ef4a4f7e087fc88d93683cf1af612448da47372b0312d",
+          "auc3": 90.48720306582882,
+          "depth_pct": 3.4589650403863312,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-413085a827",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 8.890876302495599,
+          "iterations": 13,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.91460096,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "d8a7b3bef365c926cf86c7b3aa48cec9f992072f2faaf5802f30915f9fb1921c",
+          "output_sha256": "341000a41537a5c261e4d6caf3aa7201bf2f997bd02ecd667cdcbe55e9f0844d",
+          "auc3": 90.48377866575437,
+          "depth_pct": 3.455802177988449,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-413085a827",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 6.247602215968072,
+          "iterations": 13,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004909568,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "d8a7b3bef365c926cf86c7b3aa48cec9f992072f2faaf5802f30915f9fb1921c",
+          "output_sha256": "a829042cfa16e9e6a67ef4a4f7e087fc88d93683cf1af612448da47372b0312d",
+          "auc3": 90.48720306582882,
+          "depth_pct": 3.4589650403863312,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-413085a827",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 6.394918273203075,
+          "iterations": 13,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004909568,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "d8a7b3bef365c926cf86c7b3aa48cec9f992072f2faaf5802f30915f9fb1921c",
+          "output_sha256": "a829042cfa16e9e6a67ef4a4f7e087fc88d93683cf1af612448da47372b0312d",
+          "auc3": 90.48720306582882,
+          "depth_pct": 3.4589650403863312,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-637a27d04b",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 16.981414205161855,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067997184,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "768b9142fae5a6e4c2abba23a54938feb9004c8d51d42c0ef486fb051b8b0316",
+          "output_sha256": "e9907386df6d64221ffe09560568a42702f68dbce70e32b3436ac9f311510c9d",
+          "auc3": 93.24842241877272,
+          "depth_pct": 2.523718101605934,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-637a27d04b",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 12.841084260959178,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.9146496,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "768b9142fae5a6e4c2abba23a54938feb9004c8d51d42c0ef486fb051b8b0316",
+          "output_sha256": "c6f2f8528b2f650fbd93ae66027491764d20e91afdf6167c34bb1f43f61cce72",
+          "auc3": 93.26697052280718,
+          "depth_pct": 2.5302311514461264,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-637a27d04b",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 12.945588682079688,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004958208,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "768b9142fae5a6e4c2abba23a54938feb9004c8d51d42c0ef486fb051b8b0316",
+          "output_sha256": "e9907386df6d64221ffe09560568a42702f68dbce70e32b3436ac9f311510c9d",
+          "auc3": 93.24842241877272,
+          "depth_pct": 2.523718101605934,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-637a27d04b",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 13.359012164874002,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004958208,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "768b9142fae5a6e4c2abba23a54938feb9004c8d51d42c0ef486fb051b8b0316",
+          "output_sha256": "e9907386df6d64221ffe09560568a42702f68dbce70e32b3436ac9f311510c9d",
+          "auc3": 93.24842241877272,
+          "depth_pct": 2.523718101605934,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-6bd39ac392",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 5.663167078979313,
+          "iterations": 11,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067943424,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "81fe063654453e9b7c48047df4df2c4600e9628c6fd8121b8b68504c69f46bb3",
+          "output_sha256": "ef4387fd3bc7322403e996d9abe09258bac8c54a9a2d79c57b44e47ebb737331",
+          "auc3": 94.13265964266313,
+          "depth_pct": 1.6085899599122333,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-6bd39ac392",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 5.317741401027888,
+          "iterations": 11,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.91459584,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "81fe063654453e9b7c48047df4df2c4600e9628c6fd8121b8b68504c69f46bb3",
+          "output_sha256": "b88bddcaff65ec52b7f38457a2175f0e25bd2464db0e96c6a5987d9755375113",
+          "auc3": 94.09936695769177,
+          "depth_pct": 1.6196816527919304,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-6bd39ac392",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 5.424984829965979,
+          "iterations": 11,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004904448,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "81fe063654453e9b7c48047df4df2c4600e9628c6fd8121b8b68504c69f46bb3",
+          "output_sha256": "ef4387fd3bc7322403e996d9abe09258bac8c54a9a2d79c57b44e47ebb737331",
+          "auc3": 94.13265964266313,
+          "depth_pct": 1.6085899599122333,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-6bd39ac392",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 5.5583018329925835,
+          "iterations": 11,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004904448,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "81fe063654453e9b7c48047df4df2c4600e9628c6fd8121b8b68504c69f46bb3",
+          "output_sha256": "ef4387fd3bc7322403e996d9abe09258bac8c54a9a2d79c57b44e47ebb737331",
+          "auc3": 94.13265964266313,
+          "depth_pct": 1.6085899599122333,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-6c14d5fd01",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 3.762314800173044,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067930624,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "c8165500156e8d5c593af11a0feb658d5d7e7fbbbedf734253e9b61ce45a27bd",
+          "output_sha256": "dbaa7ec2be8956476946b4d5aca72ff62b6557d5ad5e4375458610876953a9fe",
+          "auc3": 86.70481642830887,
+          "depth_pct": 1.6037419939973578,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-6c14d5fd01",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 4.007772982120514,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.91458304,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "c8165500156e8d5c593af11a0feb658d5d7e7fbbbedf734253e9b61ce45a27bd",
+          "output_sha256": "be42a9cc4177e2178bbb0a0bb10c7e0c10bb0a3a9e0a0c400e18b3ea945de1c0",
+          "auc3": 86.72790236401624,
+          "depth_pct": 1.6031598175917345,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-6c14d5fd01",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 3.7115735188126564,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004891648,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "c8165500156e8d5c593af11a0feb658d5d7e7fbbbedf734253e9b61ce45a27bd",
+          "output_sha256": "dbaa7ec2be8956476946b4d5aca72ff62b6557d5ad5e4375458610876953a9fe",
+          "auc3": 86.70481642830887,
+          "depth_pct": 1.6037419939973578,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-6c14d5fd01",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 3.832518892362714,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004891648,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "c8165500156e8d5c593af11a0feb658d5d7e7fbbbedf734253e9b61ce45a27bd",
+          "output_sha256": "dbaa7ec2be8956476946b4d5aca72ff62b6557d5ad5e4375458610876953a9fe",
+          "auc3": 86.70481642830887,
+          "depth_pct": 1.6037419939973578,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-95b9971d01",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 3.725560470018536,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067930624,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "41fc4b958467186580a266974983be55e0ca7629686df3ee006602dc056f22fa",
+          "output_sha256": "49fa26ca9a251e4a194e251790e07633b16e345a2249aee66428cfe94cb07391",
+          "auc3": 85.32802614204292,
+          "depth_pct": 0.9172411267873446,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-95b9971d01",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 3.7901855050586164,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.91458304,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "41fc4b958467186580a266974983be55e0ca7629686df3ee006602dc056f22fa",
+          "output_sha256": "17374b99011d4286851fac152b2944c6ca2a16b1a1302d96f565f36890e6c52f",
+          "auc3": 85.2349379401694,
+          "depth_pct": 0.916794770224489,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-95b9971d01",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 3.644758190959692,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004891648,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "41fc4b958467186580a266974983be55e0ca7629686df3ee006602dc056f22fa",
+          "output_sha256": "49fa26ca9a251e4a194e251790e07633b16e345a2249aee66428cfe94cb07391",
+          "auc3": 85.32802614204292,
+          "depth_pct": 0.9172411267873446,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-95b9971d01",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 3.7239867029711604,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004891648,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "41fc4b958467186580a266974983be55e0ca7629686df3ee006602dc056f22fa",
+          "output_sha256": "49fa26ca9a251e4a194e251790e07633b16e345a2249aee66428cfe94cb07391",
+          "auc3": 85.32802614204292,
+          "depth_pct": 0.9172411267873446,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-a4c043ac48",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 13.507174422964454,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067997184,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "d08f0ae96f4f14ffc44bdce1817269c8b51ddbe3064452f40f533c3e79eb02e5",
+          "output_sha256": "0a9c6cfcd8cf73186fa6231b604c98aec31986d87da487fcb7eb0416d86ced85",
+          "auc3": 90.72212460479474,
+          "depth_pct": 2.186082244370673,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-a4c043ac48",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 12.399791711941361,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.9146496,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "d08f0ae96f4f14ffc44bdce1817269c8b51ddbe3064452f40f533c3e79eb02e5",
+          "output_sha256": "861ad115141f7f463d85eeed66c38e10e2181d6d38927104f150917e1952d84d",
+          "auc3": 90.71001135588575,
+          "depth_pct": 2.1856942626095677,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-a4c043ac48",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 12.67845636419952,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004958208,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "d08f0ae96f4f14ffc44bdce1817269c8b51ddbe3064452f40f533c3e79eb02e5",
+          "output_sha256": "0a9c6cfcd8cf73186fa6231b604c98aec31986d87da487fcb7eb0416d86ced85",
+          "auc3": 90.72212460479474,
+          "depth_pct": 2.186082244370673,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-a4c043ac48",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 13.122674115933478,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004958208,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "d08f0ae96f4f14ffc44bdce1817269c8b51ddbe3064452f40f533c3e79eb02e5",
+          "output_sha256": "0a9c6cfcd8cf73186fa6231b604c98aec31986d87da487fcb7eb0416d86ced85",
+          "auc3": 90.72212460479474,
+          "depth_pct": 2.186082244370673,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-b0b004c40f",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 13.634857442229986,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067997184,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "772c3dba4127538a28a909577c71972ed41b3452911a6e1a62f0e00aee20c8da",
+          "output_sha256": "52d165c13b35f92b87f99b4fc39f7b66643f6c100e8bf9ba081ba40100399048",
+          "auc3": 88.39308934246128,
+          "depth_pct": 1.1495318431231787,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-b0b004c40f",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 12.443297788500786,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.9146496,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "772c3dba4127538a28a909577c71972ed41b3452911a6e1a62f0e00aee20c8da",
+          "output_sha256": "68cc34b494a53403dbbf0775735c047aac7b2b888ad7f062dad1091c9a492ac1",
+          "auc3": 88.38910450427933,
+          "depth_pct": 1.1461872911639124,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-b0b004c40f",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 12.780856974422932,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004958208,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "772c3dba4127538a28a909577c71972ed41b3452911a6e1a62f0e00aee20c8da",
+          "output_sha256": "52d165c13b35f92b87f99b4fc39f7b66643f6c100e8bf9ba081ba40100399048",
+          "auc3": 88.39308934246128,
+          "depth_pct": 1.1495318431231787,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-b0b004c40f",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 13.212281471118331,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004958208,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "772c3dba4127538a28a909577c71972ed41b3452911a6e1a62f0e00aee20c8da",
+          "output_sha256": "52d165c13b35f92b87f99b4fc39f7b66643f6c100e8bf9ba081ba40100399048",
+          "auc3": 88.39308934246128,
+          "depth_pct": 1.1495318431231787,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-c3bc5e82c5",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 3.868041118606925,
+          "iterations": 6,
+          "exit": "latent",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067930624,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "1e65ab7742427f8ca4e61a5752d6520dab75ed76d3f8a886797faa67a62a3ef9",
+          "output_sha256": "3755cef183cc516db2146d083236ceb7748ca42893f6f0148de32232b7206615",
+          "auc3": 82.28351535546508,
+          "depth_pct": 3.2822859356549654,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-c3bc5e82c5",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 4.0033582504838705,
+          "iterations": 6,
+          "exit": "latent",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.91458304,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "1e65ab7742427f8ca4e61a5752d6520dab75ed76d3f8a886797faa67a62a3ef9",
+          "output_sha256": "f738b6fe4107628e3128d49ac6f4ae7df47e1a4197520b31f892d099de2dbe12",
+          "auc3": 82.42872660435111,
+          "depth_pct": 3.2748755001318735,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-c3bc5e82c5",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 3.874978682026267,
+          "iterations": 6,
+          "exit": "latent",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004891648,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "1e65ab7742427f8ca4e61a5752d6520dab75ed76d3f8a886797faa67a62a3ef9",
+          "output_sha256": "3755cef183cc516db2146d083236ceb7748ca42893f6f0148de32232b7206615",
+          "auc3": 82.28351535546508,
+          "depth_pct": 3.2822859356549654,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-c3bc5e82c5",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 3.959157768636942,
+          "iterations": 6,
+          "exit": "latent",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004891648,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "1e65ab7742427f8ca4e61a5752d6520dab75ed76d3f8a886797faa67a62a3ef9",
+          "output_sha256": "3755cef183cc516db2146d083236ceb7748ca42893f6f0148de32232b7206615",
+          "auc3": 82.28351535546508,
+          "depth_pct": 3.2822859356549654,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-cec8312f4e",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 13.709062817506492,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067997184,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "107fd8fa61b0ae222e676c5a9c36e3d6790c023825994d2d90f58dcfca4459cc",
+          "output_sha256": "394a6d20b75383ff25a1be8679bef035500fc980cb5fd63867c7958687ad2ed7",
+          "auc3": 87.8563580802297,
+          "depth_pct": 1.3091748295620615,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-cec8312f4e",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 12.597369167022407,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.9146496,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "107fd8fa61b0ae222e676c5a9c36e3d6790c023825994d2d90f58dcfca4459cc",
+          "output_sha256": "d93fec38cbabc3fdaadddba335589a51a7f7d46725258588827e47ac2efe3e39",
+          "auc3": 87.84568026275983,
+          "depth_pct": 1.3087381074482596,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-cec8312f4e",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 13.08526811003685,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004958208,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "107fd8fa61b0ae222e676c5a9c36e3d6790c023825994d2d90f58dcfca4459cc",
+          "output_sha256": "394a6d20b75383ff25a1be8679bef035500fc980cb5fd63867c7958687ad2ed7",
+          "auc3": 87.8563580802297,
+          "depth_pct": 1.3091748295620615,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-cec8312f4e",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 13.473349729552865,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004958208,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "107fd8fa61b0ae222e676c5a9c36e3d6790c023825994d2d90f58dcfca4459cc",
+          "output_sha256": "394a6d20b75383ff25a1be8679bef035500fc980cb5fd63867c7958687ad2ed7",
+          "auc3": 87.8563580802297,
+          "depth_pct": 1.3091748295620615,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-e667e09fe6",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 3.7147983780596405,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067930624,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "8d3716006ee3206c33429f56fc97ce52c2eaa74ea7d8441d68eb07a425edeca6",
+          "output_sha256": "22c1d13a74bd1c0e8f47a19a1e81ff0ea0b46ee8baa90163c1d97ebfa990af0a",
+          "auc3": 90.23516990250344,
+          "depth_pct": 1.1465361240244731,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-e667e09fe6",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 3.682672349968925,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.91458304,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "8d3716006ee3206c33429f56fc97ce52c2eaa74ea7d8441d68eb07a425edeca6",
+          "output_sha256": "29974d03d0f77248e1462ba389e8e9b9c5d20bf2a231832d94504d01b050eb28",
+          "auc3": 90.14063477146598,
+          "depth_pct": 1.1426680945355168,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-e667e09fe6",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 3.726791851921007,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004891648,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "8d3716006ee3206c33429f56fc97ce52c2eaa74ea7d8441d68eb07a425edeca6",
+          "output_sha256": "22c1d13a74bd1c0e8f47a19a1e81ff0ea0b46ee8baa90163c1d97ebfa990af0a",
+          "auc3": 90.23516990250344,
+          "depth_pct": 1.1465361240244731,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-e667e09fe6",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 3.7033244371414185,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004891648,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "8d3716006ee3206c33429f56fc97ce52c2eaa74ea7d8441d68eb07a425edeca6",
+          "output_sha256": "22c1d13a74bd1c0e8f47a19a1e81ff0ea0b46ee8baa90163c1d97ebfa990af0a",
+          "auc3": 90.23516990250344,
+          "depth_pct": 1.1465361240244731,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-fb893ffaf3",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 4.849058851599693,
+          "iterations": 9,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.067938304,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "3e97e10fde8ca145d4a390463a9f1cec445db67eb0d63dfc0e8d2722b2dfae7d",
+          "output_sha256": "74d09381f24fd8ee6a223f6952b8d5534e5f1e542fc6a17b0d7617bb5214bc87",
+          "auc3": 90.55440959380199,
+          "depth_pct": 2.8345249574637403,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-fb893ffaf3",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 4.692521378397942,
+          "iterations": 9,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.91459072,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "3e97e10fde8ca145d4a390463a9f1cec445db67eb0d63dfc0e8d2722b2dfae7d",
+          "output_sha256": "53dacc8dd728d6d7ee4e099bc23b5cb184df64ee093b5ab447bb36d2956c6358",
+          "auc3": 90.51375944795959,
+          "depth_pct": 2.8275600107878343,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-fb893ffaf3",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 4.901823677122593,
+          "iterations": 9,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004899328,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "3e97e10fde8ca145d4a390463a9f1cec445db67eb0d63dfc0e8d2722b2dfae7d",
+          "output_sha256": "74d09381f24fd8ee6a223f6952b8d5534e5f1e542fc6a17b0d7617bb5214bc87",
+          "auc3": 90.55440959380199,
+          "depth_pct": 2.8345249574637403,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-fb893ffaf3",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 4.825451636686921,
+          "iterations": 9,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.004899328,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "3e97e10fde8ca145d4a390463a9f1cec445db67eb0d63dfc0e8d2722b2dfae7d",
+          "output_sha256": "74d09381f24fd8ee6a223f6952b8d5534e5f1e542fc6a17b0d7617bb5214bc87",
+          "auc3": 90.55440959380199,
+          "depth_pct": 2.8345249574637403,
+          "order": 1
+        },
+        {
+          "scene": "tav2_wb-DesertGasStation",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 24.60155730880797,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.829549568,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "07f162f6c51674590e56058aed14cdb240275343e25e516ac3d01dbd387c6461",
+          "output_sha256": "858be2f56c0fe31457fc83652a378e66357f10346011c9ca5120e7392bc0e305",
+          "auc3": 89.96168407749356,
+          "depth_pct": 1.0534447123801542,
+          "order": 2
+        },
+        {
+          "scene": "tav2_wb-DesertGasStation",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 22.746777653694153,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.599270912,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "07f162f6c51674590e56058aed14cdb240275343e25e516ac3d01dbd387c6461",
+          "output_sha256": "17151b3f26129b8dc337c97835db928792f5a0b563716c9c36b2cbfa8776b5ff",
+          "auc3": 89.94972057385849,
+          "depth_pct": 1.016339951141666,
+          "order": 3
+        },
+        {
+          "scene": "tav2_wb-DesertGasStation",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 23.450464671477675,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.735716864,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "07f162f6c51674590e56058aed14cdb240275343e25e516ac3d01dbd387c6461",
+          "output_sha256": "858be2f56c0fe31457fc83652a378e66357f10346011c9ca5120e7392bc0e305",
+          "auc3": 89.96168407749356,
+          "depth_pct": 1.0534447123801542,
+          "order": 1
+        },
+        {
+          "scene": "tav2_wb-DesertGasStation",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 24.161583110690117,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.735716864,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "07f162f6c51674590e56058aed14cdb240275343e25e516ac3d01dbd387c6461",
+          "output_sha256": "858be2f56c0fe31457fc83652a378e66357f10346011c9ca5120e7392bc0e305",
+          "auc3": 89.96168407749356,
+          "depth_pct": 1.0534447123801542,
+          "order": 0
+        },
+        {
+          "scene": "tav2_wb-OldScandinavia",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 24.4267549039796,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.829549568,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "2950bca898c7e8c53af3ce9d6bf7ab36777d86a5703046a6cd5e3650bb4cf77c",
+          "output_sha256": "57d98b19386e39480a9b1b09e09d2a2aac8f3956d76dd4fb14a84972d2857da4",
+          "auc3": 68.10636766531138,
+          "depth_pct": 6.0767006622875614,
+          "order": 1
+        },
+        {
+          "scene": "tav2_wb-OldScandinavia",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 22.413710673805326,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.599270912,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "2950bca898c7e8c53af3ce9d6bf7ab36777d86a5703046a6cd5e3650bb4cf77c",
+          "output_sha256": "d92bdc992918ab01a07c1159d11357955cb1c3ae18643bc55634bcf72a68a954",
+          "auc3": 68.5825629101109,
+          "depth_pct": 5.828425976997726,
+          "order": 0
+        },
+        {
+          "scene": "tav2_wb-OldScandinavia",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 23.23448237287812,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.735716864,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "2950bca898c7e8c53af3ce9d6bf7ab36777d86a5703046a6cd5e3650bb4cf77c",
+          "output_sha256": "57d98b19386e39480a9b1b09e09d2a2aac8f3956d76dd4fb14a84972d2857da4",
+          "auc3": 68.10636766531138,
+          "depth_pct": 6.0767006622875614,
+          "order": 2
+        },
+        {
+          "scene": "tav2_wb-OldScandinavia",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 23.961226652842015,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.735716864,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "2950bca898c7e8c53af3ce9d6bf7ab36777d86a5703046a6cd5e3650bb4cf77c",
+          "output_sha256": "57d98b19386e39480a9b1b09e09d2a2aac8f3956d76dd4fb14a84972d2857da4",
+          "auc3": 68.10636766531138,
+          "depth_pct": 6.0767006622875614,
+          "order": 3
+        },
+        {
+          "scene": "tav2_wb-PolarSciFi",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 24.378471268340945,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.829549568,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "a0c6d668612d70085e81e9cd4b2756407e2b495b85c85476c039cabdebd4fa42",
+          "output_sha256": "204b7e43978320e2545da2634eee8c3168d36ebe4fdb5569284ae4d35ec70f19",
+          "auc3": 90.92917253384282,
+          "depth_pct": 1.585434801346502,
+          "order": 3
+        },
+        {
+          "scene": "tav2_wb-PolarSciFi",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 22.624910776503384,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.599270912,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "a0c6d668612d70085e81e9cd4b2756407e2b495b85c85476c039cabdebd4fa42",
+          "output_sha256": "c644e4971fb7f48a4d90eebb22d54a2b59b9622bb7b4fc5cec41fddd21c79975",
+          "auc3": 90.8232569835798,
+          "depth_pct": 1.5961961874806998,
+          "order": 0
+        },
+        {
+          "scene": "tav2_wb-PolarSciFi",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 23.193466382101178,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.735716864,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "a0c6d668612d70085e81e9cd4b2756407e2b495b85c85476c039cabdebd4fa42",
+          "output_sha256": "204b7e43978320e2545da2634eee8c3168d36ebe4fdb5569284ae4d35ec70f19",
+          "auc3": 90.92917253384282,
+          "depth_pct": 1.585434801346502,
+          "order": 1
+        },
+        {
+          "scene": "tav2_wb-PolarSciFi",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 23.893899416550994,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.735716864,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "a0c6d668612d70085e81e9cd4b2756407e2b495b85c85476c039cabdebd4fa42",
+          "output_sha256": "204b7e43978320e2545da2634eee8c3168d36ebe4fdb5569284ae4d35ec70f19",
+          "auc3": 90.92917253384282,
+          "depth_pct": 1.585434801346502,
+          "order": 2
+        },
+        {
+          "scene": "tav2_wb-Sewerage",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 21.58781212940812,
+          "iterations": 28,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.829539328,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "a6493f887c27cb73fd06b2d17d7dc5efd1479c6fe09b3ae33476134e4ef4a7c9",
+          "output_sha256": "a28049c4925cdc88f8d7384b0d13ec5c7d1a6418c6ed5e1206d149c7d1959187",
+          "auc3": 83.86087542789183,
+          "depth_pct": 3.5253079225591266,
+          "order": 1
+        },
+        {
+          "scene": "tav2_wb-Sewerage",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 20.06258876621723,
+          "iterations": 28,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.599260672,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "a6493f887c27cb73fd06b2d17d7dc5efd1479c6fe09b3ae33476134e4ef4a7c9",
+          "output_sha256": "6d217e912f53b0480487c89dab38c74d770b5ca3362a40e4139fbcee38de9b27",
+          "auc3": 83.76520759196795,
+          "depth_pct": 3.557074554632991,
+          "order": 3
+        },
+        {
+          "scene": "tav2_wb-Sewerage",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 20.7647956488654,
+          "iterations": 28,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.735706624,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "a6493f887c27cb73fd06b2d17d7dc5efd1479c6fe09b3ae33476134e4ef4a7c9",
+          "output_sha256": "a28049c4925cdc88f8d7384b0d13ec5c7d1a6418c6ed5e1206d149c7d1959187",
+          "auc3": 83.86087542789183,
+          "depth_pct": 3.5253079225591266,
+          "order": 0
+        },
+        {
+          "scene": "tav2_wb-Sewerage",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 21.286973048001528,
+          "iterations": 28,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.735706624,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "a6493f887c27cb73fd06b2d17d7dc5efd1479c6fe09b3ae33476134e4ef4a7c9",
+          "output_sha256": "a28049c4925cdc88f8d7384b0d13ec5c7d1a6418c6ed5e1206d149c7d1959187",
+          "auc3": 83.86087542789183,
+          "depth_pct": 3.5253079225591266,
+          "order": 2
+        },
+        {
+          "scene": "tav2_wb-Supermarket",
+          "views": 64,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 24.660524610430002,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.829549568,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "6a736d069e7e670bc8525bfac0a9f2cf7bc7dfb24ef504e513de6e97a02ce3e7",
+          "output_sha256": "2e36616db187bddad1cbc7ef7bac96f65fc67cb0ea7f49fd38c371121f2adf90",
+          "auc3": 91.10871398669686,
+          "depth_pct": 2.3591441341310238,
+          "order": 3
+        },
+        {
+          "scene": "tav2_wb-Supermarket",
+          "views": 64,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 22.683006465435028,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.599270912,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6a736d069e7e670bc8525bfac0a9f2cf7bc7dfb24ef504e513de6e97a02ce3e7",
+          "output_sha256": "97cfbeb48e7af553b0ecc699c085fb03f72852ceeeb88d84021886d57c5df9b0",
+          "auc3": 91.04512719413044,
+          "depth_pct": 2.35964825157054,
+          "order": 0
+        },
+        {
+          "scene": "tav2_wb-Supermarket",
+          "views": 64,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 23.416591668501496,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.735716864,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6a736d069e7e670bc8525bfac0a9f2cf7bc7dfb24ef504e513de6e97a02ce3e7",
+          "output_sha256": "2e36616db187bddad1cbc7ef7bac96f65fc67cb0ea7f49fd38c371121f2adf90",
+          "auc3": 91.10871398669686,
+          "depth_pct": 2.3591441341310238,
+          "order": 2
+        },
+        {
+          "scene": "tav2_wb-Supermarket",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 24.067397952079773,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.735716864,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6a736d069e7e670bc8525bfac0a9f2cf7bc7dfb24ef504e513de6e97a02ce3e7",
+          "output_sha256": "2e36616db187bddad1cbc7ef7bac96f65fc67cb0ea7f49fd38c371121f2adf90",
+          "auc3": 91.10871398669686,
+          "depth_pct": 2.3591441341310238,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "scenes": 19,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "views": 100,
+      "max_steps": 32,
+      "summary": {
+        "current": {
+          "equal_step_speedup": 1.0,
+          "both_at_cap": 10,
+          "both_at_cap_speedup": 1.0,
+          "first_s": 23.53638133696452,
+          "speedup": 1.0,
+          "median_speedup": 1.0,
+          "wins": 0,
+          "iterations": 20.526315789473685,
+          "changed_iterations": 0,
+          "auc3": 89.40424319265702,
+          "delta_auc3_points": 0.0,
+          "worst_delta_auc3_points": 0.0,
+          "depth_abs_rel_pct": 2.1632787823387476,
+          "delta_depth_pp": 0.0,
+          "worst_delta_depth_pp": 0.0,
+          "peak_gb": 12.763513856,
+          "same_output": 19
+        },
+        "deep": {
+          "equal_step_speedup": 1.0738920149110533,
+          "both_at_cap": 10,
+          "both_at_cap_speedup": 1.0711770356115151,
+          "first_s": 21.916897611827345,
+          "speedup": 1.0738920149110533,
+          "median_speedup": 1.0622016612083833,
+          "wins": 18,
+          "iterations": 20.526315789473685,
+          "changed_iterations": 0,
+          "auc3": 89.3263885506678,
+          "delta_auc3_points": -0.07785464198922018,
+          "worst_delta_auc3_points": -1.268473497683118,
+          "depth_abs_rel_pct": 2.1830331165132004,
+          "delta_depth_pp": 0.01975433417445314,
+          "worst_delta_depth_pp": 0.3782447940231215,
+          "peak_gb": 12.404913152,
+          "same_output": 0
+        },
+        "packed": {
+          "equal_step_speedup": 1.0093608109880596,
+          "both_at_cap": 10,
+          "both_at_cap_speedup": 1.0259843591296816,
+          "first_s": 23.318104963798664,
+          "speedup": 1.0093608109880596,
+          "median_speedup": 1.0143521341562864,
+          "wins": 14,
+          "iterations": 20.526315789473685,
+          "changed_iterations": 0,
+          "auc3": 89.40424319265702,
+          "delta_auc3_points": 0.0,
+          "worst_delta_auc3_points": 0.0,
+          "depth_abs_rel_pct": 2.1632787823387476,
+          "delta_depth_pp": 0.0,
+          "worst_delta_depth_pp": 0.0,
+          "peak_gb": 12.618109952,
+          "same_output": 19
+        },
+        "packed-add": {
+          "equal_step_speedup": 1.0537685880339516,
+          "both_at_cap": 10,
+          "both_at_cap_speedup": 1.0517508866245981,
+          "first_s": 22.33543645562359,
+          "speedup": 1.0537685880339516,
+          "median_speedup": 1.038807978848202,
+          "wins": 19,
+          "iterations": 20.526315789473685,
+          "changed_iterations": 0,
+          "auc3": 89.40424319265702,
+          "delta_auc3_points": 0.0,
+          "worst_delta_auc3_points": 0.0,
+          "depth_abs_rel_pct": 2.1632787823387476,
+          "delta_depth_pp": 0.0,
+          "worst_delta_depth_pp": 0.0,
+          "peak_gb": 12.618109952,
+          "same_output": 19
+        }
+      },
+      "rows": [
+        {
+          "scene": "scannetppv2-062e5a23a6",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 7.4341969564557076,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.00657408,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "6de7b9574916de85a2ab11c97c2d81400de414b7e3dedca6254192ae73de720b",
+          "output_sha256": "0d84e61782c21bc7b0ffaa0f3e113c83b3804429b35ae2f955fce33bcf37586d",
+          "auc3": 90.81898802379104,
+          "depth_pct": 1.6907978869951137,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-062e5a23a6",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 7.18287805467844,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767409152,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6de7b9574916de85a2ab11c97c2d81400de414b7e3dedca6254192ae73de720b",
+          "output_sha256": "2fbc58e6107476a0782f6286f51737f973032e8fb449c8b51e9c04a527f4fb27",
+          "auc3": 90.86183937994491,
+          "depth_pct": 1.6892490229543304,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-062e5a23a6",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 7.291068140417337,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909417472,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6de7b9574916de85a2ab11c97c2d81400de414b7e3dedca6254192ae73de720b",
+          "output_sha256": "0d84e61782c21bc7b0ffaa0f3e113c83b3804429b35ae2f955fce33bcf37586d",
+          "auc3": 90.81898802379104,
+          "depth_pct": 1.6907978869951137,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-062e5a23a6",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 12.43212346918881,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909417472,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6de7b9574916de85a2ab11c97c2d81400de414b7e3dedca6254192ae73de720b",
+          "output_sha256": "0d84e61782c21bc7b0ffaa0f3e113c83b3804429b35ae2f955fce33bcf37586d",
+          "auc3": 90.81898802379104,
+          "depth_pct": 1.6907978869951137,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-0eba3981c9",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 26.64111647196114,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.006680576,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "07ab4e8195951e3eebca8d743e190690dd80e167d11896d961e973079d58edf9",
+          "output_sha256": "f2e5bebbd58cad82117b5d9f5635418994685d58405155b03ef3a81e4b5c1bae",
+          "auc3": 93.00203141338899,
+          "depth_pct": 3.282945562812972,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-0eba3981c9",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 24.40121259354055,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767515648,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "07ab4e8195951e3eebca8d743e190690dd80e167d11896d961e973079d58edf9",
+          "output_sha256": "66d63b3961f545404d704269e584072506e938e324b042514f6928847d0dd2f6",
+          "auc3": 92.99455871030324,
+          "depth_pct": 3.2864771327350426,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-0eba3981c9",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 25.537274492904544,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909523968,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "07ab4e8195951e3eebca8d743e190690dd80e167d11896d961e973079d58edf9",
+          "output_sha256": "f2e5bebbd58cad82117b5d9f5635418994685d58405155b03ef3a81e4b5c1bae",
+          "auc3": 93.00203141338899,
+          "depth_pct": 3.282945562812972,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-0eba3981c9",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 26.051938842982054,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909523968,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "07ab4e8195951e3eebca8d743e190690dd80e167d11896d961e973079d58edf9",
+          "output_sha256": "f2e5bebbd58cad82117b5d9f5635418994685d58405155b03ef3a81e4b5c1bae",
+          "auc3": 93.00203141338899,
+          "depth_pct": 3.282945562812972,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-3c8d535d49",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 26.165287253446877,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.006680576,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "96ad9def9b1eec68e3a2d62cfdc524c8bb16d78b2ec4b180967034cb173ad61f",
+          "output_sha256": "a502f36bd1f999d4b60326ba29ccb07d6b51a23c7616fe1b140ee42b6fee9b4d",
+          "auc3": 94.99439532418292,
+          "depth_pct": 1.602742807949787,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-3c8d535d49",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 27.613793802447617,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767515648,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "96ad9def9b1eec68e3a2d62cfdc524c8bb16d78b2ec4b180967034cb173ad61f",
+          "output_sha256": "a27fafb26a2390eab7d3ba734250aff333e7488fc228b8fb637077ea6943ae75",
+          "auc3": 95.01813953255184,
+          "depth_pct": 1.5998068207802867,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-3c8d535d49",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 24.849492261186242,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909523968,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "96ad9def9b1eec68e3a2d62cfdc524c8bb16d78b2ec4b180967034cb173ad61f",
+          "output_sha256": "a502f36bd1f999d4b60326ba29ccb07d6b51a23c7616fe1b140ee42b6fee9b4d",
+          "auc3": 94.99439532418292,
+          "depth_pct": 1.602742807949787,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-3c8d535d49",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 25.551365407183766,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909523968,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "96ad9def9b1eec68e3a2d62cfdc524c8bb16d78b2ec4b180967034cb173ad61f",
+          "output_sha256": "a502f36bd1f999d4b60326ba29ccb07d6b51a23c7616fe1b140ee42b6fee9b4d",
+          "auc3": 94.99439532418292,
+          "depth_pct": 1.602742807949787,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-413085a827",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 15.712496430962346,
+          "iterations": 13,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.006602752,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "e02690ecf380e6af1e62eee8e7097a3c881d2b5970b5d5d7f231190d98e69ab9",
+          "output_sha256": "e1001add5eabc9e6bea4c7faf2470f2b19d26246801c7b5e16e2fec6c512c5d3",
+          "auc3": 91.47000738561715,
+          "depth_pct": 3.2867801129843452,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-413085a827",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 11.885583769064397,
+          "iterations": 13,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767437824,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "e02690ecf380e6af1e62eee8e7097a3c881d2b5970b5d5d7f231190d98e69ab9",
+          "output_sha256": "94a2cc1fb21a2c1d67c03f284f84d59367f240e9457a2eb6b91f192f65f4b075",
+          "auc3": 91.46231107447235,
+          "depth_pct": 3.2881451565321096,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-413085a827",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 12.245105965994298,
+          "iterations": 13,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909446144,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "e02690ecf380e6af1e62eee8e7097a3c881d2b5970b5d5d7f231190d98e69ab9",
+          "output_sha256": "e1001add5eabc9e6bea4c7faf2470f2b19d26246801c7b5e16e2fec6c512c5d3",
+          "auc3": 91.47000738561715,
+          "depth_pct": 3.2867801129843452,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-413085a827",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 12.335333251045085,
+          "iterations": 13,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909446144,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "e02690ecf380e6af1e62eee8e7097a3c881d2b5970b5d5d7f231190d98e69ab9",
+          "output_sha256": "e1001add5eabc9e6bea4c7faf2470f2b19d26246801c7b5e16e2fec6c512c5d3",
+          "auc3": 91.47000738561715,
+          "depth_pct": 3.2867801129843452,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-637a27d04b",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 26.108152585104108,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.006680576,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "10d685ad009d0ae8197ff525addb85d33c5780e03194dc362cb0ef656863ec9f",
+          "output_sha256": "a6040a6135327bebbc1cab08e46520f7aa4373dd4e7340c198ef97ef24f07d60",
+          "auc3": 94.3521407684265,
+          "depth_pct": 2.5540150633840115,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-637a27d04b",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 24.123015565797687,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767515648,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "10d685ad009d0ae8197ff525addb85d33c5780e03194dc362cb0ef656863ec9f",
+          "output_sha256": "7fc6db66f9d5317cacda7a20b9b5d4dcc533c2f6159fc8be83d0532e47f494f2",
+          "auc3": 94.36162839304043,
+          "depth_pct": 2.5606707967801183,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-637a27d04b",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 24.980976397171617,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909523968,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "10d685ad009d0ae8197ff525addb85d33c5780e03194dc362cb0ef656863ec9f",
+          "output_sha256": "a6040a6135327bebbc1cab08e46520f7aa4373dd4e7340c198ef97ef24f07d60",
+          "auc3": 94.3521407684265,
+          "depth_pct": 2.5540150633840115,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-637a27d04b",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 26.034627990797162,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909523968,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "10d685ad009d0ae8197ff525addb85d33c5780e03194dc362cb0ef656863ec9f",
+          "output_sha256": "a6040a6135327bebbc1cab08e46520f7aa4373dd4e7340c198ef97ef24f07d60",
+          "auc3": 94.3521407684265,
+          "depth_pct": 2.5540150633840115,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-6bd39ac392",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 10.790314113954082,
+          "iterations": 11,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.00659456,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "5785df1ee39e3d7100560225580b744d985ce599f8bb4e592ce4910826e94810",
+          "output_sha256": "e1e6169e2942213a1c63c343687632f29abe99d372b8c42424dfef4b2024f0e4",
+          "auc3": 94.86864774280059,
+          "depth_pct": 1.5182175537997313,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-6bd39ac392",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 10.168248511850834,
+          "iterations": 11,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767429632,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "5785df1ee39e3d7100560225580b744d985ce599f8bb4e592ce4910826e94810",
+          "output_sha256": "b1fa324b6b70b732f3a0d97fb779c39e44cadf65c02b6aba251543e43ed88d7d",
+          "auc3": 94.86142048722044,
+          "depth_pct": 1.5122523677043112,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-6bd39ac392",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 10.509022451937199,
+          "iterations": 11,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909437952,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "5785df1ee39e3d7100560225580b744d985ce599f8bb4e592ce4910826e94810",
+          "output_sha256": "e1e6169e2942213a1c63c343687632f29abe99d372b8c42424dfef4b2024f0e4",
+          "auc3": 94.86864774280059,
+          "depth_pct": 1.5182175537997313,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-6bd39ac392",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 10.859913795953616,
+          "iterations": 11,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909437952,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "5785df1ee39e3d7100560225580b744d985ce599f8bb4e592ce4910826e94810",
+          "output_sha256": "e1e6169e2942213a1c63c343687632f29abe99d372b8c42424dfef4b2024f0e4",
+          "auc3": 94.86864774280059,
+          "depth_pct": 1.5182175537997313,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-6c14d5fd01",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 7.391239989548922,
+          "iterations": 6,
+          "exit": "latent",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.00657408,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "6365d6fd16fa732e0de81e8b0496bde792d48ea77e6368314c31d652e9acdf8e",
+          "output_sha256": "610583b6d6c2d9158b432dc2ca6247138843622f8f2362466d125321b7cc917b",
+          "auc3": 87.29026198599627,
+          "depth_pct": 1.5082381598096741,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-6c14d5fd01",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 6.930063337087631,
+          "iterations": 6,
+          "exit": "latent",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767409152,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6365d6fd16fa732e0de81e8b0496bde792d48ea77e6368314c31d652e9acdf8e",
+          "output_sha256": "18de5d8a08d211467a1879d2f8a1d3b1277ef02f3ec4480641c9028a1b9c0f37",
+          "auc3": 87.25801901912315,
+          "depth_pct": 1.5100050131701341,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-6c14d5fd01",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 7.158480428159237,
+          "iterations": 6,
+          "exit": "latent",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909417472,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6365d6fd16fa732e0de81e8b0496bde792d48ea77e6368314c31d652e9acdf8e",
+          "output_sha256": "610583b6d6c2d9158b432dc2ca6247138843622f8f2362466d125321b7cc917b",
+          "auc3": 87.29026198599627,
+          "depth_pct": 1.5082381598096741,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-6c14d5fd01",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 7.387389095500112,
+          "iterations": 6,
+          "exit": "latent",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909417472,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6365d6fd16fa732e0de81e8b0496bde792d48ea77e6368314c31d652e9acdf8e",
+          "output_sha256": "610583b6d6c2d9158b432dc2ca6247138843622f8f2362466d125321b7cc917b",
+          "auc3": 87.29026198599627,
+          "depth_pct": 1.5082381598096741,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-95b9971d01",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 26.171167057938874,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.006680576,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "77dcbcdd4cde14726854282c44f666309637b0683d60baf765fd78dc3c999e61",
+          "output_sha256": "6bdb35fbdc4fe56bb4900069cb51993c4e94aa2c985fbff70c7f08547138f9d8",
+          "auc3": 87.11940962151859,
+          "depth_pct": 0.8673314364298764,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-95b9971d01",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 24.161879766033962,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767515648,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "77dcbcdd4cde14726854282c44f666309637b0683d60baf765fd78dc3c999e61",
+          "output_sha256": "b399ae5223db2e902e29fb1d19c29f0f6c03caf2866bef4baea13d671c430c91",
+          "auc3": 87.10708089763696,
+          "depth_pct": 0.8696004850913713,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-95b9971d01",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 25.017316811019555,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909523968,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "77dcbcdd4cde14726854282c44f666309637b0683d60baf765fd78dc3c999e61",
+          "output_sha256": "6bdb35fbdc4fe56bb4900069cb51993c4e94aa2c985fbff70c7f08547138f9d8",
+          "auc3": 87.11940962151859,
+          "depth_pct": 0.8673314364298764,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-95b9971d01",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 25.746390059008263,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909523968,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "77dcbcdd4cde14726854282c44f666309637b0683d60baf765fd78dc3c999e61",
+          "output_sha256": "6bdb35fbdc4fe56bb4900069cb51993c4e94aa2c985fbff70c7f08547138f9d8",
+          "auc3": 87.11940962151859,
+          "depth_pct": 0.8673314364298764,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-a4c043ac48",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 29.31798410322517,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.006680576,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "95c7389a45babf426d1f07d319bffc51561af767c917e75bce72dc1d0633fd67",
+          "output_sha256": "a9cf6f007a37a1e052bab95537f7609f3ba329f326e2ed37021d1c11219145aa",
+          "auc3": 91.49643776552851,
+          "depth_pct": 1.9628729800680973,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-a4c043ac48",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 24.022824849933386,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767515648,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "95c7389a45babf426d1f07d319bffc51561af767c917e75bce72dc1d0633fd67",
+          "output_sha256": "03c7726a1e1eb4b08d32151f30eb5f9342b4ff70122cfffee79ff30659250da8",
+          "auc3": 91.4717029826928,
+          "depth_pct": 1.9681818326404348,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-a4c043ac48",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 24.934347639326006,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909523968,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "95c7389a45babf426d1f07d319bffc51561af767c917e75bce72dc1d0633fd67",
+          "output_sha256": "a9cf6f007a37a1e052bab95537f7609f3ba329f326e2ed37021d1c11219145aa",
+          "auc3": 91.49643776552851,
+          "depth_pct": 1.9628729800680973,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-a4c043ac48",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 25.531912847887725,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909523968,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "95c7389a45babf426d1f07d319bffc51561af767c917e75bce72dc1d0633fd67",
+          "output_sha256": "a9cf6f007a37a1e052bab95537f7609f3ba329f326e2ed37021d1c11219145aa",
+          "auc3": 91.49643776552851,
+          "depth_pct": 1.9628729800680973,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-b0b004c40f",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 26.220936810132116,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.006680576,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "478d32b0bb730f1ff1be37f27ab2dbdf6ed1ab670405117f46d8d3cc2e6d1854",
+          "output_sha256": "778f29bdd491868a7a19c4b24406b9431e1d074ba26111d2463c4bbb69f8a1ce",
+          "auc3": 88.78830782270262,
+          "depth_pct": 1.1269640268204697,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-b0b004c40f",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 24.08006390184164,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767515648,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "478d32b0bb730f1ff1be37f27ab2dbdf6ed1ab670405117f46d8d3cc2e6d1854",
+          "output_sha256": "3576ef9ccecb1c64acb7d54b9be78784a1cc8897d8d8ba071e38bac845152b24",
+          "auc3": 88.79339082762682,
+          "depth_pct": 1.1182703357555002,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-b0b004c40f",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 24.99191421805881,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909523968,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "478d32b0bb730f1ff1be37f27ab2dbdf6ed1ab670405117f46d8d3cc2e6d1854",
+          "output_sha256": "778f29bdd491868a7a19c4b24406b9431e1d074ba26111d2463c4bbb69f8a1ce",
+          "auc3": 88.78830782270262,
+          "depth_pct": 1.1269640268204697,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-b0b004c40f",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 25.621511914068833,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909523968,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "478d32b0bb730f1ff1be37f27ab2dbdf6ed1ab670405117f46d8d3cc2e6d1854",
+          "output_sha256": "778f29bdd491868a7a19c4b24406b9431e1d074ba26111d2463c4bbb69f8a1ce",
+          "auc3": 88.78830782270262,
+          "depth_pct": 1.1269640268204697,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-c3bc5e82c5",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 7.9706116509623826,
+          "iterations": 6,
+          "exit": "latent",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.00657408,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "01cf073324a322a7fe1fc5b5e42838ae863793c7de2b061760f3df887aede8f1",
+          "output_sha256": "df058ada2236fd1a0a46cf37fcf89bd5df13df345fb2f880e79c2c2a085a0f92",
+          "auc3": 83.43336665778779,
+          "depth_pct": 3.1487838827862618,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-c3bc5e82c5",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 7.6864661909639835,
+          "iterations": 6,
+          "exit": "latent",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767409152,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "01cf073324a322a7fe1fc5b5e42838ae863793c7de2b061760f3df887aede8f1",
+          "output_sha256": "c373d1010054568f9f6b90f78446bf022f4a9ee53e78cc16276106333ff55828",
+          "auc3": 83.58639055188767,
+          "depth_pct": 3.144300009480304,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-c3bc5e82c5",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 7.886042200028896,
+          "iterations": 6,
+          "exit": "latent",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909417472,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "01cf073324a322a7fe1fc5b5e42838ae863793c7de2b061760f3df887aede8f1",
+          "output_sha256": "df058ada2236fd1a0a46cf37fcf89bd5df13df345fb2f880e79c2c2a085a0f92",
+          "auc3": 83.43336665778779,
+          "depth_pct": 3.1487838827862618,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-c3bc5e82c5",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 11.327629656065255,
+          "iterations": 6,
+          "exit": "latent",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909417472,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "01cf073324a322a7fe1fc5b5e42838ae863793c7de2b061760f3df887aede8f1",
+          "output_sha256": "df058ada2236fd1a0a46cf37fcf89bd5df13df345fb2f880e79c2c2a085a0f92",
+          "auc3": 83.43336665778779,
+          "depth_pct": 3.1487838827862618,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-cec8312f4e",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 7.227123059798032,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.00657408,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "f3962d9371aa2b3ed6803172ca5424808c29455556a4727badcde5c0a6e75041",
+          "output_sha256": "ea21f4e80033b905f2e21dc46f00af20862e76d8da87e2eeaec5d1c84757ed31",
+          "auc3": 86.94093311026177,
+          "depth_pct": 1.2157457984317972,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-cec8312f4e",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 6.7496992708183825,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767409152,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "f3962d9371aa2b3ed6803172ca5424808c29455556a4727badcde5c0a6e75041",
+          "output_sha256": "952c03ed4d446e3f2423b160e2e31f13b802244c85c82888c505bedfdb93778d",
+          "auc3": 86.80815323141118,
+          "depth_pct": 1.212114833912212,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-cec8312f4e",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 7.035120027838275,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909417472,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "f3962d9371aa2b3ed6803172ca5424808c29455556a4727badcde5c0a6e75041",
+          "output_sha256": "ea21f4e80033b905f2e21dc46f00af20862e76d8da87e2eeaec5d1c84757ed31",
+          "auc3": 86.94093311026177,
+          "depth_pct": 1.2157457984317972,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-cec8312f4e",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 7.257943343836814,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909417472,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "f3962d9371aa2b3ed6803172ca5424808c29455556a4727badcde5c0a6e75041",
+          "output_sha256": "ea21f4e80033b905f2e21dc46f00af20862e76d8da87e2eeaec5d1c84757ed31",
+          "auc3": 86.94093311026177,
+          "depth_pct": 1.2157457984317972,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-e667e09fe6",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 7.341123883146793,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.00657408,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "836dd035ad13e908b66e01ea4f1f3ccdccea398971dac45853929dd0c8b08bd2",
+          "output_sha256": "60bd868cb290f2d97bd1042e88ba95916d01c0b727193bddd05e4a0102bf24af",
+          "auc3": 89.2408199061966,
+          "depth_pct": 1.1537359570365178,
+          "order": 1
+        },
+        {
+          "scene": "scannetppv2-e667e09fe6",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 6.97955124406144,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.767409152,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "836dd035ad13e908b66e01ea4f1f3ccdccea398971dac45853929dd0c8b08bd2",
+          "output_sha256": "a70149f52d1c913d3021d7ff475e18b15d6276e579ef4de7239b0bc7b938fbb3",
+          "auc3": 89.25385918210111,
+          "depth_pct": 1.157671832296745,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-e667e09fe6",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 7.19018158596009,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909417472,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "836dd035ad13e908b66e01ea4f1f3ccdccea398971dac45853929dd0c8b08bd2",
+          "output_sha256": "60bd868cb290f2d97bd1042e88ba95916d01c0b727193bddd05e4a0102bf24af",
+          "auc3": 89.2408199061966,
+          "depth_pct": 1.1537359570365178,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-e667e09fe6",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 7.363107575103641,
+          "iterations": 6,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.909417472,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "836dd035ad13e908b66e01ea4f1f3ccdccea398971dac45853929dd0c8b08bd2",
+          "output_sha256": "60bd868cb290f2d97bd1042e88ba95916d01c0b727193bddd05e4a0102bf24af",
+          "auc3": 89.2408199061966,
+          "depth_pct": 1.1537359570365178,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-fb893ffaf3",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 9.631932307034731,
+          "iterations": 9,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 10.006586368,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "43229be061d9e63c462c61baa07e6c40edc3fc3f9168fc84e4b31f8badb3d900",
+          "output_sha256": "fb670b7ccfe9afe7d19a5a6e20b121010a3466c6a25be7a9c15c5d189533a698",
+          "auc3": 91.0986629129092,
+          "depth_pct": 2.7960333220467652,
+          "order": 3
+        },
+        {
+          "scene": "scannetppv2-fb893ffaf3",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 9.338497309014201,
+          "iterations": 9,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.76742144,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "43229be061d9e63c462c61baa07e6c40edc3fc3f9168fc84e4b31f8badb3d900",
+          "output_sha256": "44fa62f8a604c78061df528c211550ba3d7eca593c266742469b9f7ecef66695",
+          "auc3": 91.06926098030226,
+          "depth_pct": 2.792949461690628,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-fb893ffaf3",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 9.338876804336905,
+          "iterations": 9,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.90942976,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "43229be061d9e63c462c61baa07e6c40edc3fc3f9168fc84e4b31f8badb3d900",
+          "output_sha256": "fb670b7ccfe9afe7d19a5a6e20b121010a3466c6a25be7a9c15c5d189533a698",
+          "auc3": 91.0986629129092,
+          "depth_pct": 2.7960333220467652,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-fb893ffaf3",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 9.536070566624403,
+          "iterations": 9,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.90942976,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "43229be061d9e63c462c61baa07e6c40edc3fc3f9168fc84e4b31f8badb3d900",
+          "output_sha256": "fb670b7ccfe9afe7d19a5a6e20b121010a3466c6a25be7a9c15c5d189533a698",
+          "auc3": 91.0986629129092,
+          "depth_pct": 2.7960333220467652,
+          "order": 1
+        },
+        {
+          "scene": "tav2_wb-DesertGasStation",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 49.384328744141385,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.763513856,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "f629f3eb9726af2d12c69a462e9b01a3eca82f88ca71d3f6f591f4ace61f665b",
+          "output_sha256": "9a59a97d7090b65b16c37aad858968805530bd802459de0606aba492c9b3f032",
+          "auc3": 91.35925919079118,
+          "depth_pct": 0.91874532856611,
+          "order": 2
+        },
+        {
+          "scene": "tav2_wb-DesertGasStation",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 46.31095636100508,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.404913152,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "f629f3eb9726af2d12c69a462e9b01a3eca82f88ca71d3f6f591f4ace61f665b",
+          "output_sha256": "b3fa4379bcb8ee34481b8f560c982216e07b41752cccc766aac52cb360203d85",
+          "auc3": 91.26744450599016,
+          "depth_pct": 0.8939917943826441,
+          "order": 1
+        },
+        {
+          "scene": "tav2_wb-DesertGasStation",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 47.49098936910741,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.618109952,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "f629f3eb9726af2d12c69a462e9b01a3eca82f88ca71d3f6f591f4ace61f665b",
+          "output_sha256": "9a59a97d7090b65b16c37aad858968805530bd802459de0606aba492c9b3f032",
+          "auc3": 91.35925919079118,
+          "depth_pct": 0.91874532856611,
+          "order": 0
+        },
+        {
+          "scene": "tav2_wb-DesertGasStation",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 48.603788854088634,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.618109952,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "f629f3eb9726af2d12c69a462e9b01a3eca82f88ca71d3f6f591f4ace61f665b",
+          "output_sha256": "9a59a97d7090b65b16c37aad858968805530bd802459de0606aba492c9b3f032",
+          "auc3": 91.35925919079118,
+          "depth_pct": 0.91874532856611,
+          "order": 3
+        },
+        {
+          "scene": "tav2_wb-OldScandinavia",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 49.938857985660434,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.763513856,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "6a41a5ca145d920b96cb2104c4b16802cc3285c926fefe7b2ce8bc0b2743c9f5",
+          "output_sha256": "b668faf49d3d6b554ed8d27042c96f3d74eb7160ae8a35f95d19cf8df7dc9ca6",
+          "auc3": 72.83535406161951,
+          "depth_pct": 5.268784438076766,
+          "order": 2
+        },
+        {
+          "scene": "tav2_wb-OldScandinavia",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 47.18307967111468,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.404913152,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6a41a5ca145d920b96cb2104c4b16802cc3285c926fefe7b2ce8bc0b2743c9f5",
+          "output_sha256": "a81208823bc94ca8932f20a5e4726c6706a526f397c7d4baff87cd0f0cbaaca6",
+          "auc3": 71.5668805639364,
+          "depth_pct": 5.647029232099888,
+          "order": 3
+        },
+        {
+          "scene": "tav2_wb-OldScandinavia",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 48.23129541054368,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.618109952,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6a41a5ca145d920b96cb2104c4b16802cc3285c926fefe7b2ce8bc0b2743c9f5",
+          "output_sha256": "b668faf49d3d6b554ed8d27042c96f3d74eb7160ae8a35f95d19cf8df7dc9ca6",
+          "auc3": 72.83535406161951,
+          "depth_pct": 5.268784438076766,
+          "order": 1
+        },
+        {
+          "scene": "tav2_wb-OldScandinavia",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 49.232269844040275,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.618109952,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6a41a5ca145d920b96cb2104c4b16802cc3285c926fefe7b2ce8bc0b2743c9f5",
+          "output_sha256": "b668faf49d3d6b554ed8d27042c96f3d74eb7160ae8a35f95d19cf8df7dc9ca6",
+          "auc3": 72.83535406161951,
+          "depth_pct": 5.268784438076766,
+          "order": 0
+        },
+        {
+          "scene": "tav2_wb-PolarSciFi",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 49.34053662093356,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.763513856,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "aeda4e1d81a16057ad6ac22ef37804958fc9347391731286dd16a34edbfd0672",
+          "output_sha256": "4455f4674fbb1ee3e7536880d4b31a8344ed3f7f4922369df971cdd2a6ed7111",
+          "auc3": 92.90870917685186,
+          "depth_pct": 1.407564551756156,
+          "order": 1
+        },
+        {
+          "scene": "tav2_wb-PolarSciFi",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 46.4543945309706,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.404913152,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "aeda4e1d81a16057ad6ac22ef37804958fc9347391731286dd16a34edbfd0672",
+          "output_sha256": "235eb5e1d5c6e440e5c1268bb3baa4125f7df0513ca386aa8e34765305d47303",
+          "auc3": 92.95839309593379,
+          "depth_pct": 1.414797298068058,
+          "order": 3
+        },
+        {
+          "scene": "tav2_wb-PolarSciFi",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 47.45713943103328,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.618109952,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "aeda4e1d81a16057ad6ac22ef37804958fc9347391731286dd16a34edbfd0672",
+          "output_sha256": "4455f4674fbb1ee3e7536880d4b31a8344ed3f7f4922369df971cdd2a6ed7111",
+          "auc3": 92.90870917685186,
+          "depth_pct": 1.407564551756156,
+          "order": 0
+        },
+        {
+          "scene": "tav2_wb-PolarSciFi",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 48.61243387381546,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.618109952,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "aeda4e1d81a16057ad6ac22ef37804958fc9347391731286dd16a34edbfd0672",
+          "output_sha256": "4455f4674fbb1ee3e7536880d4b31a8344ed3f7f4922369df971cdd2a6ed7111",
+          "auc3": 92.90870917685186,
+          "depth_pct": 1.407564551756156,
+          "order": 2
+        },
+        {
+          "scene": "tav2_wb-Sewerage",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 15.507740942994133,
+          "iterations": 7,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.763411456,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "8f136cdd0c2f7b71b837440867f88be9e3dd383704d0a4914b26dbdf8ee00e59",
+          "output_sha256": "0eaa0b4738b61f21d1450a70ee88dc7ff48c80c993880b7ee769d75d7bb915f0",
+          "auc3": 85.79222935148843,
+          "depth_pct": 3.2751329375866582,
+          "order": 2
+        },
+        {
+          "scene": "tav2_wb-Sewerage",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 15.116063024150208,
+          "iterations": 7,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.404810752,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "8f136cdd0c2f7b71b837440867f88be9e3dd383704d0a4914b26dbdf8ee00e59",
+          "output_sha256": "273795b227f9f33a8a78d01b707cbeb803b058c44e9c558d1bcdaaad57a60b64",
+          "auc3": 85.82922122133077,
+          "depth_pct": 3.2766252617883955,
+          "order": 0
+        },
+        {
+          "scene": "tav2_wb-Sewerage",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 15.159219993045554,
+          "iterations": 7,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.618007552,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "8f136cdd0c2f7b71b837440867f88be9e3dd383704d0a4914b26dbdf8ee00e59",
+          "output_sha256": "0eaa0b4738b61f21d1450a70ee88dc7ff48c80c993880b7ee769d75d7bb915f0",
+          "auc3": 85.79222935148843,
+          "depth_pct": 3.2751329375866582,
+          "order": 1
+        },
+        {
+          "scene": "tav2_wb-Sewerage",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 15.431494768941775,
+          "iterations": 7,
+          "exit": "camera",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.618007552,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "8f136cdd0c2f7b71b837440867f88be9e3dd383704d0a4914b26dbdf8ee00e59",
+          "output_sha256": "0eaa0b4738b61f21d1450a70ee88dc7ff48c80c993880b7ee769d75d7bb915f0",
+          "auc3": 85.79222935148843,
+          "depth_pct": 3.2751329375866582,
+          "order": 3
+        },
+        {
+          "scene": "tav2_wb-Supermarket",
+          "views": 100,
+          "method": "current",
+          "max_steps": 32,
+          "first_s": 48.89609843492508,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.763513856,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "35c12df549563149951990f725112b1f54c9fe12b4dfc9d136795a5ffdfad0d2",
+          "output_sha256": "6642527e20ab3258b0b0506986e19b685e782d40fcc5215e9aa23da9e23bfdcc",
+          "auc3": 90.87065843862378,
+          "depth_pct": 2.516865057095092,
+          "order": 3
+        },
+        {
+          "scene": "tav2_wb-Supermarket",
+          "views": 100,
+          "method": "deep",
+          "max_steps": 32,
+          "first_s": 46.03278287034482,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.404913152,
+          "events": [
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "35c12df549563149951990f725112b1f54c9fe12b4dfc9d136795a5ffdfad0d2",
+          "output_sha256": "3e00af6c06a6637271df59923c168c1810850a480c12352f11d574d5e4437c92",
+          "auc3": 90.6716878251818,
+          "depth_pct": 2.5354905258882985,
+          "order": 1
+        },
+        {
+          "scene": "tav2_wb-Supermarket",
+          "views": 100,
+          "method": "packed-add",
+          "max_steps": 32,
+          "first_s": 47.06942902877927,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.618109952,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "35c12df549563149951990f725112b1f54c9fe12b4dfc9d136795a5ffdfad0d2",
+          "output_sha256": "6642527e20ab3258b0b0506986e19b685e782d40fcc5215e9aa23da9e23bfdcc",
+          "auc3": 90.87065843862378,
+          "depth_pct": 2.516865057095092,
+          "order": 0
+        },
+        {
+          "scene": "tav2_wb-Supermarket",
+          "views": 100,
+          "method": "packed",
+          "max_steps": 32,
+          "first_s": 48.12674915604293,
+          "iterations": 32,
+          "exit": "cap",
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 12.618109952,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "35c12df549563149951990f725112b1f54c9fe12b4dfc9d136795a5ffdfad0d2",
+          "output_sha256": "6642527e20ab3258b0b0506986e19b685e782d40fcc5215e9aa23da9e23bfdcc",
+          "auc3": 90.87065843862378,
+          "depth_pct": 2.516865057095092,
+          "order": 2
+        }
+      ]
+    }
+  ]
+}

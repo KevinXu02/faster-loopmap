@@ -1,0 +1,252 @@
+{
+  "timing": "Seconds from a loaded model and CPU images to synchronized cameras, depth and point cloud. One call per fresh process. Includes optional attention imports. Custom Triton kernels use the disk cache.",
+  "speedup": "Mean current seconds divided by mean candidate seconds within each group. Current uses dense first and last iterations with by-head sampling in between (d43a795).",
+  "quality": "AUC@3 points and depth AbsRel percentage points, candidate minus current. Positive AUC and negative depth deltas are improvements.",
+  "groups": [
+    {
+      "scenes": 2,
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "views": 64,
+      "max_steps": 4,
+      "summary": {
+        "current": {
+          "equal_step_speedup": 1.0,
+          "both_at_cap": 2,
+          "both_at_cap_speedup": 1.0,
+          "first_s": 6.893996533472091,
+          "speedup": 1.0,
+          "median_speedup": 1.0,
+          "wins": 0,
+          "iterations": 4,
+          "changed_iterations": 0,
+          "auc3": 89.15696871525302,
+          "delta_auc3_points": 0.0,
+          "worst_delta_auc3_points": 0.0,
+          "depth_abs_rel_pct": 2.671913136412795,
+          "delta_depth_pp": 0.0,
+          "worst_delta_depth_pp": 0.0,
+          "peak_gb": 9.804443136,
+          "same_output": 2
+        },
+        "flex": {
+          "equal_step_speedup": 0.4907008416530874,
+          "both_at_cap": 2,
+          "both_at_cap_speedup": 0.4907008416530874,
+          "first_s": 14.04928613989614,
+          "speedup": 0.4907008416530874,
+          "median_speedup": 0.48075363200931137,
+          "wins": 0,
+          "iterations": 4,
+          "changed_iterations": 0,
+          "auc3": 89.23074139830865,
+          "delta_auc3_points": 0.07377268305562978,
+          "worst_delta_auc3_points": 0.04343946931088283,
+          "depth_abs_rel_pct": 2.66894664494969,
+          "delta_depth_pp": -0.0029664914631051253,
+          "worst_delta_depth_pp": -0.0018006711815989895,
+          "peak_gb": 9.804480512,
+          "same_output": 0
+        },
+        "packed": {
+          "equal_step_speedup": 1.0064967036226138,
+          "both_at_cap": 2,
+          "both_at_cap_speedup": 1.0064967036226138,
+          "first_s": 6.84949737903662,
+          "speedup": 1.0064967036226138,
+          "median_speedup": 1.007883780533754,
+          "wins": 2,
+          "iterations": 4,
+          "changed_iterations": 0,
+          "auc3": 89.15696871525302,
+          "delta_auc3_points": 0.0,
+          "worst_delta_auc3_points": 0.0,
+          "depth_abs_rel_pct": 2.671913136412795,
+          "delta_depth_pp": 0.0,
+          "worst_delta_depth_pp": 0.0,
+          "peak_gb": 9.710610432,
+          "same_output": 2
+        }
+      },
+      "rows": [
+        {
+          "scene": "scannetppv2-0eba3981c9",
+          "views": 64,
+          "method": "current",
+          "max_steps": 4,
+          "first_s": 4.937907832907513,
+          "iterations": 4,
+          "exit": "cap",
+          "gpu": "NVIDIA A100-SXM4-40GB",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.042890752,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "985d2227510e201b4c3c86fb7380264af63ccebc943919f6560f87676ccac66e",
+          "output_sha256": "46b0ab2366d1754c60c5d1f3ee4fd78993b6126f55a24864fd187a681f353e16",
+          "auc3": 91.25323189468033,
+          "depth_pct": 2.8552375143690805,
+          "order": 2
+        },
+        {
+          "scene": "scannetppv2-0eba3981c9",
+          "views": 64,
+          "method": "flex",
+          "max_steps": 4,
+          "first_s": 12.2489014538005,
+          "iterations": 4,
+          "exit": "cap",
+          "gpu": "NVIDIA A100-SXM4-40GB",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 8.04384256,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "985d2227510e201b4c3c86fb7380264af63ccebc943919f6560f87676ccac66e",
+          "output_sha256": "27fab87d54bb85e464f16898ea05c69caab572807809d8a25a8c91d574c7736f",
+          "auc3": 91.3573377914807,
+          "depth_pct": 2.8534368431874815,
+          "order": 0
+        },
+        {
+          "scene": "scannetppv2-0eba3981c9",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 4,
+          "first_s": 4.875992736080661,
+          "iterations": 4,
+          "exit": "cap",
+          "gpu": "NVIDIA A100-SXM4-40GB",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 7.979851776,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "985d2227510e201b4c3c86fb7380264af63ccebc943919f6560f87676ccac66e",
+          "output_sha256": "46b0ab2366d1754c60c5d1f3ee4fd78993b6126f55a24864fd187a681f353e16",
+          "auc3": 91.25323189468033,
+          "depth_pct": 2.8552375143690805,
+          "order": 1
+        },
+        {
+          "scene": "tav2_wb-Supermarket",
+          "views": 64,
+          "method": "current",
+          "max_steps": 4,
+          "first_s": 8.85008523403667,
+          "iterations": 4,
+          "exit": "cap",
+          "gpu": "NVIDIA A100-SXM4-40GB",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.804443136,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "6a736d069e7e670bc8525bfac0a9f2cf7bc7dfb24ef504e513de6e97a02ce3e7",
+          "output_sha256": "2a6b568a4579498bc66500af1a9083b7df75d16065bcebdfee6c692fb889af20",
+          "auc3": 87.06070553582572,
+          "depth_pct": 2.4885887584565096,
+          "order": 2
+        },
+        {
+          "scene": "tav2_wb-Supermarket",
+          "views": 64,
+          "method": "flex",
+          "max_steps": 4,
+          "first_s": 15.84967082599178,
+          "iterations": 4,
+          "exit": "cap",
+          "gpu": "NVIDIA A100-SXM4-40GB",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.804480512,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ]
+          ],
+          "input_sha256": "6a736d069e7e670bc8525bfac0a9f2cf7bc7dfb24ef504e513de6e97a02ce3e7",
+          "output_sha256": "16a08085150506a4f6cb46e4c522d4f7ed74f653c8c3442ed4d7859852933e0b",
+          "auc3": 87.1041450051366,
+          "depth_pct": 2.4844564467118984,
+          "order": 0
+        },
+        {
+          "scene": "tav2_wb-Supermarket",
+          "views": 64,
+          "method": "packed",
+          "max_steps": 4,
+          "first_s": 8.823002021992579,
+          "iterations": 4,
+          "exit": "cap",
+          "gpu": "NVIDIA A100-SXM4-40GB",
+          "torch": "2.11.0+cu128",
+          "peak_gb": 9.710610432,
+          "events": [
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_norm_rope",
+              true
+            ],
+            [
+              "_pack",
+              true
+            ],
+            [
+              "_finish",
+              true
+            ]
+          ],
+          "input_sha256": "6a736d069e7e670bc8525bfac0a9f2cf7bc7dfb24ef504e513de6e97a02ce3e7",
+          "output_sha256": "2a6b568a4579498bc66500af1a9083b7df75d16065bcebdfee6c692fb889af20",
+          "auc3": 87.06070553582572,
+          "depth_pct": 2.4885887584565096,
+          "order": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1096 @@
+{
+  "operator": "Mass-corrected attention on gathered BF16 keys, 64 channels per head and 17 special tokens per view.",
+  "timing": "Each process tries five shapes in order. First invocation in seconds, then two warmups and the median of nine CUDA event intervals in milliseconds. Process two can reuse the disk cache. Setup before invoking the operator is excluded.",
+  "rows": [
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.11901567783206701,
+      "flash_ms": 3.8501439094543457,
+      "first_s": 13.788843454094604,
+      "ms": 9.427040100097656,
+      "speedup": 0.40841492860674916,
+      "relative_l2": 0.004659757483750582,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 6,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0017849958967417479,
+      "flash_ms": 1.4996800422668457,
+      "first_s": 2.2588718170300126,
+      "ms": 3.5933759212493896,
+      "speedup": 0.4173457147632409,
+      "relative_l2": 0.00460183247923851,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.01987453200854361,
+      "flash_ms": 20.6494083404541,
+      "first_s": 0.05392618803307414,
+      "ms": 51.70515060424805,
+      "speedup": 0.399368498092288,
+      "relative_l2": 0.004487018566578627,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 6,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.00932145700789988,
+      "flash_ms": 9.110143661499023,
+      "first_s": 0.0213467578869313,
+      "ms": 18.969568252563477,
+      "speedup": 0.4802504485186642,
+      "relative_l2": 0.004542224574834108,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 32,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0011733770370483398,
+      "flash_ms": 1.0830719470977783,
+      "first_s": 0.0029508820734918118,
+      "ms": 2.5486719608306885,
+      "speedup": 0.42495541354202865,
+      "relative_l2": 0.0045466176234185696,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.03280072985216975,
+      "flash_ms": 3.8533759117126465,
+      "first_s": 4.49159400886856,
+      "ms": 9.40550422668457,
+      "speedup": 0.4096937090071307,
+      "relative_l2": 0.004659757483750582,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 6,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0017361759673804045,
+      "flash_ms": 1.4965120553970337,
+      "first_s": 0.4370533558540046,
+      "ms": 3.592576026916504,
+      "speedup": 0.4165568227880998,
+      "relative_l2": 0.00460183247923851,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.019812131067737937,
+      "flash_ms": 20.78620719909668,
+      "first_s": 0.05443870695307851,
+      "ms": 51.894527435302734,
+      "speedup": 0.4005471911274457,
+      "relative_l2": 0.004487018566578627,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 6,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.00930412788875401,
+      "flash_ms": 8.834495544433594,
+      "first_s": 0.02100300812162459,
+      "ms": 18.913280487060547,
+      "speedup": 0.4671054051399324,
+      "relative_l2": 0.004542224574834108,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 32,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0012287069112062454,
+      "flash_ms": 1.090559959411621,
+      "first_s": 0.003094663145020604,
+      "ms": 2.524480104446411,
+      "speedup": 0.4319938816276661,
+      "relative_l2": 0.0045466176234185696,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 128,
+        "PRESCALE_QK": true
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.16988480649888515,
+      "flash_ms": 3.8205759525299072,
+      "first_s": 11.22660713084042,
+      "ms": 12.069567680358887,
+      "speedup": 0.3165462138919215,
+      "relative_l2": 0.0527750663459301,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 128,
+        "PRESCALE_QK": true
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 6,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.001655462197959423,
+      "flash_ms": 1.5031039714813232,
+      "first_s": 1.4501219363883138,
+      "ms": 4.597343921661377,
+      "speedup": 0.32695051688413496,
+      "relative_l2": 0.05187704414129257,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 128,
+        "PRESCALE_QK": true
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.01949472166597843,
+      "flash_ms": 21.515871047973633,
+      "first_s": 0.06752030551433563,
+      "ms": 64.16361236572266,
+      "speedup": 0.33532823752715946,
+      "relative_l2": 0.04338626191020012,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 128,
+        "PRESCALE_QK": true
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 6,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0074641769751906395,
+      "flash_ms": 8.429311752319336,
+      "first_s": 0.027420196682214737,
+      "ms": 24.804704666137695,
+      "speedup": 0.33982713625398114,
+      "relative_l2": 0.04419618099927902,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 128,
+        "PRESCALE_QK": true
+      },
+      "views": 32,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0011396845802664757,
+      "flash_ms": 1.0740480422973633,
+      "first_s": 0.003842492587864399,
+      "ms": 3.2677440643310547,
+      "speedup": 0.3286818126367658,
+      "relative_l2": 0.05259348079562187,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 128,
+        "PRESCALE_QK": true
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0207234974950552,
+      "flash_ms": 3.8220479488372803,
+      "first_s": 3.381480718962848,
+      "ms": 12.014528274536133,
+      "speedup": 0.3181188525676715,
+      "relative_l2": 0.0527750663459301,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 128,
+        "PRESCALE_QK": true
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 6,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0016318634152412415,
+      "flash_ms": 1.4974720478057861,
+      "first_s": 0.28221665043383837,
+      "ms": 4.617504119873047,
+      "speedup": 0.32430334850398734,
+      "relative_l2": 0.05187704414129257,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 128,
+        "PRESCALE_QK": true
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.019709711894392967,
+      "flash_ms": 21.445695877075195,
+      "first_s": 0.06639459077268839,
+      "ms": 64.16556549072266,
+      "speedup": 0.3342243727311327,
+      "relative_l2": 0.04338626191020012,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 128,
+        "PRESCALE_QK": true
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 6,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.007471276447176933,
+      "flash_ms": 7.526271820068359,
+      "first_s": 0.02779888454824686,
+      "ms": 24.766271591186523,
+      "speedup": 0.3038920005523441,
+      "relative_l2": 0.04419618099927902,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 128,
+        "PRESCALE_QK": true
+      },
+      "views": 32,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0011599157005548477,
+      "flash_ms": 1.0749759674072266,
+      "first_s": 0.003967681899666786,
+      "ms": 3.234816074371338,
+      "speedup": 0.33231440140414786,
+      "relative_l2": 0.05259348079562187,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.18192251678556204,
+      "flash_ms": 3.879456043243408,
+      "first_s": 11.057100148871541,
+      "ms": 6.171487808227539,
+      "speedup": 0.6286095288192093,
+      "relative_l2": 0.004662625025957823,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 6,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.001681772992014885,
+      "flash_ms": 1.4997119903564453,
+      "first_s": 1.28727953042835,
+      "ms": 2.439840078353882,
+      "speedup": 0.6146763485286606,
+      "relative_l2": 0.0046041724272072315,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.019706493243575096,
+      "flash_ms": 20.654399871826172,
+      "first_s": 0.03479457087814808,
+      "ms": 31.93414306640625,
+      "speedup": 0.6467810903482165,
+      "relative_l2": 0.004488095175474882,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 6,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.007429944351315498,
+      "flash_ms": 7.651616096496582,
+      "first_s": 0.015340317040681839,
+      "ms": 12.631327629089355,
+      "speedup": 0.6057649932913837,
+      "relative_l2": 0.004543435759842396,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 32,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0011333981528878212,
+      "flash_ms": 1.0690879821777344,
+      "first_s": 0.0020111501216888428,
+      "ms": 1.6249279975891113,
+      "speedup": 0.6579294490364674,
+      "relative_l2": 0.004552013240754604,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.021790610626339912,
+      "flash_ms": 3.882591962814331,
+      "first_s": 3.536590350791812,
+      "ms": 6.291296005249023,
+      "speedup": 0.6171370667625501,
+      "relative_l2": 0.004662625025957823,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 6,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.001578664407134056,
+      "flash_ms": 1.4962559938430786,
+      "first_s": 0.2858081366866827,
+      "ms": 2.447455883026123,
+      "speedup": 0.6113515688761072,
+      "relative_l2": 0.0046041724272072315,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.01986256055533886,
+      "flash_ms": 21.07257652282715,
+      "first_s": 0.03628643602132797,
+      "ms": 31.91427230834961,
+      "speedup": 0.6602869186308851,
+      "relative_l2": 0.004488095175474882,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 6,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.007410026155412197,
+      "flash_ms": 8.485024452209473,
+      "first_s": 0.014938539825379848,
+      "ms": 12.643648147583008,
+      "speedup": 0.6710898906049906,
+      "relative_l2": 0.004543435759842396,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 32,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0011644382029771805,
+      "flash_ms": 1.0694080591201782,
+      "first_s": 0.0019872095435857773,
+      "ms": 1.6282880306243896,
+      "speedup": 0.6567683597785208,
+      "relative_l2": 0.004552013240754604,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "device": "NVIDIA H200",
+      "torch": "2.11.0+cu128",
+      "views": 64,
+      "patches": 672,
+      "heads": 16,
+      "flash_first_s": 0.01965741068124771,
+      "flash_ms": 3.8383359909057617,
+      "first_s": 11.089885136578232,
+      "ms": 9.029024124145508,
+      "speedup": 0.4251108356927793,
+      "relative_l2": 0.004659757483750582,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "device": "NVIDIA H200",
+      "torch": "2.11.0+cu128",
+      "views": 64,
+      "patches": 672,
+      "heads": 6,
+      "flash_first_s": 0.0016519669443368912,
+      "flash_ms": 1.5172480344772339,
+      "first_s": 1.3539039557799697,
+      "ms": 3.458847999572754,
+      "speedup": 0.43865704265253874,
+      "relative_l2": 0.00460183247923851,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "device": "NVIDIA H200",
+      "torch": "2.11.0+cu128",
+      "views": 100,
+      "patches": 1024,
+      "heads": 16,
+      "flash_first_s": 0.01970598241314292,
+      "flash_ms": 19.435007095336914,
+      "first_s": 0.048161014914512634,
+      "ms": 47.67078399658203,
+      "speedup": 0.40769220612630147,
+      "relative_l2": 0.004487018566578627,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "device": "NVIDIA H200",
+      "torch": "2.11.0+cu128",
+      "views": 100,
+      "patches": 1024,
+      "heads": 6,
+      "flash_first_s": 0.007528665009886026,
+      "flash_ms": 7.3845438957214355,
+      "first_s": 0.01855677366256714,
+      "ms": 17.917343139648438,
+      "speedup": 0.41214502832066263,
+      "relative_l2": 0.004542224574834108,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "device": "NVIDIA H200",
+      "torch": "2.11.0+cu128",
+      "views": 32,
+      "patches": 672,
+      "heads": 16,
+      "flash_first_s": 0.0011472571641206741,
+      "flash_ms": 1.0762560367584229,
+      "first_s": 0.0029745539650321007,
+      "ms": 2.4172160625457764,
+      "speedup": 0.4452461049861326,
+      "relative_l2": 0.0045466176234185696,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "device": "NVIDIA H200",
+      "torch": "2.11.0+cu128",
+      "views": 64,
+      "patches": 672,
+      "heads": 16,
+      "flash_first_s": 0.020852489862591028,
+      "flash_ms": 3.8365120887756348,
+      "first_s": 3.8019699952565134,
+      "ms": 9.028351783752441,
+      "speedup": 0.42494047426019443,
+      "relative_l2": 0.004659757483750582,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "device": "NVIDIA H200",
+      "torch": "2.11.0+cu128",
+      "views": 64,
+      "patches": 672,
+      "heads": 6,
+      "flash_first_s": 0.0015987074002623558,
+      "flash_ms": 1.5169919729232788,
+      "first_s": 0.24060975993052125,
+      "ms": 3.462143898010254,
+      "speedup": 0.43816548867166294,
+      "relative_l2": 0.00460183247923851,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "device": "NVIDIA H200",
+      "torch": "2.11.0+cu128",
+      "views": 100,
+      "patches": 1024,
+      "heads": 16,
+      "flash_first_s": 0.019666441716253757,
+      "flash_ms": 19.43484878540039,
+      "first_s": 0.04780131718143821,
+      "ms": 47.39567947387695,
+      "speedup": 0.4100552835435619,
+      "relative_l2": 0.004487018566578627,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "device": "NVIDIA H200",
+      "torch": "2.11.0+cu128",
+      "views": 100,
+      "patches": 1024,
+      "heads": 6,
+      "flash_first_s": 0.007471235003322363,
+      "flash_ms": 7.38262414932251,
+      "first_s": 0.018399454187601805,
+      "ms": 17.904159545898438,
+      "speedup": 0.41234128473870496,
+      "relative_l2": 0.004542224574834108,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "device": "NVIDIA H200",
+      "torch": "2.11.0+cu128",
+      "views": 32,
+      "patches": 672,
+      "heads": 16,
+      "flash_first_s": 0.0011326177045702934,
+      "flash_ms": 1.0730880498886108,
+      "first_s": 0.0027430052869021893,
+      "ms": 2.4186880588531494,
+      "speedup": 0.44366533582566603,
+      "relative_l2": 0.0045466176234185696,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.027845105854794383,
+      "flash_ms": 8.352607727050781,
+      "first_s": 9.42773436079733,
+      "ms": 16.243999481201172,
+      "speedup": 0.5141965029435683,
+      "relative_l2": 0.004668899346143007,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 6,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0026009781286120415,
+      "flash_ms": 2.514688014984131,
+      "first_s": 1.4812452429905534,
+      "ms": 5.0414719581604,
+      "speedup": 0.4988003574856189,
+      "relative_l2": 0.004676007200032473,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 16,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.03334287693724036,
+      "flash_ms": 34.123966217041016,
+      "first_s": 0.06892743683420122,
+      "ms": 67.11036682128906,
+      "speedup": 0.5084753344876078,
+      "relative_l2": 0.004524816758930683,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 6,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.012614846928045154,
+      "flash_ms": 12.9518404006958,
+      "first_s": 0.027334708953276277,
+      "ms": 25.737247467041016,
+      "speedup": 0.5032333165107054,
+      "relative_l2": 0.004523761570453644,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 32,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.001843051053583622,
+      "flash_ms": 1.793887972831726,
+      "first_s": 0.0037715998478233814,
+      "ms": 3.3832321166992188,
+      "speedup": 0.5302290564035838,
+      "relative_l2": 0.004527214448899031,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.025473264046013355,
+      "flash_ms": 8.35747241973877,
+      "first_s": 4.305550195975229,
+      "ms": 16.268672943115234,
+      "speedup": 0.5137156822170662,
+      "relative_l2": 0.004668899346143007,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 6,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.003307284088805318,
+      "flash_ms": 3.2094080448150635,
+      "first_s": 0.353333628969267,
+      "ms": 5.036704063415527,
+      "speedup": 0.6372040136578276,
+      "relative_l2": 0.004676007200032473,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 16,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.03340625902637839,
+      "flash_ms": 34.175201416015625,
+      "first_s": 0.06879051402211189,
+      "ms": 67.11129760742188,
+      "speedup": 0.5092317185688893,
+      "relative_l2": 0.004524816758930683,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 6,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.012636766070500016,
+      "flash_ms": 12.951552391052246,
+      "first_s": 0.027085694950073957,
+      "ms": 25.737760543823242,
+      "speedup": 0.5032120945021561,
+      "relative_l2": 0.004523761570453644,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON"
+      },
+      "views": 32,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.001869766041636467,
+      "flash_ms": 1.793984055519104,
+      "first_s": 0.0038593329954892397,
+      "ms": 3.38374400138855,
+      "speedup": 0.5301772399989262,
+      "relative_l2": 0.004527214448899031,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.025192828848958015,
+      "flash_ms": 8.368639945983887,
+      "first_s": 6.523901410866529,
+      "ms": 15.436639785766602,
+      "speedup": 0.5421283428340549,
+      "relative_l2": 0.004668899346143007,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 6,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.003125782823190093,
+      "flash_ms": 3.050784111022949,
+      "first_s": 1.4952671518549323,
+      "ms": 5.042175769805908,
+      "speedup": 0.6050531060999457,
+      "relative_l2": 0.004676007200032473,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 16,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.033363041933625937,
+      "flash_ms": 34.124385833740234,
+      "first_s": 0.06909133889712393,
+      "ms": 67.10944366455078,
+      "speedup": 0.50848858179055,
+      "relative_l2": 0.004524816758930683,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 6,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.012624738970771432,
+      "flash_ms": 13.004128456115723,
+      "first_s": 0.027348236879333854,
+      "ms": 25.76665687561035,
+      "speedup": 0.504688230176453,
+      "relative_l2": 0.004523761570453644,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 32,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0018413728103041649,
+      "flash_ms": 1.794111967086792,
+      "first_s": 0.0036047811154276133,
+      "ms": 3.3838400840759277,
+      "speedup": 0.530199986556615,
+      "relative_l2": 0.004527214448899031,
+      "process": 1
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.02525049587711692,
+      "flash_ms": 8.361727714538574,
+      "first_s": 5.194360045017675,
+      "ms": 12.928256034851074,
+      "speedup": 0.6467792478736206,
+      "relative_l2": 0.004668899346143007,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 64,
+      "patches": 672,
+      "heads": 6,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0026041758246719837,
+      "flash_ms": 2.5146241188049316,
+      "first_s": 0.3644532260950655,
+      "ms": 5.042623996734619,
+      "speedup": 0.4986737302708454,
+      "relative_l2": 0.004676007200032473,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 16,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.03337635099887848,
+      "flash_ms": 34.124576568603516,
+      "first_s": 0.06908446503803134,
+      "ms": 67.11238098144531,
+      "speedup": 0.5084691687222065,
+      "relative_l2": 0.004524816758930683,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 100,
+      "patches": 1024,
+      "heads": 6,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.012584460899233818,
+      "flash_ms": 13.006367683410645,
+      "first_s": 0.027351498138159513,
+      "ms": 25.734079360961914,
+      "speedup": 0.5054141436721084,
+      "relative_l2": 0.004523761570453644,
+      "process": 2
+    },
+    {
+      "options": {
+        "BACKEND": "TRITON",
+        "BLOCK_M": 128,
+        "BLOCK_N": 64
+      },
+      "views": 32,
+      "patches": 672,
+      "heads": 16,
+      "device": "NVIDIA A100-SXM4-40GB",
+      "torch": "2.11.0+cu128",
+      "flash_first_s": 0.0018572821281850338,
+      "flash_ms": 1.7933759689331055,
+      "first_s": 0.003595205955207348,
+      "ms": 3.3829760551452637,
+      "speedup": 0.5301178428991566,
+      "relative_l2": 0.004527214448899031,
+      "process": 2
+    }
+  ]
+}
