@@ -53,4 +53,18 @@
   const signed = x => (x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(3);
   byId('rows').innerHTML=MEASURED.table.map(r=>
     '<tr><th scope="row">'+ds[r.ds]+'<small>'+r.n+' scenes</small></th><td>'+signed(r.auc)+'</td><td>'+signed(r.depth)+'</td><td>'+signed(r.xyz)+'</td></tr>').join('');
+  const sideLinks = [...document.querySelectorAll('.side-toc a')];
+  const sideTargets = sideLinks.map(a => byId(a.hash.slice(1))).filter(Boolean);
+  if (sideTargets.length) {
+    let queued = false;
+    const syncToc = () => {
+      queued = false;
+      const y = innerHeight * 0.3;
+      let current = null;
+      for (const t of sideTargets) if (t.getBoundingClientRect().top <= y) current = t;
+      sideLinks.forEach(a => a.toggleAttribute('aria-current', !!current && a.hash === '#' + current.id));
+    };
+    window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(syncToc); } }, {passive:true});
+    syncToc();
+  }
 })();

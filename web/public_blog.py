@@ -19,15 +19,19 @@ def public_article():
     html = html.replace('href="index.html#scale"', 'href="#results"')
     html = html.replace(
         f'<a class="source" href="{PRIVATE}">Code</a>',
-        '<a class="source" href="../../">Home</a>',
+        f'<a href="{PRIVATE}" target="_blank" rel="noopener">Code</a>\n'
+        '      <a class="source" href="../../">Home</a>',
     )
     html = html.replace(
         '<a href="index.html?v=full#full">Full benchmarks</a>',
         '<a href="#results">Benchmarks</a>',
     ).replace(f'<a href="{PRIVATE}">GitHub</a>', '<a href="../../">Home</a>')
     html = re.sub(r' <a href="index\.html[^"]*">[^<]+</a>\.', "", html)
+    html = html.replace(
+        f'<a href="{PRIVATE}">research package</a>', "research package"
+    )
     html = re.sub(
-        r'<a href="' + re.escape(PRIVATE) + r'[^"]*">([^<]+)</a>', r"\1", html
+        r'<a href="' + re.escape(PRIVATE) + r'/[^"]*">([^<]+)</a>', r"\1", html
     )
     html = html.replace(
         " The measurement record gives frame choices and per-head averages.", ""
@@ -65,7 +69,7 @@ def public_article():
     )
     if any(
         term in html
-        for term in (PRIVATE, ".chatgpt.site", "index.html#", "index.html?")
+        for term in (f"{PRIVATE}/", ".chatgpt.site", "index.html#", "index.html?")
     ):
         raise ValueError("An internal link remains in the public article")
     return html

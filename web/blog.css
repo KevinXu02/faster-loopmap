@@ -234,3 +234,59 @@ h3{font:650 1.28rem/1.32 var(--ui);letter-spacing:-.02em;margin:44px 0 12px}
   .rf-tools button{padding-inline:4px;font-size:.875rem}
   .rf-plot{margin-block:14px}
 }
+a.cite{font:550 .82em/1 var(--ui);text-decoration:none;white-space:nowrap}
+a.cite:hover{text-decoration:underline}
+.refs{list-style:none;padding:0;margin:0;counter-reset:ref;font:normal 1rem/1.62 var(--ui);color:#364761}
+.refs li{display:grid;grid-template-columns:2.5em 1fr;gap:8px;margin-bottom:.75em}
+.refs li::before{counter-increment:ref;content:"[" counter(ref) "]";color:var(--muted);font-variant-numeric:tabular-nums}
+.refs li:target{background:#f4f7ff;border-radius:4px;padding:4px 6px;margin-inline:-6px}
+.toc-rail{display:none}
+@media(min-width:1240px){
+  article{position:relative}
+  article>section>.prose,
+  article>section>.wide,
+  article>section>#teaser>.gallery:not(.gl-max),
+  article>#omitted>.prose,
+  article>#omitted>section>.prose,
+  article>#omitted>section>.wide,
+  article>.notes{
+    width:min(886px,calc(100% - 260px));
+    margin-left:calc(max(20px,(100% - 1120px) / 2) + 224px);
+    margin-right:auto;
+  }
+  .toc-rail{
+    display:block;
+    position:absolute;
+    top:36px;
+    bottom:48px;
+    left:max(20px,calc((100% - 1120px) / 2));
+    width:196px;
+    z-index:10;
+    pointer-events:none;
+  }
+  .side-toc{
+    position:sticky;
+    top:88px;
+    max-height:calc(100dvh - 112px);
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:2px 14px 2px 0;
+    border-right:1px solid var(--line);
+    pointer-events:auto;
+    scrollbar-width:none;
+    font:500 13px/1.4 var(--ui);
+  }
+  .side-toc::-webkit-scrollbar{display:none}
+  .side-toc a{
+    padding:5px 10px;
+    border-radius:6px;
+    text-decoration:none;
+    color:var(--muted);
+  }
+  .side-toc a:hover,.side-toc a[aria-current]{color:var(--blue)}
+  .side-toc a[aria-current]{background:#edf2fe;font-weight:600}
+  .side-toc .sub{display:contents}
+  .side-toc .sub a{padding-left:22px;font-size:12.5px;font-weight:400}
+}
