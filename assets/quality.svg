@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="340" viewBox="0 0 540 340" font-family="Arial, Helvetica, sans-serif">
+<title>Reconstruction quality</title>
+<rect x="1" y="1" width="538" height="338" rx="17" fill="#ffffff" stroke="#dbe3ed" stroke-width="2"/>
+<text x="25.00" y="40.00" text-anchor="start" font-size="24" font-weight="700" fill="#172338">Reconstruction quality</text>
+<text x="25.00" y="66.00" text-anchor="start" font-size="15" font-weight="400" fill="#485972">MapAnything · 16–100 views · H200</text>
+<rect x="25" y="86" width="14.00" height="14" fill="#71829b" rx="3"/>
+<text x="46.00" y="99.00" text-anchor="start" font-size="15" font-weight="600" fill="#172338">LoopMap</text>
+<rect x="148" y="86" width="14.00" height="14" fill="#2157d5" rx="3"/>
+<text x="169.00" y="99.00" text-anchor="start" font-size="15" font-weight="600" fill="#172338">Faster LoopMap</text>
+<text x="25.00" y="129.00" text-anchor="start" font-size="16" font-weight="600" fill="#172338">Camera AUC@5 ↑</text>
+<rect x="25" y="137" width="384.90" height="12" fill="#71829b" rx="3"/>
+<text x="514.00" y="149.00" text-anchor="end" font-size="16" font-weight="700" fill="#485972">95.27</text>
+<rect x="25" y="156" width="385.11" height="12" fill="#2157d5" rx="3"/>
+<text x="514.00" y="168.00" text-anchor="end" font-size="16" font-weight="700" fill="#2157d5">95.32</text>
+<text x="25.00" y="199.00" text-anchor="start" font-size="16" font-weight="600" fill="#172338">Depth AbsRel ↓</text>
+<rect x="25" y="207" width="223.35" height="12" fill="#71829b" rx="3"/>
+<text x="514.00" y="219.00" text-anchor="end" font-size="16" font-weight="700" fill="#485972">2.76%</text>
+<rect x="25" y="226" width="213.32" height="12" fill="#2157d5" rx="3"/>
+<text x="514.00" y="238.00" text-anchor="end" font-size="16" font-weight="700" fill="#2157d5">2.64%</text>
+<text x="25.00" y="269.00" text-anchor="start" font-size="16" font-weight="600" fill="#172338">3D point AbsRel ↓</text>
+<rect x="25" y="277" width="362.15" height="12" fill="#71829b" rx="3"/>
+<text x="514.00" y="289.00" text-anchor="end" font-size="16" font-weight="700" fill="#485972">4.48%</text>
+<rect x="25" y="296" width="333.14" height="12" fill="#2157d5" rx="3"/>
+<text x="514.00" y="308.00" text-anchor="end" font-size="16" font-weight="700" fill="#2157d5">4.12%</text>
+</svg>

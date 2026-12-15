@@ -4,6 +4,19 @@ A single-GPU inference package for [LoopMap](https://github.com/facebookresearch
 
 [Method and results](https://kevinxu02.github.io/blog/faster-loopmap/) · [Interactive reconstructions](https://kevinxu02.github.io/blog/faster-loopmap/#gallery) · [Original paper](https://arxiv.org/abs/2612.10865)
 
+<p align="center">
+  <a href="https://kevinxu02.github.io/blog/faster-loopmap/#scaling"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/speedup_dark.svg">
+    <img src="assets/speedup.svg" width="49%" alt="First-call speedup on H200 rises from 2.03× at 16 views to 2.46× at 100 views.">
+  </picture></a>
+  <a href="https://kevinxu02.github.io/blog/faster-loopmap/#quality"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/quality_dark.svg">
+    <img src="assets/quality.svg" width="49%" alt="MapAnything camera AUC@5 changes from 95.27 to 95.32, depth error from 2.76% to 2.64%, and 3D point error from 4.48% to 4.12%.">
+  </picture></a>
+</p>
+
+With the model loaded, Faster LoopMap finished the first reconstruction **2.38× faster overall** across 16–100 views. On MapAnything, mean camera accuracy stayed nearly unchanged and both depth and 3D point errors fell slightly.
+
 ## Install
 
 Use Python 3.10+ and Git. Install [PyTorch](https://pytorch.org/get-started/locally/) for your GPU first. From this checkout, run
