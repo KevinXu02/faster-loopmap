@@ -15,9 +15,28 @@ A single-GPU inference package for [LoopMap](https://github.com/facebookresearch
   </picture></a>
 </p>
 
-In the original H200 benchmark, Faster LoopMap cut mean first-call time from **17.82 s to 7.49 s** across 245 paired inputs with 16–100 views. That’s **2.38× overall** and **1.87× median speedup per input**, with weights loaded and Triton kernels cached. On MapAnything, mean camera accuracy stayed close and mean depth and 3D point errors fell slightly. Individual inputs can be slower or less accurate.
+## Evaluation
 
-[Verify the results](evaluation/README.md) · [Run a comparison on your photos](evaluation/README.md#test-your-own-photos) · [Download paired measurements](evaluation/results)
+Across 245 paired inputs with 16–100 views, Faster LoopMap achieved a **2.38× overall speedup** on H200. The median per-input speedup was **1.87×**. With both models fixed at 16 iterations, we still measured **1.84×** on RTX PRO 6000.
+
+Values show **LoopMap → Faster LoopMap**. We timed the first reconstruction with weights loaded and Triton kernels cached. Peak memory is the maximum GPU memory allocated by PyTorch in each test.
+
+| Test | Pairs | Mean time ↓ | Speedup ↑ | Peak GiB ↓ |
+|---|---:|---:|---:|---:|
+| H200 · original benchmark | 245 | 17.82 → 7.49 s | **2.38×** | Unrecorded |
+| H200 · public API check | 6 | 34.03 → 15.79 s | **2.16×** | 12.72 → 11.35 |
+| RTX PRO 6000 · 64 views, fixed 16 iterations | 35 | 15.89 → 8.62 s | **1.84×** | 9.67 → 8.79 |
+| RTX PRO 6000 · 64 views, adaptive | 35 | 25.01 → 10.16 s | **2.46×** | 9.67 → 8.79 |
+
+Across 2,400 MapAnything pairs, mean camera AUC@5 went from **95.27 to 95.32**. Mean depth error fell from 2.76% to 2.64% and 3D point error from 4.48% to 4.12%. Individual inputs can be slower or less accurate.
+
+Run this from the repository root to recompute the tables from the [paired measurements](evaluation/results). It only needs the Python standard library.
+
+```bash
+python evaluation/audit.py
+```
+
+[Full evaluation README](evaluation/README.md) · [Test your own photos](evaluation/README.md#test-your-own-photos) · [Reproduce the benchmark](evaluation/README.md#reproduce-the-benchmark)
 
 ## Install
 
