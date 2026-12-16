@@ -1,0 +1,41 @@
+[
+  {
+    "scene": "062e5a23a6",
+    "offset": 0,
+    "images": [
+      "images/DSC08703",
+      "images/DSC07913",
+      "images/DSC08247",
+      "images/DSC08305",
+      "images/DSC07835",
+      "images/DSC08483",
+      "images/DSC08683",
+      "images/DSC08712",
+      "images/DSC08015",
+      "images/DSC08477",
+      "images/DSC07897",
+      "images/DSC08630",
+      "images/DSC07911",
+      "images/DSC08624",
+      "images/DSC07935",
+      "images/DSC08515"
+    ],
+    "rgb_sha256": "81057d493b14c7fd63b7e3649489f39b36477155368f44065dafeb42290e51bf",
+    "dataset": "scannetppv2",
+    "views": 16,
+    "loopmap": {
+      "iterations": 6,
+      "seconds": 2.040032605000306,
+      "auc5": 97.16666666666667,
+      "depth_pct": 1.8869725987315178,
+      "points_pct": 2.0466048270463943
+    },
+    "faster": {
+      "iterations": 6,
+      "seconds": 1.1013489309989382,
+      "auc5": 97.66666666666666,
+      "depth_pct": 1.8791073933243752,
+      "points_pct": 2.0340224727988243
+    }
+  }
+]

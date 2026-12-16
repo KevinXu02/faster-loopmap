@@ -7,7 +7,7 @@ A single-GPU inference package for [LoopMap](https://github.com/facebookresearch
 <p align="center">
   <a href="https://kevinxu02.github.io/blog/faster-loopmap/#scaling"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/speedup_dark.svg">
-    <img src="assets/speedup.svg" width="49%" alt="First-call speedup on H200 rises from 2.03× at 16 views to 2.46× at 100 views.">
+    <img src="assets/speedup.svg" width="49%" alt="H200 first-call speedup was 2.03× at 16 views and 2.46× at 100 views.">
   </picture></a>
   <a href="https://kevinxu02.github.io/blog/faster-loopmap/#quality"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/quality_dark.svg">
@@ -15,7 +15,9 @@ A single-GPU inference package for [LoopMap](https://github.com/facebookresearch
   </picture></a>
 </p>
 
-With the model loaded, Faster LoopMap finished the first reconstruction **2.38× faster overall** across 16–100 views. On MapAnything, mean camera accuracy stayed nearly unchanged and both depth and 3D point errors fell slightly.
+In the original H200 benchmark, Faster LoopMap cut mean first-call time from **17.82 s to 7.49 s** across 245 paired inputs with 16–100 views. That’s **2.38× overall** and **1.87× median speedup per input**, with weights loaded and Triton kernels cached. On MapAnything, mean camera accuracy stayed close and mean depth and 3D point errors fell slightly. Individual inputs can be slower or less accurate.
+
+[Verify the results](evaluation/README.md) · [Run a comparison on your photos](evaluation/README.md#test-your-own-photos) · [Download paired measurements](evaluation/results)
 
 ## Install
 

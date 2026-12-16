@@ -1,0 +1,43 @@
+{
+  "scene": "tav2_wb-DesertGasStation",
+  "order": [
+    "loopmap",
+    "faster"
+  ],
+  "checkpoint_sha256": "7ac34169981e2846142595f1a4080a22134b68b6a9e8f41e391d103ed3621e57",
+  "loopmap": {
+    "seconds": 42.590738847000466,
+    "iterations": 32,
+    "peak_gib": 9.688644409179688,
+    "reserved_gib": 12.96875,
+    "cache_hits": [],
+    "auc3": 88.70956678119987,
+    "depth_pct": 1.063041876477246
+  },
+  "faster": {
+    "seconds": 21.273237631001393,
+    "iterations": 32,
+    "peak_gib": 8.812944889068604,
+    "reserved_gib": 12.328125,
+    "cache_hits": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "auc3": 89.96168407749356,
+    "depth_pct": 1.0534447123801542
+  },
+  "gpu": "NVIDIA H200",
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0",
+  "shape": [
+    64,
+    3,
+    512,
+    512
+  ],
+  "rgb_sha256": "07f162f6c51674590e56058aed14cdb240275343e25e516ac3d01dbd387c6461",
+  "speedup": 2.002080716897233
+}

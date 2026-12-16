@@ -1,0 +1,43 @@
+{
+  "scene": "scannetppv2-062e5a23a6",
+  "order": [
+    "loopmap",
+    "faster"
+  ],
+  "checkpoint_sha256": "7ac34169981e2846142595f1a4080a22134b68b6a9e8f41e391d103ed3621e57",
+  "loopmap": {
+    "seconds": 7.665100052996422,
+    "iterations": 6,
+    "peak_gib": 5.33148717880249,
+    "reserved_gib": 5.734375,
+    "cache_hits": [],
+    "auc3": 88.3009976296761,
+    "depth_pct": 2.0075586921350004
+  },
+  "faster": {
+    "seconds": 4.028722472001391,
+    "iterations": 6,
+    "peak_gib": 5.332050800323486,
+    "reserved_gib": 5.734375,
+    "cache_hits": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "auc3": 87.11382665831819,
+    "depth_pct": 2.0060421586844077
+  },
+  "gpu": "NVIDIA H200",
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0",
+  "shape": [
+    16,
+    3,
+    336,
+    512
+  ],
+  "rgb_sha256": "9e48d5093596b93b997ed44b827911808ce7ed3537dc68b04645be52fadd90f8",
+  "speedup": 1.9026130755511064
+}
