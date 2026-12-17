@@ -442,11 +442,14 @@ def long_sequences(dataset, filename, scene_count):
             and all(r["faster_auc3"] > r["loopmap_auc3"] for r in capped),
             "Full-budget camera results changed",
         )
+    return rows
 
 
 if __name__ == "__main__":
     print_balanced()
-    long_sequences("scannetppv2", "long_scannet.csv", 30)
-    long_sequences("tav2_wb", "long_tartanair.csv", 5)
+    scan = long_sequences("scannetppv2", "long_scannet.csv", 30)
+    tartan = long_sequences("tav2_wb", "long_tartanair.csv", 5)
+    speedup = report("Long combined", scan + tartan)
+    require(round(speedup, 2) == 1.53, "Long-sequence headline changed")
     print("Archived v0.3 results follow")
     audit()

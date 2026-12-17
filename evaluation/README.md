@@ -38,7 +38,7 @@ The largest camera drop occurred on a 64-view OldScandinavia draw (92.87 → 85.
 
 ## Long sequences
 
-Both tables compare **Accelerated LoopMap (Balanced) → Faster LoopMap** with ASAP3R active in the official baseline.
+Both tables compare **Accelerated LoopMap (Balanced) → Faster LoopMap** with ASAP3R active in the official baseline. Across all 104 pairs at 100, 128 and 256 views, total inference time fell by a factor of **1.53×**. This pools 90 ScanNet++ pairs and 14 TartanAir pairs.
 
 ### ScanNet++ v2
 

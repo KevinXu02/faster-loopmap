@@ -1,8 +1,8 @@
 # Faster LoopMap
 
-**2.15× faster than LoopMap’s official accelerated version** on MapAnything at 8–64 views.
+> **News · Dec 17, 2026** — Faster LoopMap v0.4 now supports [**Meta’s accelerated LoopMap**](https://github.com/facebookresearch/loopmap/tree/08f4522114d45e253822280084aba8336fad9a29#acceleration--memory-presets). On top of its default Balanced mode, we measured **2.15× speedup at 8–64 views** on MapAnything and [**1.53× at 100–256 views**](evaluation/README.md#long-sequences) on ScanNet++ and TartanAir combined.
 
-Every row uses [**LoopMap Accelerated (Balanced)**](https://github.com/facebookresearch/loopmap/tree/08f4522114d45e253822280084aba8336fad9a29#acceleration--memory-presets) as the baseline. It already uses fused Triton kernels, INT8 weights and ASAP3R for long sequences.
+Every row compares against **LoopMap Accelerated (Balanced)**, which already uses fused Triton kernels, INT8 weights and ASAP3R for long sequences.
 
 [Blog](https://kevinxu02.github.io/blog/faster-loopmap/) · [3D viewer](https://kevinxu02.github.io/blog/faster-loopmap/#gallery) · [Evaluation](evaluation/README.md) · [LoopMap paper](https://arxiv.org/abs/2612.10865)
 
