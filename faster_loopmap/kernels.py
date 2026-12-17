@@ -1,23 +1,18 @@
-"""BF16 attention and FP32 residual kernels for the 16 × 64 LoopMap heads."""
+"""BF16 cross-view attention kernels for the 16 × 64 LoopMap heads."""
 
 import torch
 import triton
 import triton.language as tl
 
 
-# Cache one kernel per RoPE mode across view counts and image sizes.
-@triton.jit(do_not_specialize=["N", "PATCHES"])
-def _norm_rope(
+@triton.jit
+def _normalize(
     QKV,
     OUT,
     QW,
     QB,
     KW,
     KB,
-    SIN,
-    COS,
-    N,
-    PATCHES,
     EPS: tl.constexpr,
 ):
     row = tl.program_id(0).to(tl.int64)
@@ -41,21 +36,12 @@ def _norm_rope(
         b0, b1 = tl.load(QB + d), tl.load(QB + d + 32)
     x = (a * inv[:, None]) * w0[None, :] + b0[None, :]
     y = (b * inv[:, None]) * w1[None, :] + b1[None, :]
-    if SIN is not None:
-        # LoopMap tiles the same phase over the two half-heads.
-        pos = row % N - (N - PATCHES)
-        idx = pos * 64 + d
-        sin = tl.load(SIN + idx, mask=pos >= 0, other=0.0).to(tl.float32)
-        cos = tl.load(COS + idx, mask=pos >= 0, other=1.0).to(tl.float32)
-        u = x * cos[None, :] - y * sin[None, :]
-        y = y * cos[None, :] + x * sin[None, :]
-        x = u
     dst = OUT + (row * 2 + is_key) * 1024 + offsets
     tl.store(dst, x)
     tl.store(dst + 32, y)
 
 
-def project_qk(qkv, module, rope):
+def project_qk(qkv, module):
     b, n, width = qkv.shape
     if not (
         qkv.is_cuda
@@ -66,54 +52,20 @@ def project_qk(qkv, module, rope):
         and module.q_norm.eps == module.k_norm.eps
     ):
         raise ValueError("Fused path requires LoopMap BF16 CUDA QKV and 16x64 heads")
-    patches = 0
-    sin = cos = None
-    if rope is not None:
-        sin, cos = rope
-        patches = sin.size(0)
-        if not (
-            sin.shape == cos.shape == (patches, 64)
-            and patches <= n
-            and sin.is_contiguous()
-            and cos.is_contiguous()
-        ):
-            raise ValueError("Expected LoopMap patch RoPE")
     qk = qkv.new_empty((b, n, 2, 16, 64))
     with torch.cuda.device(qkv.device):
-        _norm_rope[(b * n, 2)](
+        _normalize[(b * n, 2)](
             qkv,
             qk,
             module.q_norm.weight,
             module.q_norm.bias,
             module.k_norm.weight,
             module.k_norm.bias,
-            sin,
-            cos,
-            n,
-            patches,
             module.q_norm.eps,
             num_warps=2,
         )
     q, k = qk.transpose(1, 3).unbind(2)
     return q, k, qkv.view(b, n, 3, 16, 64)[:, :, 2].transpose(1, 2)
-
-
-@triton.jit
-def _scaled_add(X, UPDATE, SCALE, OUT):
-    col = tl.arange(0, 1024)
-    off = tl.program_id(0).to(tl.int64) * 1024 + col
-    x = tl.load(X + off)
-    update = tl.load(UPDATE + off).to(tl.float32)
-    weight = tl.load(SCALE + col).to(tl.float32)
-    tl.store(OUT + off, tl.fma(update, weight, x))
-
-
-def scaled_add(x, update, scale):
-    if not (x.is_contiguous() and x.dtype == torch.float32):
-        return torch.addcmul(x, update, scale)
-    out = torch.empty_like(x)
-    _scaled_add[(x.numel() // 1024,)](x, update.contiguous(), scale, out, num_warps=4)
-    return out
 
 
 _DYNAMIC = ["N", "P", "S", "NS", "C"]

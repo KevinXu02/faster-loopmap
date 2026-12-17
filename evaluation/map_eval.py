@@ -148,11 +148,15 @@ class Adapter(torch.nn.Module):
         images = torch.cat([v["img"] for v in views])
         names = [v["instance"][0] for v in views]
         rgb_hash = hashlib.sha256(images.cpu().contiguous().numpy()).hexdigest()
+        self.mapper.model._accelerated_session.reset()
         torch.cuda.synchronize()
+        before = torch.cuda.memory_allocated()
+        torch.cuda.reset_peak_memory_stats()
         start = time.perf_counter()
         loop = self.mapper.loop(images, max_steps=32)
         torch.cuda.synchronize()
         seconds = time.perf_counter() - start
+        peak = torch.cuda.max_memory_allocated()
         self.rows.append(
             {
                 "scene": views[0]["label"][0],
@@ -160,6 +164,14 @@ class Adapter(torch.nn.Module):
                 "images": names,
                 "iterations": loop.executed_steps,
                 "seconds": seconds,
+                "evaluator_peak_gib": peak / 2**30,
+                "peak_gib": (
+                    peak
+                    - before
+                    + self.mapper.resident_bytes
+                    + images.numel() * images.element_size()
+                )
+                / 2**30,
             }
         )
         r = loop.primary
@@ -236,7 +248,7 @@ def main():
     p.add_argument(
         "--views",
         type=int,
-        choices=(16, 24, 32, 50, 100),
+        choices=(8, 16, 24, 32, 50, 64, 100),
         default=16,
         help="Score mode only",
     )
@@ -264,11 +276,15 @@ def main():
         prepare(loader(output, 100, 1)[1], output, ds)
         return
 
+    torch.cuda.init()
+    before = torch.cuda.memory_allocated()
     original = LoopMapper.from_checkpoint(args.checkpoint)
+    resident_bytes = torch.cuda.memory_allocated() - before
     if not _supported(original.model, original.device):
         raise RuntimeError("Accelerated path unavailable")
     results = {}
     for name, mapper in [("loopmap", original), ("faster", Faster(original.model))]:
+        mapper.resident_bytes = resident_bytes
         cfg, batches = loader(output / name, args.views, args.draws)
         results[name] = measure(cfg, ds, batches, mapper)
     pairs = []

@@ -1,39 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="540" height="340" viewBox="0 0 540 340" font-family="Arial, Helvetica, sans-serif">
-<title>First-call speedup</title>
-<rect x="1" y="1" width="538" height="338" rx="17" fill="#ffffff" stroke="#dbe3ed" stroke-width="2"/>
-<text x="25.00" y="40.00" text-anchor="start" font-size="24" font-weight="700" fill="#172338">First-call speedup</text>
-<text x="25.00" y="66.00" text-anchor="start" font-size="15" font-weight="400" fill="#485972">Faster LoopMap vs. LoopMap · H200 · No warmup</text>
-<path d="M65 268.0 L516 268.0" stroke="#dbe3ed"/>
-<text x="54.00" y="273.00" text-anchor="end" font-size="14" font-weight="400" fill="#485972">1.8×</text>
-<path d="M65 231.8 L516 231.8" stroke="#dbe3ed"/>
-<text x="54.00" y="236.80" text-anchor="end" font-size="14" font-weight="400" fill="#485972">2.0×</text>
-<path d="M65 195.59999999999997 L516 195.59999999999997" stroke="#dbe3ed"/>
-<text x="54.00" y="200.60" text-anchor="end" font-size="14" font-weight="400" fill="#485972">2.2×</text>
-<path d="M65 159.40000000000003 L516 159.40000000000003" stroke="#dbe3ed"/>
-<text x="54.00" y="164.40" text-anchor="end" font-size="14" font-weight="400" fill="#485972">2.4×</text>
-<path d="M65 123.19999999999999 L516 123.19999999999999" stroke="#dbe3ed"/>
-<text x="54.00" y="128.20" text-anchor="end" font-size="14" font-weight="400" fill="#485972">2.6×</text>
-<polyline points="78.00,226.94 118.40,215.53 158.80,197.06 249.70,152.82 320.40,188.17 401.20,136.36 502.20,149.14" stroke="#2157d5" stroke-width="3.6" fill="none" stroke-linejoin="round"/>
-<circle cx="78.0" cy="226.94033399085237" r="5.5" fill="#ffffff" stroke="#2157d5" stroke-width="3"/>
-<text x="78.00" y="290.00" text-anchor="middle" font-size="15" font-weight="500" fill="#485972">16</text>
-<text x="78.00" y="212.94" text-anchor="middle" font-size="14" font-weight="700" fill="#2157d5">2.03×</text>
-<circle cx="118.4" cy="215.52621854631684" r="5.5" fill="#ffffff" stroke="#2157d5" stroke-width="3"/>
-<text x="118.40" y="290.00" text-anchor="middle" font-size="15" font-weight="500" fill="#485972">24</text>
-<text x="118.40" y="241.53" text-anchor="middle" font-size="14" font-weight="700" fill="#2157d5">2.09×</text>
-<circle cx="158.8" cy="197.06356549104413" r="5.5" fill="#ffffff" stroke="#2157d5" stroke-width="3"/>
-<text x="158.80" y="290.00" text-anchor="middle" font-size="15" font-weight="500" fill="#485972">32</text>
-<text x="158.80" y="183.06" text-anchor="middle" font-size="14" font-weight="700" fill="#2157d5">2.19×</text>
-<circle cx="249.7" cy="152.82197198099885" r="5.5" fill="#ffffff" stroke="#2157d5" stroke-width="3"/>
-<text x="249.70" y="290.00" text-anchor="middle" font-size="15" font-weight="500" fill="#485972">50</text>
-<text x="249.70" y="138.82" text-anchor="middle" font-size="14" font-weight="700" fill="#2157d5">2.44×</text>
-<circle cx="320.4" cy="188.17343022624434" r="5.5" fill="#ffffff" stroke="#2157d5" stroke-width="3"/>
-<text x="320.40" y="290.00" text-anchor="middle" font-size="15" font-weight="500" fill="#485972">64</text>
-<text x="320.40" y="214.17" text-anchor="middle" font-size="14" font-weight="700" fill="#2157d5">2.24×</text>
-<circle cx="401.2" cy="136.36177303124677" r="5.5" fill="#ffffff" stroke="#2157d5" stroke-width="3"/>
-<text x="401.20" y="290.00" text-anchor="middle" font-size="15" font-weight="500" fill="#485972">80</text>
-<text x="401.20" y="122.36" text-anchor="middle" font-size="14" font-weight="700" fill="#2157d5">2.53×</text>
-<circle cx="502.2" cy="149.14321185863832" r="5.5" fill="#ffffff" stroke="#2157d5" stroke-width="3"/>
-<text x="502.20" y="290.00" text-anchor="middle" font-size="15" font-weight="500" fill="#485972">100</text>
-<text x="502.20" y="175.14" text-anchor="middle" font-size="14" font-weight="700" fill="#2157d5">2.46×</text>
-<text x="285.00" y="319.00" text-anchor="middle" font-size="16" font-weight="600" fill="#172338">Input views</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="340" viewBox="0 0 540 340" font-family="Arial, Helvetica, sans-serif"><title>Inference speedup</title>
+<rect x="1" y="1" width="538" height="338" rx="17" fill="#ffffff" stroke="#dae3ee" stroke-width="2"/>
+<text x="25.0" y="41.0" text-anchor="start" font-size="25" font-weight="700" fill="#142339">Inference speedup</text>
+<text x="25.0" y="68.0" text-anchor="start" font-size="16" font-weight="400" fill="#485972">vs. accelerated LoopMap (Balanced) · RTX PRO 6000</text>
+<path d="M65 267.0 H516" stroke="#dae3ee" stroke-width="1.5"/>
+<text x="54.0" y="272.0" text-anchor="end" font-size="15" font-weight="400" fill="#485972">1.0×</text>
+<path d="M65 215.7 H516" stroke="#dae3ee" stroke-width="1.5"/>
+<text x="54.0" y="220.7" text-anchor="end" font-size="15" font-weight="400" fill="#485972">1.5×</text>
+<path d="M65 164.3 H516" stroke="#dae3ee" stroke-width="1.5"/>
+<text x="54.0" y="169.3" text-anchor="end" font-size="15" font-weight="400" fill="#485972">2.0×</text>
+<path d="M65 113.0 H516" stroke="#dae3ee" stroke-width="1.5"/>
+<text x="54.0" y="118.0" text-anchor="end" font-size="15" font-weight="400" fill="#485972">2.5×</text>
+<polyline points="78.0,225.2 138.4,215.5 198.8,207.5 259.2,150.5 395.1,127.5 500.8,134.7" fill="none" stroke="#2155d6" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="78.0" cy="225.2" r="5.5" fill="#2155d6" stroke="#ffffff" stroke-width="2"/>
+<text x="78.0" y="212.2" text-anchor="middle" font-size="16" font-weight="700" fill="#2155d6">1.41×</text>
+<text x="78.0" y="292.0" text-anchor="middle" font-size="16" font-weight="400" fill="#485972">8</text>
+<circle cx="138.4" cy="215.5" r="5.5" fill="#2155d6" stroke="#ffffff" stroke-width="2"/>
+<text x="138.4" y="202.5" text-anchor="middle" font-size="16" font-weight="700" fill="#2155d6">1.50×</text>
+<text x="138.4" y="292.0" text-anchor="middle" font-size="16" font-weight="400" fill="#485972">16</text>
+<circle cx="198.8" cy="207.5" r="5.5" fill="#2155d6" stroke="#ffffff" stroke-width="2"/>
+<text x="198.8" y="194.5" text-anchor="middle" font-size="16" font-weight="700" fill="#2155d6">1.58×</text>
+<text x="198.8" y="292.0" text-anchor="middle" font-size="16" font-weight="400" fill="#485972">24</text>
+<circle cx="259.2" cy="150.5" r="5.5" fill="#2155d6" stroke="#ffffff" stroke-width="2"/>
+<text x="259.2" y="137.5" text-anchor="middle" font-size="16" font-weight="700" fill="#2155d6">2.13×</text>
+<text x="259.2" y="292.0" text-anchor="middle" font-size="16" font-weight="400" fill="#485972">32</text>
+<circle cx="395.1" cy="127.5" r="5.5" fill="#2155d6" stroke="#ffffff" stroke-width="2"/>
+<text x="395.1" y="114.5" text-anchor="middle" font-size="16" font-weight="700" fill="#2155d6">2.36×</text>
+<text x="395.1" y="292.0" text-anchor="middle" font-size="16" font-weight="400" fill="#485972">50</text>
+<circle cx="500.8" cy="134.7" r="5.5" fill="#2155d6" stroke="#ffffff" stroke-width="2"/>
+<text x="500.8" y="121.7" text-anchor="middle" font-size="16" font-weight="700" fill="#2155d6">2.29×</text>
+<text x="500.8" y="292.0" text-anchor="middle" font-size="16" font-weight="400" fill="#485972">64</text>
+<text x="286.0" y="322.0" text-anchor="middle" font-size="16" font-weight="600" fill="#142339">Views</text>
 </svg>

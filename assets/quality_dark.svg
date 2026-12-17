@@ -1,25 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="540" height="340" viewBox="0 0 540 340" font-family="Arial, Helvetica, sans-serif">
-<title>Reconstruction quality</title>
-<rect x="1" y="1" width="538" height="338" rx="17" fill="#0d1117" stroke="#303b4a" stroke-width="2"/>
-<text x="25.00" y="40.00" text-anchor="start" font-size="24" font-weight="700" fill="#f0f6fc">Reconstruction quality</text>
-<text x="25.00" y="66.00" text-anchor="start" font-size="15" font-weight="400" fill="#b6c2d0">MapAnything · 16–100 views · H200</text>
-<rect x="25" y="86" width="14.00" height="14" fill="#93a1b5" rx="3"/>
-<text x="46.00" y="99.00" text-anchor="start" font-size="15" font-weight="600" fill="#f0f6fc">LoopMap</text>
-<rect x="148" y="86" width="14.00" height="14" fill="#72acff" rx="3"/>
-<text x="169.00" y="99.00" text-anchor="start" font-size="15" font-weight="600" fill="#f0f6fc">Faster LoopMap</text>
-<text x="25.00" y="129.00" text-anchor="start" font-size="16" font-weight="600" fill="#f0f6fc">Camera AUC@5 ↑</text>
-<rect x="25" y="137" width="384.90" height="12" fill="#93a1b5" rx="3"/>
-<text x="514.00" y="149.00" text-anchor="end" font-size="16" font-weight="700" fill="#b6c2d0">95.27</text>
-<rect x="25" y="156" width="385.11" height="12" fill="#72acff" rx="3"/>
-<text x="514.00" y="168.00" text-anchor="end" font-size="16" font-weight="700" fill="#72acff">95.32</text>
-<text x="25.00" y="199.00" text-anchor="start" font-size="16" font-weight="600" fill="#f0f6fc">Depth AbsRel ↓</text>
-<rect x="25" y="207" width="223.35" height="12" fill="#93a1b5" rx="3"/>
-<text x="514.00" y="219.00" text-anchor="end" font-size="16" font-weight="700" fill="#b6c2d0">2.76%</text>
-<rect x="25" y="226" width="213.32" height="12" fill="#72acff" rx="3"/>
-<text x="514.00" y="238.00" text-anchor="end" font-size="16" font-weight="700" fill="#72acff">2.64%</text>
-<text x="25.00" y="269.00" text-anchor="start" font-size="16" font-weight="600" fill="#f0f6fc">3D point AbsRel ↓</text>
-<rect x="25" y="277" width="362.15" height="12" fill="#93a1b5" rx="3"/>
-<text x="514.00" y="289.00" text-anchor="end" font-size="16" font-weight="700" fill="#b6c2d0">4.48%</text>
-<rect x="25" y="296" width="333.14" height="12" fill="#72acff" rx="3"/>
-<text x="514.00" y="308.00" text-anchor="end" font-size="16" font-weight="700" fill="#72acff">4.12%</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="340" viewBox="0 0 540 340" font-family="Arial, Helvetica, sans-serif"><title>Reconstruction quality</title>
+<rect x="1" y="1" width="538" height="338" rx="17" fill="#0d1117" stroke="#354459" stroke-width="2"/>
+<text x="25.0" y="41.0" text-anchor="start" font-size="25" font-weight="700" fill="#f0f6fc">Reconstruction quality</text>
+<text x="25.0" y="68.0" text-anchor="start" font-size="16" font-weight="400" fill="#b5c4d4">MapAnything · 8–64 views · 48 scenes</text>
+<rect x="25" y="90" width="14" height="14" fill="#99a6b8" rx="3"/>
+<text x="46.0" y="103.0" text-anchor="start" font-size="16" font-weight="500" fill="#f0f6fc">Accelerated LoopMap</text>
+<rect x="240" y="90" width="14" height="14" fill="#76aaff" rx="3"/>
+<text x="261.0" y="103.0" text-anchor="start" font-size="16" font-weight="500" fill="#f0f6fc">Faster LoopMap</text>
+<text x="25.0" y="153.0" text-anchor="start" font-size="16" font-weight="600" fill="#f0f6fc">Camera AUC@5 ↑</text>
+<rect x="191" y="131" width="222.2" height="14" fill="#99a6b8" rx="3"/>
+<text x="515.0" y="144.0" text-anchor="end" font-size="16" font-weight="600" fill="#99a6b8">94.946</text>
+<rect x="191" y="152" width="222.3" height="14" fill="#76aaff" rx="3"/>
+<text x="515.0" y="165.0" text-anchor="end" font-size="16" font-weight="600" fill="#76aaff">94.981</text>
+<text x="25.0" y="220.0" text-anchor="start" font-size="16" font-weight="600" fill="#f0f6fc">Depth AbsRel ↓</text>
+<rect x="191" y="198" width="130.7" height="14" fill="#99a6b8" rx="3"/>
+<text x="515.0" y="211.0" text-anchor="end" font-size="16" font-weight="600" fill="#99a6b8">2.794%</text>
+<rect x="191" y="219" width="130.3" height="14" fill="#76aaff" rx="3"/>
+<text x="515.0" y="232.0" text-anchor="end" font-size="16" font-weight="600" fill="#76aaff">2.784%</text>
+<text x="25.0" y="287.0" text-anchor="start" font-size="16" font-weight="600" fill="#f0f6fc">3D point AbsRel ↓</text>
+<rect x="191" y="265" width="209.6" height="14" fill="#99a6b8" rx="3"/>
+<text x="515.0" y="278.0" text-anchor="end" font-size="16" font-weight="600" fill="#99a6b8">4.478%</text>
+<rect x="191" y="286" width="205.5" height="14" fill="#76aaff" rx="3"/>
+<text x="515.0" y="299.0" text-anchor="end" font-size="16" font-weight="600" fill="#76aaff">4.391%</text>
 </svg>

@@ -1,4 +1,4 @@
-"""The accelerated LoopMapper and its official single-sequence API."""
+"""Single-GPU camera stopping on top of the official Balanced schedule."""
 
 from __future__ import annotations
 
@@ -7,9 +7,20 @@ import math
 from collections.abc import Sequence
 
 import torch
-from loopmap import AdaptiveStoppingConfig, LoopMap, LoopResult, LoopState
-from loopmap import LoopMapper as BaseMapper
+from loopmap import (
+    AcceleratedInference,
+    AccelerateOptions,
+    AdaptiveStoppingConfig,
+    LoopMap,
+    LoopResult,
+    LoopState,
+    MemoryOptions,
+)
+from loopmap import (
+    LoopMapper as BaseMapper,
+)
 from loopmap.inference import StoppingOptions, _stopping_config, _validate_images
+from loopmap.models.accelerated.schedule import default_memory_for_accelerated
 from loopmap.models.adaptive_stopping import latent_stopping_signal
 from torch import Tensor
 
@@ -17,40 +28,52 @@ from .cameras import decode, may_exit
 
 
 def _supported(model, device):
-    if (
-        device.type != "cuda"
-        or torch.version.cuda is None
-        or type(model) is not LoopMap
-        or model.training
-        or model.memory_efficient_inference is not None
-        or model.sequence_parallel_inference is not None
-        or (model.patch_size, model.embed_dim, model.patch_token_start)
-        != (16, 1024, 17)
-        or model.camera_token.dtype != torch.float32
-        or model.aggregator.depth != 24
-        or model.aggregator.cached_layer_indices != {4, 11, 17, 23}
-        or tuple(
+    """Leave custom schedules and incompatible checkpoints to upstream."""
+    acc = getattr(model, "accelerated_inference", None)
+    return (
+        device.type == "cuda"
+        and torch.version.cuda is not None
+        and type(model) is LoopMap
+        and not model.training
+        and model.sequence_parallel_inference is None
+        and acc == AcceleratedInference.from_preset("balanced")
+        and model.memory_efficient_inference == default_memory_for_accelerated(acc)
+        and (model.patch_size, model.embed_dim, model.patch_token_start)
+        == (16, 1024, 17)
+        and model.aggregator.depth == 24
+        and model.aggregator.cached_layer_indices == {4, 11, 17, 23}
+        and tuple(
             i
             for i, kind in enumerate(model.aggregator.inter_frame_attention_types)
             if kind == "register"
         )
-        != (2, 6, 9, 14, 20)
-        or model.aggregator.frame_blocks[0].attn.num_heads != 16
-        or torch.cuda.get_device_capability(device)[0] < 8
-        or not hasattr(torch.backends.cuda, "is_flash_attention_available")
-        or not torch.backends.cuda.is_flash_attention_available()
-        or not hasattr(torch.ops.aten, "_scaled_dot_product_flash_attention")
-    ):
-        return False
-    try:
-        import triton
-    except ImportError:
-        return False
-    return "do_not_specialize_on_alignment" in inspect.signature(triton.jit).parameters
+        == (2, 6, 9, 14, 20)
+        and model.aggregator.frame_blocks[0].attn.num_heads == 16
+    )
+
+
+def _can_sample():
+    import triton
+
+    return (
+        hasattr(torch.backends.cuda, "is_flash_attention_available")
+        and torch.backends.cuda.is_flash_attention_available()
+        and hasattr(torch.ops.aten, "_scaled_dot_product_flash_attention")
+        and "do_not_specialize_on_alignment" in inspect.signature(triton.jit).parameters
+    )
+
+
+def _sample_middle(views, tokens_per_view, dense_token_threshold):
+    return views > 24 and views * tokens_per_view <= dense_token_threshold
+
+
+def _skip_clustering(views, tokens_per_view, dense_token_threshold):
+    # Keep the native sparse schedule below the long-sequence evaluation range.
+    return views >= 100 and views * tokens_per_view > dense_token_threshold
 
 
 class LoopMapper(BaseMapper):
-    """Accelerate the standard checkpoint. Preserve upstream advanced modes."""
+    """Use camera stability and selective sampling with Balanced inference."""
 
     @torch.inference_mode()
     def loop(
@@ -60,16 +83,20 @@ class LoopMapper(BaseMapper):
         max_steps: int | None = None,
         decode_steps: Sequence[int] | None = None,
         adaptive_stopping: StoppingOptions | None = None,
+        accelerate: AccelerateOptions | None = None,
+        memory_efficient: MemoryOptions | None = None,
         resume: LoopState | None = None,
         return_state: bool = False,
         sequence_parallel: bool = False,
     ) -> LoopResult:
-        """Run adaptive refinement, or exactly max_steps with adaptive_stopping=False."""
+        """Preserve upstream overrides, intermediate decoding and continuation."""
         if (
             resume is None
             and not return_state
             and not sequence_parallel
             and not decode_steps
+            and accelerate is None
+            and memory_efficient is None
             and _supported(self.model, self.device)
         ):
             config = _stopping_config(adaptive_stopping, max_steps)
@@ -81,80 +108,84 @@ class LoopMapper(BaseMapper):
                 and len(images) > 1
                 and images.dtype == torch.float32
             ):
-                return self._reconstruct(images, config)
+                with (
+                    torch.cuda.device(self.device),
+                    torch.autocast("cuda", enabled=False),
+                ):
+                    return self._reconstruct(images, config)
 
         return super().loop(
             images,
             max_steps=max_steps,
             decode_steps=decode_steps,
             adaptive_stopping=adaptive_stopping,
+            accelerate=accelerate,
+            memory_efficient=memory_efficient,
             resume=resume,
             return_state=return_state,
             sequence_parallel=sequence_parallel,
         )
 
     def _reconstruct(self, images, config):
-        from torch.nn.attention import SDPBackend, sdpa_kernel
-
-        from .attention import aggregate, sparse_attention
-
         model = self.model
-        batch = images.to(self.device, non_blocking=True).unsqueeze(0)
-        size = batch.shape[-2:]
-        grid = tuple(d // model.patch_size for d in size)
+        x = images.to(self.device, non_blocking=True).unsqueeze(0)
+        size = x.shape[-2:]
+        replay = model.initialize_latent_state(x)
         start = model.patch_token_start
-        sparse = sparse_attention(len(images), start, grid)
-        backends = [
-            SDPBackend.FLASH_ATTENTION,
-            SDPBackend.EFFICIENT_ATTENTION,
-            SDPBackend.MATH,
-        ]
+        route = (
+            len(images),
+            replay.original_tokens.shape[2],
+            model.accelerated_inference.dense_token_threshold,
+        )
+        middle = _sample_middle(*route)
+        skip = _skip_clustering(*route)
+        sampled = None
+        if (middle or skip) and _can_sample():
+            from .attention import sampled_refinement
+
+            sampled = sampled_refinement(
+                model, replay.original_tokens, size, x.device, skip_clustering=skip
+            )
+        reserve_final = sampled is not None and middle
+
+        latent = None
         signals, cameras = [], []
         stopped = False
-        latent = None
-        with (
-            torch.cuda.device(batch.device),
-            sdpa_kernel(backends),
-            torch.autocast("cuda", enabled=False),
-        ):
-            original = model.initialize_latent_state(batch).original_tokens
-            rope = model.aggregator.patch_rope(grid, batch.device)
-            for step in range(1, config.max_steps + 1):
-                # A stop decision reserves the next iteration for full attention.
-                final = stopped or step == config.max_steps
-                tokens = (
-                    original
-                    if latent is None
-                    else model._fuse_tokens(original.float(), latent.float())
+        for step in range(1, config.max_steps + 1):
+            final = stopped or step == config.max_steps
+            # Dense middle iterations only retain camera tokens. Long sequences
+            # can decode depth immediately on the iteration that triggers a stop.
+            middle_step = reserve_final and not final and step > 1
+            retain = "camera" if step >= 3 else "none"
+            if final or (config.cutoff > 0 and step > 1 and not middle_step):
+                retain = "dense"
+            if sampled is not None and (skip or middle_step):
+                outputs, update = sampled(latent, retain)
+            else:
+                outputs, _, update = model.refine_latent_once(
+                    x, replay, latent, retained_outputs=retain
                 )
-                with torch.autocast("cuda", dtype=torch.bfloat16, cache_enabled=False):
-                    outputs = aggregate(
-                        model.aggregator,
-                        tokens,
-                        rope,
-                        None if step == 1 or final else sparse,
-                        final=final,
-                    )
-                del tokens
-                updated = outputs[-1][..., model.embed_dim :]
-                if latent is not None:
-                    signal = latent_stopping_signal(latent, updated, start).item()
-                    if not math.isfinite(signal):
-                        raise ValueError("Nonfinite latent residual")
-                    signals.append(signal)
-                if final:
-                    del latent, updated
-                    last, depth = model.decode_refinement(batch, outputs, start)
-                    cameras.append(last)
-                    del outputs
-                    result = decode(cameras, depth, step)
-                    return LoopResult({step: result}, step, stopped, step, signals)
-
-                latent = updated
-                if step >= 3:
+            if latent is not None:
+                signal = latent_stopping_signal(
+                    latent, update, start, compute_device=x.device, accelerated=True
+                ).item()
+                if not math.isfinite(signal):
+                    raise ValueError("Nonfinite latent residual")
+                signals.append(signal)
+            latent = update
+            if step >= 3 or final:
+                cameras.append(model.camera_head(outputs, patch_token_start=start))
+            if config.cutoff and not final and signals:
+                stopped = signals[-1] < config.cutoff or may_exit(
+                    cameras, size, signals
+                )
+            if final or (stopped and not reserve_final):
+                if not cameras:  # Latent stop at iteration two.
                     cameras.append(model.camera_head(outputs, patch_token_start=start))
-                del outputs
-                if config.cutoff > 0 and signals:
-                    stopped = signals[-1] < config.cutoff or may_exit(
-                        cameras, size, signals
-                    )
+                depth = model.dense_head(
+                    outputs, images=x, patch_token_start=start
+                ).squeeze(-1)
+                del outputs, latent, update, replay, sampled, x
+                scene = decode(cameras, depth, step)
+                return LoopResult({step: scene}, step, stopped, step, signals)
+            del outputs

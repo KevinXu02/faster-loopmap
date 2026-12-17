@@ -1,37 +1,47 @@
 # Faster LoopMap
 
-A single-GPU inference package for [LoopMap](https://github.com/facebookresearch/loopmap). It uses the original weights and returns LoopMap’s cameras, depth maps and 3D points.
+**2.15× faster than LoopMap’s official accelerated version** on MapAnything at 8–64 views.
 
-[Method and results](https://kevinxu02.github.io/blog/faster-loopmap/) · [Interactive reconstructions](https://kevinxu02.github.io/blog/faster-loopmap/#gallery) · [Original paper](https://arxiv.org/abs/2612.10865)
+Every row uses [**LoopMap Accelerated (Balanced)**](https://github.com/facebookresearch/loopmap/tree/08f4522114d45e253822280084aba8336fad9a29#acceleration--memory-presets) as the baseline. It already uses fused Triton kernels, INT8 weights and ASAP3R for long sequences.
+
+[Blog](https://kevinxu02.github.io/blog/faster-loopmap/) · [3D viewer](https://kevinxu02.github.io/blog/faster-loopmap/#gallery) · [Evaluation](evaluation/README.md) · [LoopMap paper](https://arxiv.org/abs/2612.10865)
+
+| Views | Benchmark | Speedup vs. accelerated LoopMap ↑ | Camera change ↑ | Depth AbsRel change ↓ |
+|---|---|---:|---:|---:|
+| 8–24 | MapAnything | **1.54×** | +0.03 AUC@5 | +0.001 pp |
+| 32–64 | MapAnything | **2.29×** | +0.04 AUC@5 | -0.020 pp |
+| 100–256 | ScanNet++ v2 | **1.64×** | +0.45 AUC@3 | -0.001 pp |
+| 100–256 | TartanAir v2 WB | **1.22×** | +0.30 AUC@3 | +0.079 pp |
+
+Warm inference on an RTX PRO 6000. Depth changes are in percentage points. The [long-sequence results](evaluation/README.md#long-sequences) use the pre-integration prototype.
+
+<details>
+<summary>MapAnything speed and quality vs. accelerated LoopMap</summary>
 
 <p align="center">
-  <a href="https://kevinxu02.github.io/blog/faster-loopmap/#scaling"><picture>
+  <a href="evaluation/README.md"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/speedup_dark.svg">
-    <img src="assets/speedup.svg" width="49%" alt="H200 first-call speedup was 2.03× at 16 views and 2.46× at 100 views.">
+    <img src="assets/speedup.svg" width="49%" alt="Speedup over accelerated LoopMap was 1.41× at 8 views and 2.29× at 64 views.">
   </picture></a>
-  <a href="https://kevinxu02.github.io/blog/faster-loopmap/#quality"><picture>
+  <a href="evaluation/README.md"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/quality_dark.svg">
-    <img src="assets/quality.svg" width="49%" alt="MapAnything camera AUC@5 changes from 95.27 to 95.32, depth error from 2.76% to 2.64%, and 3D point error from 4.48% to 4.12%.">
+    <img src="assets/quality.svg" width="49%" alt="From accelerated LoopMap to Faster LoopMap, MapAnything AUC@5 went from 94.946 to 94.981, depth error from 2.794% to 2.784% and point error from 4.478% to 4.391%.">
   </picture></a>
 </p>
 
-[Evaluation README](evaluation/README.md)
+</details>
 
 ## Install
 
-Use Python 3.10+ and Git. Install [PyTorch](https://pytorch.org/get-started/locally/) for your GPU first. From this checkout, run
+Install [PyTorch](https://pytorch.org/get-started/locally/) for your GPU, then run this from the checkout with Python 3.10+ and Git.
 
 ```bash
 python -m pip install .
 ```
 
-The accelerated path uses Linux, a BF16-capable NVIDIA GPU (Ampere or newer), PyTorch's built-in FlashAttention and a compatible Triton. We tested Python 3.12, PyTorch 2.11.0+cu128 and Triton 3.6.0. Keep the Triton cache on persistent storage to reuse compiled kernels across processes.
-
-Request access to [facebook/loopmap](https://huggingface.co/facebook/loopmap) and sign in with `hf auth login`. To use a local checkpoint, download `model.safetensors` from the same repository.
+The fast path uses Linux, a BF16-capable NVIDIA GPU (Ampere or newer), FlashAttention and Triton. Installation pins [LoopMap](https://github.com/facebookresearch/loopmap/tree/08f4522114d45e253822280084aba8336fad9a29). Request access to [facebook/loopmap](https://huggingface.co/facebook/loopmap) and sign in with `hf auth login`.
 
 ## Python
-
-Change the import in the [official quick start](https://github.com/facebookresearch/loopmap/tree/c9000a8307def5920f118fdb3dc70438f164d3f6#quick-start) to `faster_loopmap`.
 
 ```python
 from pathlib import Path
@@ -61,12 +71,22 @@ Use a directory of overlapping photos or a video. Add `--steps 8` for a fixed bu
 
 ## How it works
 
-The first and last iterations use full attention. In between, 55 cross-view heads retain every patch. The other heads sample about one patch in eight per view and correct the attention weights. Triton fuses several operations around attention and the residual updates.
+Camera poses often stabilize before the model’s internal features do. From iteration 5, we check camera stability alongside LoopMap’s stopping rule. We align and average stable camera predictions and decode depth once.
 
-From iteration 3 the model reads out camera predictions. It checks camera stability in iterations 5–31 alongside LoopMap's latent stopping rule. A stop decision reserves one final full iteration within the budget. The model decodes depth once and averages the latest consecutive camera predictions whose adjacent changes stay below the stability thresholds. This approximation can change predictions.
+- **Dense attention above 24 views.** In middle iterations, 55 focused heads keep every patch. The other heads sample one in eight.
+- **[ASAP3R](https://asap3r.github.io/) at 100+ views.** Nine global layers contain focused heads and keep clustering every iteration. The other ten skip clustering and sample patches across the sequence.
 
-Acceleration applies to the standard `LoopMapper.loop` call with multiple FP32 images and a budget of at least three iterations. Intermediate decoding, state continuation, custom stopping rules, memory-efficient mode, sequence parallelism and unsupported devices use upstream inference. The low-level `LoopMap` class is unchanged. Run one inference at a time per process.
+Balanced selects the attention mode based on resolution and view count. Other input sizes keep the official attention policy. Individual predictions can change.
+
+<details>
+<summary>Compatibility</summary>
+
+Use default settings with multiple FP32 images and at least three iterations. Per-call schedule overrides, nonstandard schedules, intermediate decoding, continuation, sequence parallelism and unsupported devices use upstream inference. Run one sequence at a time per mapper.
+
+We tested Python 3.12, PyTorch 2.11.0+cu128 and Triton 3.6.0. Keep the Triton cache on persistent storage to reuse compiled kernels across processes.
+
+</details>
 
 ## License
 
-For noncommercial research under the [FAIR Noncommercial Research License](LICENSE). This project builds on Meta’s [LoopMap implementation](https://github.com/facebookresearch/loopmap/tree/c9000a8307def5920f118fdb3dc70438f164d3f6). Model weights are distributed separately by Meta.
+For noncommercial research under the [FAIR Noncommercial Research License](LICENSE). This project builds on Meta’s [LoopMap implementation](https://github.com/facebookresearch/loopmap/tree/08f4522114d45e253822280084aba8336fad9a29). Model weights are distributed separately by Meta.

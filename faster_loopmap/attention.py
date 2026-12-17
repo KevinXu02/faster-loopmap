@@ -4,9 +4,11 @@ import math
 from functools import lru_cache
 
 import torch
+from loopmap.models.accelerated import fused_ops
+from loopmap.models.accelerated.schedule import _run_global_block_accelerated
 from torch.nn.functional import scaled_dot_product_attention as sdpa
 
-from .kernels import _finish, _pack, project_qk, scaled_add
+from .kernels import _finish, _pack, project_qk
 
 # Per-head top-20% oracle patch mass > 65% on living_room (4 iterations).
 # Computed solely from the living-room profile. Fixed across steps.
@@ -121,46 +123,137 @@ def sparse_attention(frames, special, grid_hw):
     return attend
 
 
-def _attention(module, x, rope, sparse, layer):
-    q, k, v = project_qk(module.qkv(x), module, rope)
-    y = sdpa(q, k, v) if sparse is None else sparse(q, k, v, layer)
-    return module.proj(y.transpose(1, 2).reshape_as(x))
-
-
-def _block(block, x, *, rope=None, sparse=None, layer=None, registers=False):
-    z = block.norm1(x)
-    if registers:
-        update = block.attn(z)
-    else:
-        update = _attention(block.attn, z, rope, sparse, layer)
+def _global(block, x, chunk, attend, layer):
+    z = fused_ops.layer_norm_to_bf16(x, block.norm1)
+    qkv = fused_ops.linear_bf16(z, block.attn.qkv)
     del z
-    x = scaled_add(x, update, block.ls1.gamma)
-    del update
-    return scaled_add(x, block.mlp(block.norm2(x)), block.ls2.gamma)
+    q, k, v = project_qk(qkv.unsqueeze(0), block.attn)
+    attended = attend(q, k, v, layer).transpose(1, 2).reshape_as(x)
+    del q, k, v, qkv
+    for i in range(0, len(x), chunk):
+        sl = slice(i, i + chunk)
+        fused_ops.finish_block_inplace(block, x[sl], attended[sl])
 
 
-def aggregate(agg, tokens, rope, sparse, *, final):
-    """Only the last iteration needs the intermediate depth features."""
-    _, views, n, dim = tokens.shape
-    start = agg.patch_token_start
-    cached = [None] * agg.depth
-    for i, (local, cross) in enumerate(
-        zip(agg.frame_blocks, agg.inter_frame_blocks, strict=True)
-    ):
-        frame = _block(local, tokens.view(views, n, dim), rope=rope).view_as(tokens)
-        del tokens
-        if agg.inter_frame_attention_types[i] == "global":
-            tokens = _block(
-                cross, frame.view(1, views * n, dim), sparse=sparse, layer=i
-            ).view_as(frame)
-        else:
-            special = frame[:, :, :start].reshape(1, views * start, dim)
-            updated = _block(cross, special, registers=True)
-            tokens = torch.cat(
-                (updated.view(1, views, start, dim), frame[:, :, start:]), dim=2
-            )
-            del special, updated
-        if i == agg.depth - 1 or (final and i in agg.cached_layer_indices):
-            cached[i] = torch.cat((frame, tokens), dim=-1)
-        del frame
-    return cached
+def _coverage_layout(layer, views, count, special, config, device):
+    """Draw one stratified grid over the concatenated patches, shared by heads."""
+    patches = count - special
+    total = views * patches
+    keep = min(
+        total, max(config.min_sampled_keys, round(config.budget * views * count))
+    )
+    generator = torch.Generator(device=device).manual_seed(1597 + layer)
+    offsets = torch.arange(keep, device=device) + torch.rand(
+        keep, device=device, generator=generator
+    )
+    ids = (offsets * (total / keep)).long().clamp_max_(total - 1)
+    # Translate patch numbers to frame-major indices, skipping each prefix.
+    ids += (ids // patches + 1) * special
+    prefix = torch.arange(views * count, device=device).view(views, count)[:, :special]
+    return torch.cat((prefix.flatten(), ids)), math.log(total / keep)
+
+
+def _coverage_attention(q, k, v, prefix, log_scale):
+    """Merge exact special keys and area-weighted patch keys for every query."""
+    flash = torch.ops.aten._scaled_dot_product_flash_attention
+    q, k, v = (t.unsqueeze(0) for t in (q, k, v))
+    a, sa = flash(q, k[:, :, :prefix], v[:, :, :prefix])[:2]
+    b, sb = flash(q, k[:, :, prefix:], v[:, :, prefix:])[:2]
+    weight = (sb - sa + log_scale).sigmoid().unsqueeze(-1)
+    out = torch.lerp(a, b, weight.to(a.dtype))
+    return out[0].transpose(0, 1).contiguous().flatten(1)
+
+
+def _coverage_block(block, x, chunk, prefix, indices, log_scale):
+    """Use Balanced's fused projections, residuals and MLP without clustering."""
+    n, channels = x.shape
+    heads = block.attn.num_heads
+    dim = channels // heads
+    q = x.new_empty((heads, n, dim), dtype=torch.bfloat16)
+    k, v = torch.empty_like(q), torch.empty_like(q)
+    for start in range(0, n, chunk):
+        z = fused_ops.layer_norm_to_bf16(x[start : start + chunk], block.norm1)
+        proj = fused_ops.linear_bf16(z, block.attn.qkv)
+        fused_ops.normalize_heads(
+            proj, block.attn, (q, k, v), (0, n * dim, dim), first_row=start
+        )
+        del z, proj
+    k = k.index_select(1, indices)
+    v = v.index_select(1, indices)
+    for start in range(0, n, chunk):
+        sl = slice(start, start + chunk)
+        attended = _coverage_attention(q[:, sl], k, v, prefix, log_scale)
+        fused_ops.finish_block_inplace(block, x[sl], attended)
+        del attended
+
+
+def sampled_refinement(model, original, size, device, *, skip_clustering=False):
+    """Build a per-sequence refinement schedule.
+
+    Dense inputs sample heads on middle iterations. Long sparse inputs use
+    coverage in broad-only layers on every iteration, including the endpoints.
+    """
+    agg = model.aggregator
+    mem = model.memory_efficient_inference
+    config = model.accelerated_inference
+    session = model._accelerated_session
+    _, views, count, dim = original.shape
+    start = model.patch_token_start
+    grid = tuple(s // model.patch_size for s in size)
+    if skip_clustering:
+        layout = lru_cache(maxsize=24)(_coverage_layout)
+    else:
+        attend = sparse_attention(views, start, grid)
+    frame_chunk = mem.frames_per_chunk(count)
+    rope = agg.patch_rope(grid, device)
+
+    def refine(latent, retain):
+        tokens = fused_ops.build_aggregator_input(
+            model.token_fusion, original, latent, mem, device
+        )
+        session.step += 1
+        outputs = [None] * agg.depth
+        frames = tokens.view(views, count, dim)
+        special = tokens[:, :, :start]
+        with torch.autocast("cuda", dtype=torch.bfloat16, cache_enabled=False):
+            for i, (local, cross) in enumerate(
+                zip(agg.frame_blocks, agg.inter_frame_blocks, strict=True)
+            ):
+                for part in frames.split(frame_chunk):
+                    fused_ops.run_dense_block_inplace(local, part, rope)
+                saved = None
+                if retain == "dense" and i in agg.cached_layer_indices:
+                    saved = tokens.new_empty(
+                        (1, views, count, 2 * dim), device=original.device
+                    )
+                elif retain == "camera" and i == agg.depth - 1:
+                    saved = tokens.new_empty((1, views, start, 2 * dim))
+                if saved is not None:
+                    saved[..., :dim] = tokens[:, :, : saved.shape[2]]
+                if agg.inter_frame_attention_types[i] == "global":
+                    x = frames.view(-1, dim)
+                    if not skip_clustering:
+                        _global(cross, x, mem.chunk_tokens, attend, i)
+                    elif i in _PROTECT:
+                        _run_global_block_accelerated(
+                            cross, x, mem.chunk_tokens, count, start, i, config, session
+                        )
+                    else:
+                        _coverage_block(
+                            cross,
+                            x,
+                            mem.chunk_tokens,
+                            views * start,
+                            *layout(i, views, count, start, config, device),
+                        )
+                else:
+                    registers = special.contiguous().view(1, views * start, dim)
+                    fused_ops.run_dense_block_inplace(cross, registers, None)
+                    special.copy_(registers.view_as(special))
+                    del registers
+                if saved is not None:
+                    saved[..., dim:] = tokens[:, :, : saved.shape[2]]
+                    outputs[i] = saved
+        return outputs, tokens.to(original.device)
+
+    return refine

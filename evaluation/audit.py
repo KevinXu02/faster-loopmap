@@ -276,5 +276,177 @@ def audit():
             print("  Max reserved GiB", *peaks, sep="  ")
 
 
+BALANCED_SIZES = (8, 16, 24, 32, 50, 64)
+
+
+def balanced_stats(rows):
+    """Pool time across matched calls, quality across dataset × size cells."""
+    timed = [r for r in rows if r["timed"]]
+    cells = defaultdict(list)
+    for r in rows:
+        cells[r["dataset"], r["views"]].append(r)
+    result = {}
+    for m in METHODS:
+        result[m] = {
+            "seconds": mean(r[m + "_s"] for r in timed),
+            "iterations": mean(r[m + "_iterations"] for r in rows),
+            **{
+                key: max(r[m + "_" + key] for r in rows)
+                for key in ("peak_gib", "evaluator_peak_gib")
+            },
+            **{
+                key: mean(
+                    mean(r[m + "_" + key] for r in cell) for cell in cells.values()
+                )
+                for key in ("auc5", "depth_pct", "points_pct")
+            },
+        }
+    return {
+        **result,
+        "speedup": result["loopmap"]["seconds"] / result["faster"]["seconds"],
+        "median": median(r["loopmap_s"] / r["faster_s"] for r in timed),
+        "auc_drop5": sum(r["loopmap_auc5"] - r["faster_auc5"] > 5 for r in rows),
+        "depth_up1": sum(
+            r["faster_depth_pct"] - r["loopmap_depth_pct"] > 1 for r in rows
+        ),
+        "point_up1": sum(
+            r["faster_points_pct"] - r["loopmap_points_pct"] > 1 for r in rows
+        ),
+        "pairs": len(rows),
+        "timed": len(timed),
+    }
+
+
+def balanced():
+    rows = read(
+        "balanced.csv",
+        ("auc5", "depth_pct", "points_pct", "peak_gib", "evaluator_peak_gib"),
+    )
+    scenes = {(r["dataset"], r["scene"]) for r in rows}
+    require(len(scenes) == 48, "Expected 48 scenes")
+    for name, count in [("eth3d", 13), ("scannetppv2", 30), ("tav2_wb", 5)]:
+        require(sum(d == name for d, _ in scenes) == count, name)
+    complete(
+        rows,
+        ("dataset", "scene", "views", "seed_offset"),
+        {(d, s, n, i) for d, s in scenes for n in BALANCED_SIZES for i in range(10)},
+    )
+    with (RESULTS / "mapanything.csv").open(encoding="utf-8") as f:
+        old = {
+            (r["dataset"], r["scene"], int(r["views"]), int(r["seed_offset"])): r[
+                "rgb_sha256"
+            ]
+            for r in csv.DictReader(f)
+        }
+    shards = {}
+    excluded = defaultdict(int)
+    for r in rows:
+        n = r["views"]
+        h, w = int(r["height"]), int(r["width"])
+        require(
+            0 < r["unique_views"] <= n and (h, w) in ((336, 512), (512, 512)),
+            "Input dimensions",
+        )
+        if n in MAP_SIZES:
+            key = (r["dataset"], r["scene"], n, r["seed_offset"])
+            require(old[key] == r["rgb_sha256"], "Historical RGB mismatch")
+        branch = (
+            "asap3r"
+            if n * (17 + h * w // 256) > 53248
+            else "sampled"
+            if n > 24
+            else "dense"
+        )
+        require(r["attention"] == branch, "Wrong attention route")
+        require(r["timed"] in (0, 1), "Invalid timing marker")
+        require(shards.setdefault(r["shard"], n) == n, "Mixed shard sizes")
+        excluded[r["shard"], h, w] += 1 - r["timed"]
+        for m in METHODS:
+            require(
+                r[m + "_evaluator_peak_gib"] >= r[m + "_peak_gib"] > 0,
+                "Memory boundary",
+            )
+    require(
+        len(shards) == 70 and len(excluded) == 99 and set(excluded.values()) == {1},
+        "Warmup exclusions",
+    )
+    groups = {
+        "All": rows,
+        "8–24": [r for r in rows if r["views"] <= 24],
+        "32–64": [r for r in rows if r["views"] >= 32],
+        **{str(n): [r for r in rows if r["views"] == n] for n in BALANCED_SIZES},
+        **{
+            d: [r for r in rows if r["dataset"] == d]
+            for d in sorted({d for d, _ in scenes})
+        },
+        "K32": [r for r in rows if r["loopmap_iterations"] == 32],
+    }
+    return {name: balanced_stats(subset) for name, subset in groups.items()}
+
+
+def print_balanced():
+    print(
+        "v0.4 vs Balanced · RTX PRO 6000 · seconds / AUC@5 / depth % / points % / peak GiB"
+    )
+    for label, stats in balanced().items():
+        print(
+            label,
+            stats["pairs"],
+            f"{stats['speedup']:.2f}x",
+            *(
+                f"{m} "
+                + " / ".join(
+                    f"{stats[m][k]:.3f}"
+                    for k in ("seconds", "auc5", "depth_pct", "points_pct", "peak_gib")
+                )
+                for m in METHODS
+            ),
+        )
+
+
+def long_sequences(dataset, filename, scene_count):
+    rows = read(filename, ("auc3", "depth_pct", "peak_gib"))
+    sizes = (100, 128, 256)
+    with (RESULTS / "first_call.csv").open(encoding="utf-8") as f:
+        cached = {
+            r["scene"]: r["rgb_sha256"]
+            for r in csv.DictReader(f)
+            if r["dataset"] == dataset and r["views"] == "100"
+        }
+    require(len(cached) == scene_count, f"Unexpected scene count for {dataset}")
+    expected = {(s, n) for s in cached for n in sizes}
+    if dataset == "tav2_wb":
+        expected.remove(("DesertGasStation", 256))  # Only 226 distinct frames.
+    complete(rows, ("scene", "views"), expected)
+    require(len({r["rgb_sha256"] for r in rows}) == len(rows), "Duplicate input")
+    for r in rows:
+        require(r["dataset"] == dataset and r["first"] in METHODS, "Bad pair")
+        if r["views"] == 100:
+            require(r["rgb_sha256"] == cached[r["scene"]], "Cached input changed")
+    equal = [r for r in rows if r["loopmap_iterations"] == r["faster_iterations"]]
+    capped = [r for r in equal if r["loopmap_iterations"] == 32]
+    print(f"Long sequences on {dataset} · prototype vs Balanced · RTX PRO 6000")
+    for size in sizes:
+        report(str(size), [r for r in rows if r["views"] == size])
+    report("All", rows)
+    report("Equal iterations", equal)
+    report("Both at 32", capped)
+    print(
+        "Worst changes",
+        f"AUC@3 {min(r['faster_auc3'] - r['loopmap_auc3'] for r in rows):+.2f},",
+        f"depth {max(r['faster_depth_pct'] - r['loopmap_depth_pct'] for r in rows):+.3f} pp",
+    )
+    if dataset == "scannetppv2":
+        require(
+            len(capped) == 35
+            and all(r["faster_auc3"] > r["loopmap_auc3"] for r in capped),
+            "Full-budget camera results changed",
+        )
+
+
 if __name__ == "__main__":
+    print_balanced()
+    long_sequences("scannetppv2", "long_scannet.csv", 30)
+    long_sequences("tav2_wb", "long_tartanair.csv", 5)
+    print("Archived v0.3 results follow")
     audit()

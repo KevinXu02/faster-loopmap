@@ -1,6 +1,8 @@
 """LoopMap's inference interface with accelerated single-GPU reconstruction."""
 
 from loopmap import (
+    AcceleratedInference,
+    AccelerateOptions,
     AdaptiveStoppingConfig,
     ImageSequence,
     ImageTransform,
@@ -8,6 +10,7 @@ from loopmap import (
     LoopResult,
     LoopState,
     MemoryEfficientInference,
+    MemoryOptions,
     ParallelLoopMapper,
     Reconstruction,
     SequenceParallelInference,
@@ -18,6 +21,8 @@ from loopmap import (
 from .inference import LoopMapper
 
 __all__ = [
+    "AccelerateOptions",
+    "AcceleratedInference",
     "AdaptiveStoppingConfig",
     "ImageSequence",
     "ImageTransform",
@@ -26,6 +31,7 @@ __all__ = [
     "LoopResult",
     "LoopState",
     "MemoryEfficientInference",
+    "MemoryOptions",
     "ParallelLoopMapper",
     "Reconstruction",
     "SequenceParallelInference",

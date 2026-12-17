@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "faster-loopmap"
-version = "0.3.0"
+version = "0.4.0"
 description = "Training-free inference acceleration for LoopMap"
 readme = "README.md"
 license = "LicenseRef-FAIR-Noncommercial-Research"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
-    "loopmap @ git+https://github.com/facebookresearch/loopmap.git@c9000a8307def5920f118fdb3dc70438f164d3f6",
+    "loopmap @ git+https://github.com/facebookresearch/loopmap.git@08f4522114d45e253822280084aba8336fad9a29",
     "torch>=2.4",
 ]
 
